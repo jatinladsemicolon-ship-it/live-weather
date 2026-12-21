@@ -24,7 +24,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.SimpleItemAnimator
-import kotlinx.coroutines.delay
 import com.jaydippatel.common.extension.hideSystemNavigationBar
 import com.jaydippatel.common.extension.launchActivity
 import com.jaydippatel.common.extension.setVisibleAnimated
@@ -37,17 +36,20 @@ import com.jaydippatel.liveweather.presentation.common.GenericPopupMenu
 import com.jaydippatel.liveweather.presentation.common.PopupMenuItem
 import com.jaydippatel.liveweather.smsModule.presentation.archive.ArchiveActivity
 import com.jaydippatel.liveweather.smsModule.presentation.chat.ComposeActivity
-import com.jaydippatel.liveweather.smsModule.presentation.group.GroupChatActivity
-import com.jaydippatel.liveweather.smsModule.presentation.search.SearchMessagesActivity
-import com.jaydippatel.liveweather.smsModule.presentation.selectcontact.SelectContactActivity
 import com.jaydippatel.liveweather.smsModule.presentation.defaultrole.SetDefaultSmsActivity
+import com.jaydippatel.liveweather.smsModule.presentation.group.GroupChatActivity
 import com.jaydippatel.liveweather.smsModule.presentation.privatevault.PinMode
 import com.jaydippatel.liveweather.smsModule.presentation.privatevault.PinMsgActivity
 import com.jaydippatel.liveweather.smsModule.presentation.quickreply.QuickMessageActivity
+import com.jaydippatel.liveweather.smsModule.presentation.scheduled.ScheduledMessagesActivity
+import com.jaydippatel.liveweather.smsModule.presentation.search.SearchMessagesActivity
+import com.jaydippatel.liveweather.smsModule.presentation.selectcontact.SelectContactActivity
 import com.jaydippatel.liveweather.smsModule.presentation.settings.OverlayInstructionActivity
 import com.jaydippatel.liveweather.smsModule.presentation.settings.SmsSettingsActivity
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.core.content.edit
 
 @AndroidEntryPoint
 class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
@@ -126,7 +128,8 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
             window.isStatusBarContrastEnforced = false
             window.isNavigationBarContrastEnforced = false
         }
-        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars =
+            true
         binding.drawerLayout.setBackgroundColor(screenBg)
         binding.root.setPadding(0, 0, 0, 0)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets -> insets }
@@ -164,7 +167,8 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
         listAdapter = SmsConversationAdapter(
             onItemClick = click@{ item ->
                 if (GenericPopupMenu.consumeTapIfShowingOrRecent()) return@click
-                val isSelection = (viewModel.uiState.value as? SmsInboxUiState.Content)?.isSelectionMode == true
+                val isSelection =
+                    (viewModel.uiState.value as? SmsInboxUiState.Content)?.isSelectionMode == true
                 if (isSelection) {
                     viewModel.toggleSelection(item.id)
                 } else {
@@ -173,7 +177,8 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
             },
             onItemLongClick = longClick@{ _, item ->
                 if (GenericPopupMenu.consumeTapIfShowingOrRecent()) return@longClick
-                val isSelection = (viewModel.uiState.value as? SmsInboxUiState.Content)?.isSelectionMode == true
+                val isSelection =
+                    (viewModel.uiState.value as? SmsInboxUiState.Content)?.isSelectionMode == true
                 if (isSelection) {
                     viewModel.toggleSelection(item.id)
                 } else {
@@ -247,7 +252,10 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
             }
             drawerRowSettings.setOnClickListener {
                 drawerLayout.closeDrawer(GravityCompat.START)
-                launchActivity<SmsSettingsActivity>()
+            }
+            drawerRowScheduled.setOnClickListener {
+                drawerLayout.closeDrawer(GravityCompat.START)
+                launchActivity<ScheduledMessagesActivity>()
             }
         }
     }
@@ -284,7 +292,7 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
             )
             fabNewMessage.isVisible =
                 (state is SmsInboxUiState.Content && !state.isSelectionMode) ||
-                    state is SmsInboxUiState.Empty
+                        state is SmsInboxUiState.Empty
             updateOtpBannerVisibility()
 
             when (state) {
@@ -298,7 +306,12 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
                             applyNormalToolbar()
                         }
                     } else if (state.isSelectionMode) {
-                        toolbar.setTitle(getString(R.string.sms_inbox_selected_count, state.selectedCount))
+                        toolbar.setTitle(
+                            getString(
+                                R.string.sms_inbox_selected_count,
+                                state.selectedCount
+                            )
+                        )
                     }
                     val newlyPinnedId = state.conversations.withIndex()
                         .filter { (_, item) ->
@@ -316,6 +329,7 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
                     }
                     listAdapter.updateSelection(state.isSelectionMode, state.selectedIds)
                 }
+
                 SmsInboxUiState.PermissionRequired -> {
                     if (lastRenderedSelectionMode != false) {
                         lastRenderedSelectionMode = false
@@ -335,6 +349,7 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
                         }
                     }
                 }
+
                 is SmsInboxUiState.Error -> {
                     applyNormalToolbar()
                     tvStateTitle.setText(state.messageResId)
@@ -344,6 +359,7 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
                         viewModel.onRetrySync()
                     }
                 }
+
                 SmsInboxUiState.Loading,
                 is SmsInboxUiState.Empty -> {
                     if (lastRenderedSelectionMode != false) {
@@ -371,10 +387,12 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
             SmsInboxEvent.NavigateToDefaultRole -> {
                 launchActivity<SetDefaultSmsActivity>(finishCurrent = true)
             }
+
             is SmsInboxEvent.OpenPrivateVault -> {
                 val mode = if (event.isPinSet) PinMode.UNLOCK else PinMode.SETUP
                 startActivity(PinMsgActivity.createIntent(this, mode))
             }
+
             is SmsInboxEvent.ShowMessage -> {
                 showSnackbar(getString(event.messageResId))
             }
@@ -665,10 +683,10 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
             setOnCheckedChangeListener(null)
             isChecked = enabled
             setOnCheckedChangeListener { _, isChecked ->
-                getSharedPreferences(SmsUiPrefs.NAME, MODE_PRIVATE)
-                    .edit()
-                    .putBoolean(SmsUiPrefs.KEY_COLORED_AVATAR, isChecked)
-                    .apply()
+                this@SmsInboxActivity.getSharedPreferences(SmsUiPrefs.NAME, MODE_PRIVATE)
+                    .edit {
+                        putBoolean(SmsUiPrefs.KEY_COLORED_AVATAR, isChecked)
+                    }
                 viewModel.setUseColoredAvatar(isChecked)
             }
         }
@@ -677,10 +695,10 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
     private fun updateOtpBannerVisibility() {
         val state = viewModel.uiState.value
         val showForState = (state is SmsInboxUiState.Content && !state.isSelectionMode) ||
-            state is SmsInboxUiState.Empty
+                state is SmsInboxUiState.Empty
         val shouldShow = showForState &&
-            viewModel.quickOtpEnabled.value &&
-            !Settings.canDrawOverlays(this)
+                viewModel.quickOtpEnabled.value &&
+                !Settings.canDrawOverlays(this)
         binding.cardOtpBanner.isVisible = shouldShow
     }
 
