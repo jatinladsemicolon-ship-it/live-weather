@@ -1,0 +1,425 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootSmsSettings"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/alarm_clock_bg"
+    tools:context=".smsModule.presentation.settings.SmsSettingsActivity">
+
+    <com.jaydippatel.liveweather.smsModule.presentation.common.SmsCommonToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/alarm_clock_bg"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:scrollbars="none"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/toolbar">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="24dp">
+
+            <!-- Section 1: General -->
+            <TextView
+                style="@style/MediumTextSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/sms_settings_section_general"
+                android:textColor="@color/contact_item_sub_text" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_contact_recent_single"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <LinearLayout
+                    android:id="@+id/rowDefaultSms"
+                    style="@style/DialerSettingsRow">
+
+                    <ImageView
+                        style="@style/DialerSettingsRowIcon"
+                        android:src="@drawable/ic_sms_mark_all_read" />
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/sms_settings_default_sms" />
+
+                        <TextView
+                            android:id="@+id/tvDefaultSmsStatus"
+                            style="@style/DialerSettingsRowSubtitle"
+                            tools:text="Not set" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/DialerSettingsRowChevron" />
+                </LinearLayout>
+
+                <View
+                    android:id="@+id/dividerDefaultSms"
+                    style="@style/DialerSettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/rowLanguage"
+                    style="@style/DialerSettingsRow">
+
+                    <ImageView
+                        style="@style/DialerSettingsRowIcon"
+                        android:src="@drawable/ic_st_language" />
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/sms_settings_language" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/DialerSettingsRowChevron" />
+                </LinearLayout>
+
+                <View style="@style/DialerSettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/rowColored"
+                    style="@style/DialerSettingsRow">
+
+                    <ImageView
+                        style="@style/DialerSettingsRowIcon"
+                        android:src="@drawable/ic_contact_person" />
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/sms_settings_colored_icon" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switchColored"
+                        style="@style/Widget.App.Switch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/sms_settings_colored_icon"
+                        tools:ignore="UseSwitchCompatOrMaterialXml" />
+                </LinearLayout>
+
+                <View style="@style/DialerSettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/rowQuickOtp"
+                    style="@style/DialerSettingsRow">
+
+                    <ImageView
+                        style="@style/DialerSettingsRowIcon"
+                        android:src="@drawable/ic_sms_mark_all_read" />
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/sms_settings_quick_otp" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switchQuickOtp"
+                        style="@style/Widget.App.Switch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/sms_settings_quick_otp"
+                        tools:ignore="UseSwitchCompatOrMaterialXml" />
+                </LinearLayout>
+
+                <View style="@style/DialerSettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/rowAfterCall"
+                    style="@style/DialerSettingsRow">
+
+                    <ImageView
+                        style="@style/DialerSettingsRowIcon"
+                        android:src="@drawable/ic_sms_call" />
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/sms_settings_after_call" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/switchAfterCall"
+                        style="@style/Widget.App.Switch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/sms_settings_after_call"
+                        tools:ignore="UseSwitchCompatOrMaterialXml" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Section 2: Messages -->
+            <TextView
+                style="@style/MediumTextSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_marginTop="18dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/sms_settings_section_messages"
+                android:textColor="@color/contact_item_sub_text" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_contact_recent_single"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <LinearLayout
+                    android:id="@+id/rowScheduled"
+                    style="@style/DialerSettingsRow">
+
+                    <ImageView
+                        style="@style/DialerSettingsRowIcon"
+                        android:src="@drawable/ic_sms_attach_schedule" />
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/sms_settings_scheduled" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/DialerSettingsRowChevron" />
+                </LinearLayout>
+
+                <View style="@style/DialerSettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/rowStarred"
+                    style="@style/DialerSettingsRow">
+
+                    <ImageView
+                        style="@style/DialerSettingsRowIcon"
+                        android:src="@drawable/ic_city_star_unselected" />
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/sms_settings_starred" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/DialerSettingsRowChevron" />
+                </LinearLayout>
+
+                <View style="@style/DialerSettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/rowArchive"
+                    style="@style/DialerSettingsRow">
+
+                    <ImageView
+                        style="@style/DialerSettingsRowIcon"
+                        android:src="@drawable/ic_sms_archive" />
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/sms_settings_archive" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/DialerSettingsRowChevron" />
+                </LinearLayout>
+
+                <View style="@style/DialerSettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/rowPrivate"
+                    style="@style/DialerSettingsRow">
+
+                    <ImageView
+                        style="@style/DialerSettingsRowIcon"
+                        android:src="@drawable/ic_sms_lock" />
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/sms_settings_private" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/DialerSettingsRowChevron" />
+                </LinearLayout>
+
+                <View style="@style/DialerSettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/rowSpam"
+                    style="@style/DialerSettingsRow">
+
+                    <ImageView
+                        style="@style/DialerSettingsRowIcon"
+                        android:src="@drawable/ic_sms_block" />
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/sms_settings_spam" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/DialerSettingsRowChevron" />
+                </LinearLayout>
+
+                <View style="@style/DialerSettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/rowBin"
+                    style="@style/DialerSettingsRow">
+
+                    <ImageView
+                        style="@style/DialerSettingsRowIcon"
+                        android:src="@drawable/ic_delete_history" />
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/sms_settings_bin" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/DialerSettingsRowChevron" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Section 3: About -->
+            <TextView
+                style="@style/MediumTextSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_marginTop="18dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/sms_settings_section_about"
+                android:textColor="@color/contact_item_sub_text" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_contact_recent_single"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <LinearLayout
+                    android:id="@+id/rowShare"
+                    style="@style/DialerSettingsRow">
+
+                    <ImageView
+                        style="@style/DialerSettingsRowIcon"
+                        android:src="@drawable/ic_share" />
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/share_app" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/DialerSettingsRowChevron" />
+                </LinearLayout>
+
+                <View style="@style/DialerSettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/rowRate"
+                    style="@style/DialerSettingsRow">
+
+                    <ImageView
+                        style="@style/DialerSettingsRowIcon"
+                        android:src="@drawable/ic_city_star_unselected" />
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/sms_settings_rate" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/DialerSettingsRowChevron" />
+                </LinearLayout>
+
+                <View style="@style/DialerSettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/rowPrivacy"
+                    style="@style/DialerSettingsRow">
+
+                    <ImageView
+                        style="@style/DialerSettingsRowIcon"
+                        android:src="@drawable/ic_sms_lock" />
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/privacy_policy" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/DialerSettingsRowChevron" />
+                </LinearLayout>
+
+                <View style="@style/DialerSettingsDivider" />
+
+                <LinearLayout
+                    android:id="@+id/rowVersion"
+                    style="@style/DialerSettingsRow">
+
+                    <ImageView
+                        style="@style/DialerSettingsRowIcon"
+                        android:src="@drawable/ic_contact_action_info" />
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/sms_settings_version" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvVersion"
+                        style="@style/RegularTextSmall"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/gray_1"
+                        tools:text="V1.0" />
+                </LinearLayout>
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

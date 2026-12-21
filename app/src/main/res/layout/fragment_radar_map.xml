@@ -1,0 +1,409 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface_bg"
+    tools:context=".presentation.radar.RadarMapFragment">
+
+    <com.jaydippatel.liveweather.presentation.radar.RadarMapView
+        android:id="@+id/radarMapView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/layoutRadarTopBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRadarSearch"
+            style="@style/RegularDarkMedium"
+            android:layout_width="0dp"
+            android:layout_height="54dp"
+            android:layout_weight="1"
+            android:backgroundTint="@color/white"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:layout_marginStart="16dp"
+            android:paddingHorizontal="16dp"
+            android:text="@string/radar_search_location"
+            android:textAllCaps="false"
+            android:textColor="@color/dark"
+            app:cornerRadius="24dp"
+            app:elevation="2dp"
+            app:icon="@drawable/ic_search"
+            app:iconGravity="textStart"
+            app:iconPadding="10dp"
+            app:iconTint="@color/dark" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRadarLayers"
+            style="@style/MediumDarkMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="54dp"
+            android:layout_marginStart="8dp"
+            android:backgroundTint="@color/white"
+            android:text="@string/radar_layers"
+            android:layout_marginEnd="16dp"
+            app:icon="@drawable/ic_layers"
+            app:iconTint="@color/gray_5"
+            android:textAllCaps="false"
+            android:textColor="@color/dark"
+            app:cornerRadius="24dp"
+            app:elevation="2dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/layoutRadarMapControls"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="16dp"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <ImageButton
+            android:id="@+id/btnRadarRecenter"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/ic_location"
+            android:background="@drawable/card_bg_full_round"
+            android:contentDescription="@string/radar_recenter"
+         />
+
+        <ImageButton
+            android:id="@+id/btnRadarZoomIn"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/ic_add"
+            android:tint="@color/dark"
+            android:layout_marginVertical="8dp"
+            android:background="@drawable/card_bg_full_round"
+            android:contentDescription="@string/radar_zoom_in"
+            />
+
+        <ImageButton
+            android:id="@+id/btnRadarZoomOut"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/ic_minus"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/card_bg_full_round"
+            android:contentDescription="@string/radar_zoom_out"
+            />
+
+        <ImageButton
+            android:id="@+id/btnRadarFullscreen"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/ic_screen_full"
+            android:background="@drawable/card_bg_full_round"
+            android:contentDescription="@string/radar_toggle_fullscreen"
+            />
+
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/layoutRadarBottomPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardRadarLegend"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/white"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="2dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <View
+                    android:id="@+id/viewRadarLegendGradient"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:contentDescription="@string/radar_precipitation_legend_description" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:id="@+id/viewRadarLegendStartDot"
+                            android:layout_width="4dp"
+                            android:layout_height="4dp"
+                            android:background="@drawable/bg_radar_legend_dot"
+                            android:backgroundTint="#2670F4"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            android:id="@+id/tvRadarLegendStart"
+                            style="@style/RegularSubtextSmallXl"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="3dp"
+                            android:includeFontPadding="false"
+                            android:text="@string/radar_intensity_light" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:id="@+id/viewRadarLegendSecondDot"
+                            android:layout_width="4dp"
+                            android:layout_height="4dp"
+                            android:background="@drawable/bg_radar_legend_dot"
+                            android:backgroundTint="#1EBE76"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            android:id="@+id/tvRadarLegendSecond"
+                            style="@style/RegularSubtextSmallXl"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="3dp"
+                            android:includeFontPadding="false"
+                            android:text="@string/radar_intensity_moderate" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:id="@+id/viewRadarLegendThirdDot"
+                            android:layout_width="4dp"
+                            android:layout_height="4dp"
+                            android:background="@drawable/bg_radar_legend_dot"
+                            android:backgroundTint="#FFDC30"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            android:id="@+id/tvRadarLegendThird"
+                            style="@style/RegularSubtextSmallXl"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="3dp"
+                            android:includeFontPadding="false"
+                            android:text="@string/radar_intensity_heavy" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="end"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:id="@+id/viewRadarLegendEndDot"
+                            android:layout_width="4dp"
+                            android:layout_height="4dp"
+                            android:background="@drawable/bg_radar_legend_dot"
+                            android:backgroundTint="#B12AC4"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            android:id="@+id/tvRadarLegendEnd"
+                            style="@style/RegularSubtextSmallXl"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="3dp"
+                            android:includeFontPadding="false"
+                            android:text="@string/radar_intensity_extreme" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardRadarTimeline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="@color/white"
+            app:cardCornerRadius="0dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingTop="10dp"
+                android:paddingBottom="8dp">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvRadarLayers"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:overScrollMode="never"
+                    android:paddingHorizontal="12dp"
+                    android:layout_marginBottom="12dp"
+                    android:orientation="horizontal"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                    tools:itemCount="4"
+                    tools:listitem="@layout/item_radar_layer_chip"
+                    android:scrollbars="none" />
+
+                <TextView
+                    android:id="@+id/tvRadarSelectedTime"
+                    style="@style/MediumDarkMedium"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:gravity="center"
+                    android:visibility="gone"
+                    tools:text="+5 h · 12:00 UTC" />
+
+                <LinearLayout
+                    android:id="@+id/llTrack"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:gravity="bottom"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp">
+
+                    <android.widget.ImageButton
+                        android:id="@+id/btnRadarPlayback"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/rounded_outline"
+                        android:contentDescription="@string/radar_play"
+                        android:minWidth="42dp"
+                        android:padding="0dp"
+                        android:layout_gravity="center_vertical"
+                        android:scaleType="center"
+                        android:src="@drawable/ic_radar_play" />
+
+                    <FrameLayout
+                        android:layout_width="0dp"
+                        android:layout_height="58dp"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1">
+
+                        <TextView
+                            android:id="@+id/tvRadarNowHint"
+                            style="@style/MediumWhiteSmallXl"
+                            android:layout_width="wrap_content"
+                            android:layout_height="20dp"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:layout_gravity="top|start"
+                            android:background="@drawable/bg_radar_now_hint"
+                            android:gravity="center"
+                            android:paddingBottom="4dp"
+                            android:paddingHorizontal="6dp"
+                            android:text="@string/radar_time_now"
+                            android:visibility="gone" />
+
+                        <androidx.appcompat.widget.AppCompatSeekBar
+                            android:id="@+id/seekRadarTime"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_gravity="center_vertical"
+                            android:contentDescription="@string/radar_forecast_timeline"
+                            android:max="72"
+                            android:progress="0"
+                            android:progressTint="@color/dialog_primary"
+                            android:thumbTint="@color/dialog_primary" />
+                    </FrameLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/layoutRadarTimeLabels"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="74dp"
+                    android:layout_marginEnd="28dp"
+                    android:layout_marginBottom="2dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/RegularSubtextSmall"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="start"
+                        android:text="@string/radar_time_now" />
+
+                    <TextView
+                        style="@style/RegularSubtextSmall"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="@string/radar_time_24_hours" />
+
+                    <TextView
+                        style="@style/RegularSubtextSmall"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="@string/radar_time_48_hours" />
+
+                    <TextView
+                        style="@style/RegularSubtextSmall"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="end"
+                        android:text="@string/radar_time_72_hours" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvRadarAttribution"
+                    style="@style/RegularSubtextSmall"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="12dp"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:visibility="gone"
+                    android:text="@string/radar_attribution"
+                    android:textColor="@color/gray_3"
+                    android:textSize="9sp" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</FrameLayout>

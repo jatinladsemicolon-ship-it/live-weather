@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/white"
+    android:orientation="vertical">
+
+    <!-- Reusable AppToolbar -->
+    <com.jaydippatel.liveweather.presentation.common.AppToolbar
+        android:id="@+id/appToolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize" />
+
+    <!-- SOS pill: isSelected = SOS running -->
+    <LinearLayout
+        android:id="@+id/btnSos"
+        android:layout_width="wrap_content"
+        android:layout_height="52dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="32dp"
+        android:background="@drawable/bg_flashlight_sos"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingEnd="24dp">
+
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_flashlight_sos"
+            app:tint="@color/flashlight_sos_content" />
+
+        <TextView
+            android:id="@+id/tvSos"
+            style="@style/MediumTextMediumX"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:text="@string/flashlight_enable_sos"
+            android:textColor="@color/flashlight_sos_content" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvBattery"
+        style="@style/RegularTextMedium"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="12dp"
+        android:textColor="@color/gray_5"
+        android:visibility="invisible"
+        tools:text="Battery 68%" />
+
+    <!-- Power button: isSelected = torch on / SOS running -->
+    <FrameLayout
+        android:id="@+id/btnPower"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="56dp"
+        android:background="@drawable/bg_flashlight_power"
+        android:clickable="true"
+        android:contentDescription="@string/flashlight_toggle_description"
+        android:focusable="true"
+        android:stateListAnimator="@animator/flashlight_press">
+
+        <ImageView
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_power"
+            app:tint="@color/flashlight_power_icon" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvHint"
+        style="@style/RegularTextMediumX"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="40dp"
+        android:text="@string/flashlight_tap_to_turn_on"
+        android:textColor="@color/gray_5" />
+
+</LinearLayout>

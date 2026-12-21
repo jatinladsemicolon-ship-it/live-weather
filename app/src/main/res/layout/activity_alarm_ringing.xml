@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <com.jaydippatel.liveweather.alarmclockModule.presentation.widget.AlarmRingGradientView
+        android:id="@+id/gradientView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:orientation="vertical"
+        android:paddingHorizontal="32dp">
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/tvDate"
+            style="@style/RegularWhiteMediumX"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/white"
+            tools:text="Wed, 28 Oct 2026" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvTime"
+                style="@style/SemiBoldWhiteLargeXx"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:textColor="@color/white"
+                android:textSize="@dimen/alarm_ring_time_text"
+                tools:text="08:00" />
+
+            <TextView
+                android:id="@+id/tvAmPm"
+                style="@style/MediumWhiteMediumX"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:layout_marginStart="8dp"
+                android:layout_marginBottom="10dp"
+                android:includeFontPadding="false"
+                android:textColor="@color/white"
+                tools:text="AM" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvTitle"
+            style="@style/MediumWhiteLargeX"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:textColor="@color/white"
+            tools:text="Morning Alarm" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1.4" />
+
+        <FrameLayout
+            android:id="@+id/stopRippleHost"
+            android:layout_width="@dimen/alarm_ring_ripple_size"
+            android:layout_height="@dimen/alarm_ring_ripple_size"
+            android:layout_gravity="center_horizontal"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <View
+                android:id="@+id/vOuter"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_alarm_ring_stop_halo" />
+
+            <View
+                android:id="@+id/vRipple2"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_alarm_ring_stop_halo" />
+
+            <View
+                android:id="@+id/vRipple3"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_alarm_ring_stop_halo" />
+
+            <TextView
+                android:id="@+id/btnStop"
+                style="@style/MediumTextLargeX"
+                android:layout_width="@dimen/alarm_ring_stop_size"
+                android:layout_height="@dimen/alarm_ring_stop_size"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_alarm_ring_stop"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="@string/alarm_ring_stop"
+                android:textColor="@color/alarm_ring_1_accent" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/btnSnooze"
+            style="@style/MediumWhiteLarge"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:background="@drawable/bg_alarm_ring_snooze"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingVertical="18dp"
+            android:text="@string/alarm_snooze"
+            android:textColor="@color/white" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="0.35" />
+    </LinearLayout>
+</FrameLayout>

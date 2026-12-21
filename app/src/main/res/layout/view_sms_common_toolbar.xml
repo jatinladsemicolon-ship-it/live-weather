@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/sms_toolbar_padding_h"
+    android:paddingTop="@dimen/sms_toolbar_padding_top"
+    android:paddingBottom="@dimen/sms_toolbar_padding_bottom">
+
+    <ImageButton
+        android:id="@+id/btnLeftAction"
+        style="@style/SmsToolbarActionButton"
+        android:contentDescription="@string/toolbar_back"
+        android:src="@drawable/ic_arrow_back"
+        android:visibility="visible"
+        android:layout_marginHorizontal="@dimen/_4sdp"
+        app:layout_constraintEnd_toStartOf="@id/tvTitle"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tvTitle"
+        style="@style/RegularDarkLarge"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/sms_toolbar_padding_bottom"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textSize="@dimen/text_size_toolbar"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/btnRightTextAction"
+        app:layout_constraintStart_toEndOf="@+id/btnLeftAction"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="@string/sms_inbox_title" />
+
+    <TextView
+        android:id="@+id/btnRightTextAction"
+        style="@style/MediumDarkMediumX"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:minHeight="48dp"
+        android:paddingHorizontal="8dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/btnRightAction1"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="+ Add"
+        tools:textColor="@color/sms_primary" />
+
+    <ImageButton
+        android:id="@+id/btnRightAction1"
+        style="@style/SmsToolbarActionButton"
+        android:layout_marginEnd="@dimen/sms_toolbar_action_gap"
+        android:contentDescription="@string/toolbar_action"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/btnRightAction2"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/dark"
+        tools:src="@drawable/ic_search_tool"
+        tools:visibility="visible" />
+
+    <ImageButton
+        android:id="@+id/btnRightAction2"
+        style="@style/SmsToolbarActionButton"
+        android:layout_marginEnd="@dimen/sms_toolbar_action_gap"
+        android:contentDescription="@string/toolbar_action"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/btnRightAction3"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_goneMarginEnd="0dp"
+        app:tint="@color/dark"
+        tools:src="@drawable/ic_sms_more"
+        tools:visibility="visible" />
+
+    <ImageButton
+        android:id="@+id/btnRightAction3"
+        style="@style/SmsToolbarActionButton"
+        android:contentDescription="@string/toolbar_action"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/dark"
+        tools:src="@drawable/ic_sms_more" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

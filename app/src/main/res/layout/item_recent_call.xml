@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="16dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/layoutCallContent"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="12dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <FrameLayout
+            android:id="@+id/layoutAvatar"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:id="@+id/tvAvatarLetter"
+                style="@style/SemiBoldWhiteMediumX"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                tools:text="A" />
+
+            <ImageView
+                android:id="@+id/ivAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/contact_avatar_cd"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvCallTitle"
+            style="@style/RegularDarkMediumX"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="8dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/contact_item_text"
+            app:layout_constraintEnd_toStartOf="@+id/btnPlaceCall"
+            app:layout_constraintStart_toEndOf="@+id/layoutAvatar"
+            app:layout_constraintTop_toTopOf="@+id/layoutAvatar"
+            tools:text="Emma Wilson" />
+
+        <ImageView
+            android:id="@+id/ivCallDirection"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:contentDescription="@null"
+            app:layout_constraintBottom_toBottomOf="@+id/tvCallSubtitle"
+            app:layout_constraintStart_toStartOf="@+id/tvCallTitle"
+            app:layout_constraintTop_toTopOf="@+id/tvCallSubtitle"
+            tools:src="@drawable/ic_contact_incoming" />
+
+        <TextView
+            android:id="@+id/tvCallSubtitle"
+            style="@style/RegularSubtextSmall"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="8dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/contact_item_sub_text"
+            app:layout_constraintEnd_toStartOf="@+id/btnPlaceCall"
+            app:layout_constraintStart_toEndOf="@+id/ivCallDirection"
+            app:layout_constraintTop_toBottomOf="@+id/tvCallTitle"
+            tools:text="2:42 PM" />
+
+        <ImageView
+            android:id="@+id/btnPlaceCall"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:contentDescription="@string/contact_place_call_cd"
+            android:padding="10dp"
+            android:src="@drawable/ic_sms_call"
+            app:layout_constraintBottom_toBottomOf="@+id/layoutAvatar"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/layoutAvatar"
+            app:tint="@color/contact_item_sub_text" />
+
+        <ImageView
+            android:id="@+id/ivSelection"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:contentDescription="@string/contact_recent_select_all_cd"
+            android:padding="10dp"
+            android:src="@drawable/ic_sms_radio_unselected"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@+id/layoutAvatar"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/layoutAvatar" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/layoutCallActions"
+        android:layout_width="0dp"
+        android:layout_height="76dp"
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_contact_call_actions"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@+id/viewCallDivider"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/layoutCallContent"
+        app:layout_goneMarginBottom="12dp"
+        tools:visibility="visible">
+
+        <LinearLayout
+            android:id="@+id/actionInfo"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:gravity="center"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/dividerInfo"
+            app:layout_constraintHorizontal_weight="1"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:layout_width="@dimen/contact_call_action_icon_size"
+                android:layout_height="@dimen/contact_call_action_icon_size"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_contact_action_info" />
+
+            <TextView
+                style="@style/RegularSubtextSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/contact_call_action_label_margin_top"
+                android:text="@string/contact_action_info"
+                android:textColor="@color/contact_item_sub_text" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/dividerInfo"
+            android:layout_width="1dp"
+            android:layout_height="28dp"
+            android:background="@color/card_border_unselected"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/actionMessage"
+            app:layout_constraintStart_toEndOf="@+id/actionInfo"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <LinearLayout
+            android:id="@+id/actionMessage"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:gravity="center"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/dividerMessage"
+            app:layout_constraintHorizontal_weight="1"
+            app:layout_constraintStart_toEndOf="@+id/dividerInfo"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:layout_width="@dimen/contact_call_action_icon_size"
+                android:layout_height="@dimen/contact_call_action_icon_size"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_sms_mark_all_read" />
+
+            <TextView
+                style="@style/RegularSubtextSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/contact_call_action_label_margin_top"
+                android:text="@string/contact_action_message"
+                android:textColor="@color/contact_item_sub_text" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/dividerMessage"
+            android:layout_width="1dp"
+            android:layout_height="28dp"
+            android:background="@color/card_border_unselected"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/actionHistory"
+            app:layout_constraintStart_toEndOf="@+id/actionMessage"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <LinearLayout
+            android:id="@+id/actionHistory"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:gravity="center"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_weight="1"
+            app:layout_constraintStart_toEndOf="@+id/dividerMessage"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:layout_width="@dimen/contact_call_action_icon_size"
+                android:layout_height="@dimen/contact_call_action_icon_size"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_sms_attach_schedule" />
+
+            <TextView
+                style="@style/RegularSubtextSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/contact_call_action_label_margin_top"
+                android:text="@string/contact_action_history"
+                android:textColor="@color/contact_item_sub_text" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <View
+        android:id="@+id/viewCallDivider"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="@color/alarm_clock_bg"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/layoutCallActions" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

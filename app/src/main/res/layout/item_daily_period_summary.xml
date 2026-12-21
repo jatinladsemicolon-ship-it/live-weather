@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/tvPeriodName"
+        style="@style/RegularDarkMediumX"
+        android:layout_width="50dp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:layout_height="wrap_content"
+        tools:text="Day" />
+
+    <ImageView
+        android:id="@+id/ivPeriodIcon"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:importantForAccessibility="no"
+        tools:src="@drawable/ic_hero_rain" />
+
+    <TextView
+        android:id="@+id/tvPeriodCondition"
+        style="@style/RegularDarkMedium"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        tools:text="Heavy Rain" />
+
+    <TextView
+        android:id="@+id/tvPeriodTemperature"
+        style="@style/MediumDarkMediumX"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:layout_marginEnd="8dp"
+        tools:text="31°" />
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_water_drop" />
+
+    <TextView
+        android:id="@+id/tvPeriodRainChance"
+        style="@style/RegularDarkMedium"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:layout_marginStart="3dp"
+        tools:text="48%" />
+</LinearLayout>

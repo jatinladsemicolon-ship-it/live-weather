@@ -1,0 +1,722 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <style name="RadarThemeThumbnailShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
+    </style>
+    <style name="ToolCardLabelStyle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:gravity">center</item>
+    </style>
+    <style name="Typography" parent="Widget.AppCompat.TextView">
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="Typography.Regular" parent="Typography">
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="RegularPrimarySmallXl" parent="Typography.Regular">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="RegularPrimarySmall" parent="Typography.Regular">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="RegularPrimaryMedium" parent="Typography.Regular">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="RegularPrimaryMediumX" parent="Typography.Regular">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="RegularPrimaryLarge" parent="Typography.Regular">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="RegularPrimaryLargeX" parent="Typography.Regular">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="RegularPrimaryLargeXx" parent="Typography.Regular">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="RegularTextSmallXs" parent="Typography.Regular">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="RegularTextSmallXl" parent="Typography.Regular">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="RegularTextSmall" parent="Typography.Regular">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="RegularTextMedium" parent="Typography.Regular">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="RegularTextMediumX" parent="Typography.Regular">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="RegularTextLarge" parent="Typography.Regular">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="RegularTextLargeX" parent="Typography.Regular">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="RegularTextLargeXx" parent="Typography.Regular">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="RegularSubtextSmallXl" parent="Typography.Regular">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="RegularSubtextSmall" parent="Typography.Regular">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="RegularSubtextMedium" parent="Typography.Regular">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="RegularSubtextMediumX" parent="Typography.Regular">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="RegularSubtextLarge" parent="Typography.Regular">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="RegularSubtextLargeX" parent="Typography.Regular">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="RegularSubtextLargeXx" parent="Typography.Regular">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="RegularDarkSmallXl" parent="Typography.Regular">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="RegularDarkSmall" parent="Typography.Regular">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="RegularDarkMedium" parent="Typography.Regular">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="RegularDarkMediumX" parent="Typography.Regular">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="RegularDarkLarge" parent="Typography.Regular">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="RegularDarkLargeX" parent="Typography.Regular">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="RegularDarkLargeXx" parent="Typography.Regular">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="RegularWhiteSmallXl" parent="Typography.Regular">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="RegularWhiteSmall" parent="Typography.Regular">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="RegularWhiteMedium" parent="Typography.Regular">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="RegularWhiteMediumX" parent="Typography.Regular">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="RegularWhiteLarge" parent="Typography.Regular">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="RegularWhiteLargeX" parent="Typography.Regular">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="RegularWhiteLargeXx" parent="Typography.Regular">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="Typography.Medium" parent="Typography">
+        <item name="android:fontFamily">@font/inter_medium</item>
+    </style>
+    <style name="MediumPrimarySmallXl" parent="Typography.Medium">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="MediumPrimarySmall" parent="Typography.Medium">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="MediumPrimaryMedium" parent="Typography.Medium">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="MediumPrimaryMediumX" parent="Typography.Medium">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="MediumPrimaryLarge" parent="Typography.Medium">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="MediumPrimaryLargeX" parent="Typography.Medium">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="MediumPrimaryLargeXx" parent="Typography.Medium">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="MediumTextSmallXl" parent="Typography.Medium">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="MediumTextSmall" parent="Typography.Medium">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="MediumTextMedium" parent="Typography.Medium">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="MediumTextMediumX" parent="Typography.Medium">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="MediumTextLarge" parent="Typography.Medium">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="MediumTextLargeX" parent="Typography.Medium">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="MediumTextLargeXx" parent="Typography.Medium">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="MediumSubtextSmallXl" parent="Typography.Medium">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="MediumSubtextSmall" parent="Typography.Medium">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="MediumSubtextMedium" parent="Typography.Medium">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="MediumSubtextMediumX" parent="Typography.Medium">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="MediumSubtextLarge" parent="Typography.Medium">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="MediumSubtextLargeX" parent="Typography.Medium">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="MediumSubtextLargeXx" parent="Typography.Medium">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="MediumDarkSmallXl" parent="Typography.Medium">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="MediumDarkSmall" parent="Typography.Medium">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="MediumDarkMedium" parent="Typography.Medium">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="MediumDarkMediumX" parent="Typography.Medium">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="MediumDarkLarge" parent="Typography.Medium">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="MediumDarkLargeX" parent="Typography.Medium">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="MediumDarkLargeXx" parent="Typography.Medium">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="MediumWhiteSmallXl" parent="Typography.Medium">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="MediumWhiteSmall" parent="Typography.Medium">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="MediumWhiteMedium" parent="Typography.Medium">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="MediumWhiteMediumX" parent="Typography.Medium">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="MediumWhiteLarge" parent="Typography.Medium">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="MediumWhiteLargeX" parent="Typography.Medium">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="MediumWhiteLargeXx" parent="Typography.Medium">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="Typography.SemiBold" parent="Typography">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+    </style>
+    <style name="SemiBoldPrimarySmallXl" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="SemiBoldPrimarySmall" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="SemiBoldPrimaryMedium" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="SemiBoldPrimaryMediumX" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="SemiBoldPrimaryLarge" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="SemiBoldPrimaryLargeX" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="SemiBoldPrimaryLargeXx" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="SemiBoldTextSmallXl" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="SemiBoldTextSmall" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="SemiBoldTextMedium" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="SemiBoldTextMediumX" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="SemiBoldTextLarge" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="SemiBoldTextLargeX" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="SemiBoldTextLargeXx" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="SemiBoldSubtextSmallXl" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="SemiBoldSubtextSmall" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="SemiBoldSubtextMedium" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="SemiBoldSubtextMediumX" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="SemiBoldSubtextLarge" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="SemiBoldSubtextLargeX" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="SemiBoldSubtextLargeXx" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="SemiBoldDarkSmallXl" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="SemiBoldDarkSmall" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="SemiBoldDarkMedium" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="SemiBoldDarkMediumX" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="SemiBoldDarkLarge" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="SemiBoldDarkLargeX" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="SemiBoldDarkLargeXx" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="SemiBoldWhiteSmallXl" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="SemiBoldWhiteSmall" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="SemiBoldWhiteMedium" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="SemiBoldWhiteMediumX" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="SemiBoldWhiteLarge" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="SemiBoldWhiteLargeX" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="SemiBoldWhiteLargeXx" parent="Typography.SemiBold">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="Typography.Bold" parent="Typography">
+        <item name="android:fontFamily">@font/inter_bold</item>
+    </style>
+    <style name="BoldPrimarySmallXl" parent="Typography.Bold">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="BoldPrimarySmall" parent="Typography.Bold">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="BoldPrimaryMedium" parent="Typography.Bold">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="BoldPrimaryMediumX" parent="Typography.Bold">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="BoldPrimaryLarge" parent="Typography.Bold">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="BoldPrimaryLargeX" parent="Typography.Bold">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="BoldPrimaryLargeXx" parent="Typography.Bold">
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="BoldTextSmallXl" parent="Typography.Bold">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="BoldTextSmall" parent="Typography.Bold">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="BoldTextMedium" parent="Typography.Bold">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="BoldTextMediumX" parent="Typography.Bold">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="BoldTextLarge" parent="Typography.Bold">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="BoldTextLargeX" parent="Typography.Bold">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="BoldTextLargeXx" parent="Typography.Bold">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="BoldSubtextSmallXl" parent="Typography.Bold">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="BoldSubtextSmall" parent="Typography.Bold">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="BoldSubtextMedium" parent="Typography.Bold">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="BoldSubtextMediumX" parent="Typography.Bold">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="BoldSubtextLarge" parent="Typography.Bold">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="BoldSubtextLargeX" parent="Typography.Bold">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="BoldSubtextLargeXx" parent="Typography.Bold">
+        <item name="android:textColor">@color/sub_text</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="BoldDarkSmallXl" parent="Typography.Bold">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="BoldDarkSmall" parent="Typography.Bold">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="BoldDarkMedium" parent="Typography.Bold">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="BoldDarkMediumX" parent="Typography.Bold">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="BoldDarkLarge" parent="Typography.Bold">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="BoldDarkLargeX" parent="Typography.Bold">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="BoldDarkLargeXx" parent="Typography.Bold">
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="BoldWhiteSmallXl" parent="Typography.Bold">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_small_xl</item>
+    </style>
+    <style name="BoldWhiteSmall" parent="Typography.Bold">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+    <style name="BoldWhiteMedium" parent="Typography.Bold">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_medium</item>
+    </style>
+    <style name="BoldWhiteMediumX" parent="Typography.Bold">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_medium_x</item>
+    </style>
+    <style name="BoldWhiteLarge" parent="Typography.Bold">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_large</item>
+    </style>
+    <style name="BoldWhiteLargeX" parent="Typography.Bold">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="BoldWhiteLargeXx" parent="Typography.Bold">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">@dimen/text_size_large_xx</item>
+    </style>
+    <style name="PrimaryButton" parent="Widget.Material3.Button">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:paddingTop">18dp</item>
+        <item name="android:paddingBottom">18dp</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">@dimen/text_size_medium_x </item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="backgroundTint">@color/primary</item>
+        <item name="cornerRadius">100dp</item>
+        <item name="rippleColor">@color/primary_light</item>
+    </style>
+    <style name="SecondaryButton" parent="PrimaryButton">
+        <item name="backgroundTint">#12224DFB</item>
+        <item name="android:textColor">@color/primary</item>
+    </style>
+    <style name="DialerFilterChip" parent="Widget.Material3.Button">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">72dp</item>
+        <item name="android:paddingHorizontal">18dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/contact_chip_text</item>
+        <item name="backgroundTint">@color/white</item>
+        <item name="cornerRadius">100dp</item>
+        <item name="iconPadding">6dp</item>
+        <item name="iconSize">16dp</item>
+        <item name="fontFamily">@font/inter</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+    <style name="DialerFilterChip.Spaced">
+        <item name="android:layout_marginStart">8dp</item>
+    </style>
+    <style name="DialerFilterChip.Selected">
+        <item name="android:textColor">@color/white</item>
+        <item name="backgroundTint">@color/sms_primary</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+    <style name="DialerSettingsRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:paddingVertical">14dp</item>
+    </style>
+    <style name="DialerSettingsRowIcon">
+        <item name="android:layout_width">24dp</item>
+        <item name="android:layout_height">24dp</item>
+        <item name="android:contentDescription">@null</item>
+        <item name="android:tint">@color/dark</item>
+    </style>
+    <style name="DialerSettingsRowTextGroup">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">14dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+    <style name="DialerSettingsRowTitle" parent="RegularDarkMediumX">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/contact_item_text</item>
+    </style>
+    <style name="DialerSettingsRowSubtitle" parent="RegularSubtextSmall">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textColor">@color/contact_item_sub_text</item>
+        <item name="android:alpha">0.6</item>
+    </style>
+    <style name="DialerSettingsRowChevron">
+        <item name="android:layout_width">20dp</item>
+        <item name="android:layout_height">20dp</item>
+        <item name="android:contentDescription">@null</item>
+        <item name="android:src">@drawable/ic_chevron_right</item>
+        <item name="android:tint">@color/gray_3</item>
+    </style>
+    <style name="DialerSettingsDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:layout_marginStart">54dp</item>
+        <item name="android:background">@color/sms_divider</item>
+    </style>
+    <style name="SmsPrimaryButton" parent="PrimaryButton">
+        <item name="backgroundTint">@color/sms_primary</item>
+        <item name="rippleColor">@color/sms_primary_light</item>
+        <item name="fontFamily">@font/inter_medium</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+    <style name="SmsToolbarActionButton">
+        <item name="android:layout_width">@dimen/sms_toolbar_action_size</item>
+        <item name="android:layout_height">@dimen/sms_toolbar_action_size</item>
+        <item name="android:background">@drawable/bg_sms_circle_button</item>
+        <item name="android:padding">@dimen/sms_toolbar_action_padding</item>
+        <item name="android:scaleType">centerInside</item>
+    </style>
+    <style name="SmsPinKeyButton">
+        <item name="android:layout_width">68dp</item>
+        <item name="android:layout_height">68dp</item>
+        <item name="android:background">@drawable/bg_sms_circle_button</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/dark</item>
+        <item name="android:textSize">@dimen/text_size_large_x</item>
+    </style>
+    <style name="Widget.App.Switch" parent="">
+        <item name="android:thumb">@drawable/switch_thumb</item>
+        <item name="android:track">@drawable/switch_track</item>
+        <item name="android:showText">false</item>
+    </style>
+    <style name="Widget.App.SeekBar" parent="Widget.AppCompat.SeekBar">
+        <item name="android:progressDrawable">@drawable/seekbar_track</item>
+        <item name="android:thumb">@drawable/seekbar_thumb</item>
+        <item name="android:splitTrack">false</item>
+        <item name="android:minHeight">@dimen/seekbar_track_height</item>
+        <item name="android:maxHeight">@dimen/seekbar_track_height</item>
+    </style>
+</resources>

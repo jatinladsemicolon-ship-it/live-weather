@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/alarm_clock_bg"
+    android:orientation="vertical">
+
+    <com.jaydippatel.liveweather.presentation.common.AppToolbar
+        android:id="@+id/appToolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/alarm_clock_bg" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1"
+        android:overScrollMode="never"
+        android:paddingHorizontal="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <LinearLayout
+                android:id="@+id/llPickers"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_alarm_clock_card"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/alarm_wheel_side_inset"
+                android:paddingVertical="8dp">
+
+                <FrameLayout
+                    android:layout_width="@dimen/alarm_wheel_column_width"
+                    android:layout_height="@dimen/alarm_wheel_height">
+
+                    <com.jaydippatel.liveweather.alarmclockModule.presentation.widget.AlarmWheelPicker
+                        android:id="@+id/npHour"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_gravity="top"
+                        android:layout_marginTop="@dimen/alarm_wheel_selected_top"
+                        android:background="@color/alarm_wheel_line" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_gravity="top"
+                        android:layout_marginTop="@dimen/alarm_wheel_selected_bottom"
+                        android:background="@color/alarm_wheel_line" />
+                </FrameLayout>
+
+                <TextView
+                    style="@style/MediumTextLargeXx"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/alarm_wheel_height"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/alarm_snooze_time_separator"
+                    android:textColor="@color/text"
+                    android:textSize="@dimen/alarm_wheel_selected_text" />
+
+                <FrameLayout
+                    android:layout_width="@dimen/alarm_wheel_column_width"
+                    android:layout_height="@dimen/alarm_wheel_height">
+
+                    <com.jaydippatel.liveweather.alarmclockModule.presentation.widget.AlarmWheelPicker
+                        android:id="@+id/npMinute"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_gravity="top"
+                        android:layout_marginTop="@dimen/alarm_wheel_selected_top"
+                        android:background="@color/alarm_wheel_line" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_gravity="top"
+                        android:layout_marginTop="@dimen/alarm_wheel_selected_bottom"
+                        android:background="@color/alarm_wheel_line" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:layout_width="@dimen/alarm_wheel_meridiem_width"
+                    android:layout_height="@dimen/alarm_wheel_height"
+                    android:layout_marginStart="@dimen/alarm_wheel_meridiem_gap">
+
+                    <com.jaydippatel.liveweather.alarmclockModule.presentation.widget.AlarmWheelPicker
+                        android:id="@+id/npAmPm"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_gravity="top"
+                        android:layout_marginTop="@dimen/alarm_wheel_selected_top"
+                        android:background="@color/alarm_wheel_line" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_gravity="top"
+                        android:layout_marginTop="@dimen/alarm_wheel_selected_bottom"
+                        android:background="@color/alarm_wheel_line" />
+                </FrameLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_alarm_clock_card"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/MediumTextMedium"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/alarm_repeat"
+                    android:textColor="@color/text" />
+
+                <LinearLayout
+                    android:id="@+id/layoutDays"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/chipMon"
+                        style="@style/MediumTextSmall"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_alarm_day_chip"
+                        android:gravity="center"
+                        android:text="@string/alarm_day_m"
+                        android:textColor="@color/white" />
+
+                    <TextView
+                        android:id="@+id/chipTue"
+                        style="@style/MediumTextSmall"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_alarm_day_chip"
+                        android:gravity="center"
+                        android:text="@string/alarm_day_t"
+                        android:textColor="@color/dark" />
+
+                    <TextView
+                        android:id="@+id/chipWed"
+                        style="@style/MediumTextSmall"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_alarm_day_chip"
+                        android:gravity="center"
+                        android:text="@string/alarm_day_w"
+                        android:textColor="@color/dark" />
+
+                    <TextView
+                        android:id="@+id/chipThu"
+                        style="@style/MediumTextSmall"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_alarm_day_chip"
+                        android:gravity="center"
+                        android:text="@string/alarm_day_t"
+                        android:textColor="@color/dark" />
+
+                    <TextView
+                        android:id="@+id/chipFri"
+                        style="@style/MediumTextSmall"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_alarm_day_chip"
+                        android:gravity="center"
+                        android:text="@string/alarm_day_f"
+                        android:textColor="@color/dark" />
+
+                    <TextView
+                        android:id="@+id/chipSat"
+                        style="@style/MediumTextSmall"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_alarm_day_chip"
+                        android:gravity="center"
+                        android:text="@string/alarm_day_s"
+                        android:textColor="@color/dark" />
+
+                    <TextView
+                        android:id="@+id/chipSun"
+                        style="@style/MediumTextSmall"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_alarm_day_chip"
+                        android:gravity="center"
+                        android:text="@string/alarm_day_s"
+                        android:textColor="@color/dark" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/etLabel"
+                style="@style/RegularTextMedium"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_alarm_clock_card"
+                android:hint="@string/alarm_label_hint"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences"
+                android:padding="18dp"
+                android:textColor="@color/text"
+                android:textColorHint="@color/sub_text" />
+
+            <LinearLayout
+                android:id="@+id/rowSound"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_alarm_clock_card"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="14dp">
+
+                <TextView
+                    style="@style/MediumTextMedium"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/alarm_sound"
+                    android:textColor="@color/text" />
+
+                <TextView
+                    android:id="@+id/tvSoundName"
+                    style="@style/RegularTextSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/alarm_primary"
+                    tools:text="default (Morning Dew)" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/rowSnooze"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_alarm_clock_card"
+                android:orientation="vertical"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="14dp">
+
+                <TextView
+                    style="@style/MediumTextMedium"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/alarm_snooze"
+                    android:textColor="@color/text" />
+
+                <TextView
+                    android:id="@+id/tvSnooze"
+                    style="@style/RegularTextSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/alarm_primary"
+                    tools:text="default (Morning Dew)" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_alarm_clock_card"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="16dp">
+
+                <TextView
+                    style="@style/MediumTextMedium"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/alarm_vibrate"
+                    android:textColor="@color/text" />
+
+                <Switch
+                    android:id="@+id/switchVibrate"
+                    style="@style/Widget.App.Switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <!-- Card Background -->
+    <View
+        android:id="@+id/cardBackground"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="68dp"
+        android:background="@drawable/dialog_bg"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Top 3D Illustration -->
+    <ImageView
+        android:id="@+id/ivRateUsIllustration"
+        android:layout_width="250dp"
+        android:layout_height="142dp"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter"
+        android:src="@drawable/rate_us_illustration"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Close Button -->
+    <ImageButton
+        android:id="@+id/btnCloseRateUs"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_margin="24dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/rate_us_close_description"
+        android:padding="6dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_rateus_close"
+        app:layout_constraintEnd_toEndOf="@+id/cardBackground"
+        app:layout_constraintTop_toTopOf="@+id/cardBackground" />
+
+    <!-- Title -->
+    <TextView
+        android:id="@+id/tvRateUsTitle"
+        style="@style/SemiBoldDarkLargeX"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:text="@string/rate_us_title"
+        app:layout_constraintEnd_toEndOf="@+id/cardBackground"
+        app:layout_constraintStart_toStartOf="@+id/cardBackground"
+        app:layout_constraintTop_toBottomOf="@+id/ivRateUsIllustration" />
+
+    <!-- Message -->
+    <TextView
+        android:id="@+id/tvRateUsMessage"
+        style="@style/RegularDarkMedium"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:lineSpacingExtra="3dp"
+        android:text="@string/rate_us_message"
+        android:textColor="@color/gray_1"
+        app:layout_constraintEnd_toEndOf="@+id/cardBackground"
+        app:layout_constraintStart_toStartOf="@+id/cardBackground"
+        app:layout_constraintTop_toBottomOf="@+id/tvRateUsTitle" />
+
+    <!-- Rating -->
+    <RatingBar
+        android:id="@+id/ratingBarRateUs"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginTop="24dp"
+        android:contentDescription="@string/rate_us_rating_description"
+        android:isIndicator="false"
+        android:numStars="5"
+        android:rating="0"
+        android:stepSize="1"
+        android:progressTint="@color/primary"
+        android:progressBackgroundTint="@color/radio_unselected"
+        android:secondaryProgressTint="@color/primary_light"
+        app:layout_constraintEnd_toEndOf="@+id/cardBackground"
+        app:layout_constraintStart_toStartOf="@+id/cardBackground"
+        app:layout_constraintTop_toBottomOf="@+id/tvRateUsMessage" />
+
+    <!-- Prompt / CTA Bar Container -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/layoutPromptContainer"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="28dp"
+        app:layout_constraintBottom_toBottomOf="@+id/cardBackground"
+        app:layout_constraintEnd_toEndOf="@+id/cardBackground"
+        app:layout_constraintStart_toStartOf="@+id/cardBackground"
+        app:layout_constraintTop_toBottomOf="@+id/ratingBarRateUs">
+
+        <TextView
+            android:id="@+id/tvRateUsPrompt"
+            style="@style/RegularDarkMediumX"
+            android:layout_width="wrap_content"
+            android:layout_height="0dp"
+            android:gravity="center"
+            android:text="@string/rate_us_give_five_stars"
+            android:textColor="@color/gray_1"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/ivRateUsArrow"
+            android:layout_width="40dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="20dp"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_rate_us_arrow"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/tvRateUsPrompt"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

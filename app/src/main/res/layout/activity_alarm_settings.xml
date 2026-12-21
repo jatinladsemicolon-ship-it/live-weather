@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@color/alarm_clock_bg"
+    android:orientation="vertical">
+
+    <com.jaydippatel.liveweather.presentation.common.AppToolbar
+        android:id="@+id/appToolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/alarm_clock_bg" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_alarm_clock_card"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="4dp">
+
+        <LinearLayout
+            android:id="@+id/rowPlayGame"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="14dp">
+
+            <ImageView
+                android:layout_width="43dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_alarm_settings_icon"
+                android:contentDescription="@string/alarm_settings_play_game"
+                android:padding="8dp"
+                android:src="@drawable/ic_gamepad" />
+
+            <TextView
+                style="@style/RegularTextMediumX"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:text="@string/alarm_settings_play_game"
+                android:textColor="@color/text" />
+
+            <TextView
+                style="@style/RegularTextSmallXl"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_alarm_settings_ad"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="2dp"
+                android:text="@string/alarm_settings_ad"
+                android:textColor="@color/white" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                app:tint="@color/sub_text"
+                android:src="@drawable/ic_chevron_right_home" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@drawable/bg_alarm_settings_divider" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="14dp">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_alarm_settings_icon"
+                android:contentDescription="@string/alarm_settings_24h"
+                android:padding="8dp"
+                android:src="@drawable/ic_clock_alarm" />
+
+            <TextView
+                style="@style/RegularTextMediumX"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:text="@string/alarm_settings_24h"
+                android:textColor="@color/text" />
+
+            <Switch
+                android:id="@+id/switch24Hour"
+                style="@style/Widget.App.Switch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:ignore="UseSwitchCompatOrMaterialXml" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@drawable/bg_alarm_settings_divider" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="14dp">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_alarm_settings_icon"
+                android:contentDescription="@string/alarm_settings_volume"
+                android:padding="8dp"
+                android:src="@drawable/ic_drawer_sound" />
+
+            <TextView
+                style="@style/RegularTextMediumX"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:text="@string/alarm_settings_volume"
+                android:textColor="@color/text" />
+
+            <Switch
+                android:id="@+id/switchVolume"
+                style="@style/Widget.App.Switch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:ignore="UseSwitchCompatOrMaterialXml" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@drawable/bg_alarm_settings_divider" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="14dp">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_alarm_settings_icon"
+                android:contentDescription="@string/alarm_settings_vibration"
+                android:padding="8dp"
+                android:src="@drawable/ic_vibration" />
+
+            <TextView
+                style="@style/RegularTextMediumX"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:text="@string/alarm_settings_vibration"
+                android:textColor="@color/text" />
+
+            <Switch
+                android:id="@+id/switchVibration"
+                style="@style/Widget.App.Switch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:ignore="UseSwitchCompatOrMaterialXml" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@drawable/bg_alarm_settings_divider" />
+
+        <LinearLayout
+            android:id="@+id/rowStartWeek"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="14dp">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_alarm_settings_icon"
+                android:contentDescription="@string/alarm_settings_start_week"
+                android:padding="8dp"
+                android:src="@drawable/ic_calendar_alarm" />
+
+            <TextView
+                style="@style/RegularTextMediumX"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:text="@string/alarm_settings_start_week"
+                android:textColor="@color/text" />
+
+            <TextView
+                android:id="@+id/tvStartWeek"
+                style="@style/RegularTextMediumX"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/alarm_primary"
+                tools:text="Sunday" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

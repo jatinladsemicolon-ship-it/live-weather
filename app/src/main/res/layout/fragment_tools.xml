@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/surface_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="16dp">
+
+        <!-- Outer Section Card Container (Common background) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_section_card"
+            android:orientation="vertical"
+            android:paddingVertical="16dp"
+            android:paddingHorizontal="14dp"
+            android:baselineAligned="false">
+
+            <!-- Grid Row 1 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:weightSum="3">
+
+                <!-- Calculator -->
+                <LinearLayout
+                    android:id="@+id/layoutCalculator"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/tool_card_height"
+                    android:layout_weight="1"
+                    android:layout_margin="@dimen/tool_card_margin"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="@drawable/bg_tool_item"
+                    android:backgroundTint="@color/tool_calc_bg"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="@dimen/tool_icon_size"
+                        android:layout_height="@dimen/tool_icon_size"
+                        android:src="@drawable/ic_tool_calc"
+                        android:contentDescription="@string/calculator_title" />
+
+                    <TextView
+                        style="@style/ToolCardLabelStyle"
+                        android:text="@string/calculator_title" />
+                </LinearLayout>
+
+                <!-- Calendar -->
+                <LinearLayout
+                    android:id="@+id/layoutCalendar"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/tool_card_height"
+                    android:layout_weight="1"
+                    android:layout_margin="@dimen/tool_card_margin"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="@drawable/bg_tool_item"
+                    android:backgroundTint="@color/tool_calendar_bg"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="@dimen/tool_icon_size"
+                        android:layout_height="@dimen/tool_icon_size"
+                        android:src="@drawable/ic_tool_calender"
+                        android:contentDescription="@string/tool_calendar" />
+
+                    <TextView
+                        style="@style/ToolCardLabelStyle"
+                        android:text="@string/tool_calendar" />
+                </LinearLayout>
+
+                <!-- Alarm -->
+                <LinearLayout
+                    android:id="@+id/layoutAlarm"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/tool_card_height"
+                    android:layout_weight="1"
+                    android:layout_margin="@dimen/tool_card_margin"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="@drawable/bg_tool_item"
+                    android:backgroundTint="@color/tool_alarm_bg"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="@dimen/tool_icon_size"
+                        android:layout_height="@dimen/tool_icon_size"
+                        android:src="@drawable/ic_tool_alarm"
+                        android:contentDescription="@string/tool_alarm" />
+
+                    <TextView
+                        style="@style/ToolCardLabelStyle"
+                        android:text="@string/tool_alarm" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- Grid Row 2 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:weightSum="3">
+
+                <!-- World Clock -->
+                <LinearLayout
+                    android:id="@+id/layoutWorldClock"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/tool_card_height"
+                    android:layout_weight="1"
+                    android:layout_margin="@dimen/tool_card_margin"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="@drawable/bg_tool_item"
+                    android:backgroundTint="@color/tool_world_clock_bg"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="@dimen/tool_icon_size"
+                        android:layout_height="@dimen/tool_icon_size"
+                        android:src="@drawable/ic_tool_glob"
+                        android:contentDescription="@string/tool_world_clock" />
+
+                    <TextView
+                        style="@style/ToolCardLabelStyle"
+                        android:text="@string/tool_world_clock" />
+                </LinearLayout>
+
+                <!-- Flashlight -->
+                <LinearLayout
+                    android:id="@+id/layoutFlashlight"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/tool_card_height"
+                    android:layout_weight="1"
+                    android:layout_margin="@dimen/tool_card_margin"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="@drawable/bg_tool_item"
+                    android:backgroundTint="@color/tool_flashlight_bg"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="@dimen/tool_icon_size"
+                        android:layout_height="@dimen/tool_icon_size"
+                        android:src="@drawable/ic_tool_torch"
+                        android:contentDescription="@string/flashlight_title" />
+
+                    <TextView
+                        style="@style/ToolCardLabelStyle"
+                        android:text="@string/flashlight_title" />
+                </LinearLayout>
+
+                <!-- App Library -->
+                <LinearLayout
+                    android:id="@+id/layoutAppLibrary"
+                    android:layout_width="0dp"
+                    android:layout_height="@dimen/tool_card_height"
+                    android:layout_weight="1"
+                    android:layout_margin="@dimen/tool_card_margin"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="@drawable/bg_tool_item"
+                    android:backgroundTint="@color/tool_app_library_bg"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="@dimen/tool_icon_size"
+                        android:layout_height="@dimen/tool_icon_size"
+                        android:src="@drawable/ic_tool_apps"
+                        android:contentDescription="@string/tool_app_library" />
+
+                    <TextView
+                        style="@style/ToolCardLabelStyle"
+                        android:text="@string/tool_app_library" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

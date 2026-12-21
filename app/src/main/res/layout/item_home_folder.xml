@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="@dimen/_4sdp">
+
+    <FrameLayout
+        android:id="@+id/flFolderPreview"
+        android:layout_width="@dimen/_50sdp"
+        android:layout_height="@dimen/_50sdp"
+        android:background="@drawable/bg_folder_thumbnail"
+        android:padding="@dimen/_5sdp">
+
+        <GridLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:columnCount="2"
+            android:rowCount="2">
+
+            <ImageView
+                android:id="@+id/ivSubIcon1"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="@dimen/_1sdp"
+                android:layout_rowWeight="1"
+                android:scaleType="fitCenter" />
+
+            <ImageView
+                android:id="@+id/ivSubIcon2"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="@dimen/_1sdp"
+                android:layout_rowWeight="1"
+                android:scaleType="fitCenter" />
+
+            <ImageView
+                android:id="@+id/ivSubIcon3"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="@dimen/_1sdp"
+                android:layout_rowWeight="1"
+                android:scaleType="fitCenter" />
+
+            <ImageView
+                android:id="@+id/ivSubIcon4"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="@dimen/_1sdp"
+                android:layout_rowWeight="1"
+                android:scaleType="fitCenter" />
+        </GridLayout>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvFolderLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_4sdp"
+        android:ellipsize="end"
+        android:fontFamily="@font/inter"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:singleLine="true"
+        android:maxLines="1"
+        android:shadowColor="#99000000"
+        android:shadowDx="0"
+        android:shadowDy="1"
+        android:shadowRadius="2"
+        android:textColor="#FFFFFF"
+        android:textSize="@dimen/_11ssp" />
+</LinearLayout>

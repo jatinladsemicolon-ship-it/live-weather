@@ -1,0 +1,212 @@
+package com.jaydippatel.liveweather.contactModule.presentation.dialer
+
+import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
+import androidx.fragment.app.commit
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.jaydippatel.common.extension.launchActivity
+import com.jaydippatel.common.presentation.base.BaseActivity
+import com.jaydippatel.liveweather.R
+import com.jaydippatel.liveweather.contactModule.presentation.settings.DialerSettingsActivity
+import com.jaydippatel.liveweather.databinding.ActivityDialerBinding
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+
+@AndroidEntryPoint
+class DialerActivity : BaseActivity<ActivityDialerBinding>() {
+
+    override val bindingInflater: (LayoutInflater) -> ActivityDialerBinding
+        get() = ActivityDialerBinding::inflate
+
+    private val viewModel: DialerViewModel by viewModels()
+    private var selectedTab = DialerTab.RECENT
+
+    override fun shouldHideNavigationBar(): Boolean = true
+
+    override fun onCreated(savedInstanceState: Bundle?) {
+        selectedTab = savedInstanceState?.getString(KEY_TAB)
+            ?.let { runCatching { DialerTab.valueOf(it) }.getOrNull() }
+            ?: DialerTab.RECENT
+        setupToolbar()
+        setupTabs()
+        if (savedInstanceState == null) {
+            showTab(selectedTab)
+        } else {
+            renderTabs(selectedTab)
+        }
+        observeCalls()
+        observeSelection()
+        handleTelIntent(intent)
+    }
+
+    override fun onBackPress(): Boolean {
+        if (viewModel.isSelecting()) {
+            viewModel.clearSelection()
+            return true
+        }
+        return false
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_TAB, selectedTab.name)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleTelIntent(intent)
+    }
+
+    private fun setupToolbar() {
+        with(binding.toolbar) {
+            setTitle(R.string.contact_dialer_title)
+            hideLeftAction()
+            setDefaultButtonBackground(R.drawable.bg_sms_round_button)
+            setRightAction1(
+                iconRes = R.drawable.ic_search_tool,
+                contentDescription = getString(R.string.contact_search_cd),
+                onClick = {}
+            )
+            setRightAction2(
+                iconRes = R.drawable.ic_sms_settings,
+                contentDescription = getString(R.string.contact_settings_cd),
+                onClick = { launchActivity<DialerSettingsActivity>() }
+            )
+            hideRightAction3()
+        }
+    }
+
+    private fun setupTabs() {
+        with(binding) {
+            tabKeypad.setOnClickListener { launchActivity<KeypadActivity>() }
+            tabRecent.setOnClickListener { showTab(DialerTab.RECENT) }
+            tabContacts.setOnClickListener { showTab(DialerTab.CONTACTS) }
+        }
+    }
+
+    private fun showTab(tab: DialerTab) {
+        selectedTab = tab
+        val recent = supportFragmentManager.findFragmentByTag(TAG_RECENT) as? RecentCallsFragment
+        val contacts = supportFragmentManager.findFragmentByTag(TAG_CONTACTS) as? ContactsFragment
+        supportFragmentManager.commit {
+            val recentFragment = recent ?: RecentCallsFragment().also {
+                add(R.id.dialerContent, it, TAG_RECENT)
+            }
+            val contactsFragment = contacts ?: ContactsFragment().also {
+                add(R.id.dialerContent, it, TAG_CONTACTS)
+            }
+            if (tab == DialerTab.RECENT) {
+                show(recentFragment)
+                hide(contactsFragment)
+            } else {
+                show(contactsFragment)
+                hide(recentFragment)
+            }
+        }
+        renderTabs(tab)
+        renderSelectionChrome()
+    }
+
+    private fun renderTabs(tab: DialerTab) = with(binding) {
+        val selectedGreen = ContextCompat.getColor(this@DialerActivity, R.color.alarm_primary)
+        val unselected = ContextCompat.getColor(this@DialerActivity, R.color.dark)
+
+        fun tintTab(icon: ImageView, label: TextView, pill: View, selected: Boolean) {
+            if (selected) {
+                icon.setColorFilter(selectedGreen)
+                label.setTextColor(selectedGreen)
+            } else {
+                icon.clearColorFilter()
+                label.setTextColor(unselected)
+            }
+            pill.isSelected = selected
+        }
+
+        tintTab(ivTabKeypad, tvTabKeypad, layoutTabKeypad, false)
+        tintTab(ivTabRecent, tvTabRecent, layoutTabRecent, tab == DialerTab.RECENT)
+        tintTab(ivTabContacts, tvTabContacts, layoutTabContacts, tab == DialerTab.CONTACTS)
+        toolbar.setTitle(
+            if (tab == DialerTab.CONTACTS) {
+                R.string.contact_tab_title
+            } else {
+                R.string.contact_dialer_title
+            }
+        )
+    }
+
+    private fun observeSelection() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect { renderSelectionChrome() }
+            }
+        }
+    }
+
+    private fun renderSelectionChrome() {
+        val selecting = viewModel.isSelecting() && selectedTab == DialerTab.RECENT
+        with(binding) {
+            toolbar.isVisible = !selecting
+            layoutDialerNav.isVisible = !selecting
+        }
+    }
+
+    private fun observeCalls() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.events.collect { event ->
+                    when (event) {
+                        is DialerEvent.PlaceCall -> placeCall(event.number)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun handleTelIntent(source: Intent?) {
+        if (source?.action != Intent.ACTION_CALL) return
+        val number = source.data?.schemeSpecificPart?.takeIf { it.isNotBlank() } ?: return
+        placeCall(number)
+    }
+
+    private fun placeCall(number: String) {
+        val uri = Uri.fromParts("tel", number, null)
+        val intent = if (hasPermission(Manifest.permission.CALL_PHONE)) {
+            Intent(Intent.ACTION_CALL, uri)
+        } else {
+            Intent(Intent.ACTION_DIAL, uri)
+        }
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            showSnackbar(getString(R.string.contact_call_unavailable))
+        }
+    }
+
+    private fun hasPermission(permission: String): Boolean =
+        ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+
+    private enum class DialerTab {
+        RECENT,
+        CONTACTS
+    }
+
+    private companion object {
+        const val KEY_TAB = "dialer_selected_tab"
+        const val TAG_RECENT = "dialer_recent"
+        const val TAG_CONTACTS = "dialer_contacts"
+    }
+}

@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootPinMsg"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    tools:context=".smsModule.presentation.privatevault.PinMsgActivity">
+
+    <com.jaydippatel.liveweather.smsModule.presentation.common.SmsCommonToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/ivLockIcon"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/bg_sms_circle_button"
+        android:contentDescription="@null"
+        android:padding="12dp"
+        android:src="@drawable/ic_sms_lock"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/toolbar"
+        app:tint="@color/sms_primary" />
+
+    <TextView
+        android:id="@+id/tvPinTitle"
+        style="@style/SemiBoldDarkLarge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/ivLockIcon"
+        tools:text="@string/sms_pin_enter_title" />
+
+    <TextView
+        android:id="@+id/tvPinSubtitle"
+        style="@style/RegularTextMedium"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="32dp"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:textColor="@color/gray_1"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvPinTitle"
+        tools:text="@string/sms_pin_enter_subtitle" />
+
+    <!-- 4 PIN Dots -->
+    <LinearLayout
+        android:id="@+id/layoutPinDots"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvPinSubtitle">
+
+        <View
+            android:id="@+id/dot1"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginHorizontal="10dp"
+            android:background="@drawable/bg_sms_pin_dot_empty" />
+
+        <View
+            android:id="@+id/dot2"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginHorizontal="10dp"
+            android:background="@drawable/bg_sms_pin_dot_empty" />
+
+        <View
+            android:id="@+id/dot3"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginHorizontal="10dp"
+            android:background="@drawable/bg_sms_pin_dot_empty" />
+
+        <View
+            android:id="@+id/dot4"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginHorizontal="10dp"
+            android:background="@drawable/bg_sms_pin_dot_empty" />
+
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvPinError"
+        style="@style/RegularTextSmall"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:textColor="@color/sms_red"
+        android:visibility="invisible"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/layoutPinDots"
+        tools:text="@string/sms_pin_incorrect_error"
+        tools:visibility="visible" />
+
+    <TextView
+        android:id="@+id/tvForgotPin"
+        style="@style/MediumDarkMedium"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:minHeight="48dp"
+        android:paddingHorizontal="16dp"
+        android:text="@string/sms_pin_forgot"
+        android:textColor="@color/sms_primary"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvPinError"
+        tools:visibility="visible" />
+
+    <!-- Numeric Keypad -->
+    <GridLayout
+        android:id="@+id/gridKeypad"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:columnCount="3"
+        android:rowCount="4"
+        android:useDefaultMargins="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <TextView
+            android:id="@+id/key1"
+            style="@style/SmsPinKeyButton"
+            android:layout_margin="8dp"
+            android:text="1" />
+
+        <TextView
+            android:id="@+id/key2"
+            style="@style/SmsPinKeyButton"
+            android:layout_margin="8dp"
+            android:text="2" />
+
+        <TextView
+            android:id="@+id/key3"
+            style="@style/SmsPinKeyButton"
+            android:layout_margin="8dp"
+            android:text="3" />
+
+        <TextView
+            android:id="@+id/key4"
+            style="@style/SmsPinKeyButton"
+            android:layout_margin="8dp"
+            android:text="4" />
+
+        <TextView
+            android:id="@+id/key5"
+            style="@style/SmsPinKeyButton"
+            android:layout_margin="8dp"
+            android:text="5" />
+
+        <TextView
+            android:id="@+id/key6"
+            style="@style/SmsPinKeyButton"
+            android:layout_margin="8dp"
+            android:text="6" />
+
+        <TextView
+            android:id="@+id/key7"
+            style="@style/SmsPinKeyButton"
+            android:layout_margin="8dp"
+            android:text="7" />
+
+        <TextView
+            android:id="@+id/key8"
+            style="@style/SmsPinKeyButton"
+            android:layout_margin="8dp"
+            android:text="8" />
+
+        <TextView
+            android:id="@+id/key9"
+            style="@style/SmsPinKeyButton"
+            android:layout_margin="8dp"
+            android:text="9" />
+
+        <ImageButton
+            android:id="@+id/keyBiometric"
+            android:layout_width="68dp"
+            android:layout_height="68dp"
+            android:layout_margin="8dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/sms_pin_biometric_cd"
+            android:padding="20dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_sms_fingerprint"
+            android:visibility="invisible"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/key0"
+            style="@style/SmsPinKeyButton"
+            android:layout_margin="8dp"
+            android:text="0" />
+
+        <ImageButton
+            android:id="@+id/keyBackspace"
+            android:layout_width="68dp"
+            android:layout_height="68dp"
+            android:layout_margin="8dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/sms_pin_backspace_cd"
+            android:padding="20dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_sms_backspace" />
+
+    </GridLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

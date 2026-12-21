@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/settingsRow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/settingsRowContent"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp">
+
+        <FrameLayout
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/card_bg">
+
+            <ImageView
+                android:id="@+id/ivSettingsRowIcon"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                tools:src="@drawable/ic_settings" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvSettingsRowTitle"
+            style="@style/RegularTextMedium"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            tools:text="Units &amp; Formats" />
+
+        <TextView
+            android:id="@+id/tvSettingsRowValue"
+            style="@style/RegularTextSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:textColor="@color/primary"
+            android:visibility="gone"
+            tools:text="°C"
+            tools:visibility="visible" />
+
+        <ImageView
+            android:id="@+id/ivSettingsRowChevron"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            app:tint="#8F9098"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_chevron_right" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/settingsRowDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="60dp"
+        android:layout_marginEnd="30dp"
+        android:background="@color/divider_color" />
+</LinearLayout>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/homeSearchBar"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/_52sdp"
+    android:background="@drawable/bg_search_pill"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/_14sdp"
+    android:paddingEnd="@dimen/_14sdp">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="@dimen/_28sdp"
+        android:layout_height="@dimen/_28sdp"
+        android:contentDescription="@null"
+        app:srcCompat="@drawable/ic_google_g" />
+
+    <TextView
+        android:id="@+id/tvSearchPlaceholder"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/_12sdp"
+        android:layout_weight="1"
+        android:fontFamily="@font/inter"
+        android:text="@string/search_here"
+        android:textColor="#5F6368"
+        android:textSize="@dimen/_15ssp" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/btnGoogleMic"
+        android:layout_width="@dimen/_28sdp"
+        android:layout_height="@dimen/_28sdp"
+        android:clickable="true"
+        android:contentDescription="@null"
+        android:focusable="true"
+        android:padding="@dimen/_2sdp"
+        app:srcCompat="@drawable/ic_google_mic" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/btnSearchSettings"
+        android:layout_width="@dimen/_28sdp"
+        android:layout_height="@dimen/_28sdp"
+        android:layout_marginStart="@dimen/_10sdp"
+        android:clickable="true"
+        android:contentDescription="@null"
+        android:focusable="true"
+        android:padding="@dimen/_1sdp"
+        app:srcCompat="@drawable/ic_settings_gear" />
+</LinearLayout>

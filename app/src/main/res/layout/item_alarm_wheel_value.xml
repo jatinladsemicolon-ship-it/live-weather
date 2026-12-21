@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/tvValue"
+    style="@style/MediumTextLarge"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/alarm_wheel_item_height"
+    android:gravity="center"
+    android:includeFontPadding="false"
+    android:textColor="@color/alarm_wheel_unselected"
+    tools:text="09" />

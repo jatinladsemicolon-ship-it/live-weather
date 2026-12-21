@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Gesture hints overlay view IDs (matched by overlay_home_gesture_hints.xml in Batch 3) -->
+    <item name="hint_skip"      type="id" />
+    <item name="hint_next"      type="id" />
+    <item name="hint_title"     type="id" />
+    <item name="hint_subtitle"  type="id" />
+    <item name="hint_glyph"     type="id" />
+    <item name="hint_glyph_wrap" type="id" />
+    <item name="hint_content"   type="id" />
+    <item name="hint_dot_0"     type="id" />
+    <item name="hint_dot_1"     type="id" />
+    <item name="hint_dot_2"     type="id" />
+
+    <!-- Activity launcher root view IDs -->
+    <item name="viewPager"          type="id" />
+    <item name="allAppsContainer"   type="id" />
+    <item name="languageOverlay"    type="id" />
+    <item name="overlayHomeGestureHints" type="id" />
+    <item name="mainWeatherContentContainer" type="id" />
+</resources>

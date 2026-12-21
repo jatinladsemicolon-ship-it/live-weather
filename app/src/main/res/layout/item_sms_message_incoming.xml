@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="@dimen/sms_message_item_padding_top"
+    android:paddingBottom="@dimen/sms_message_item_padding_bottom">
+
+    <TextView
+        android:id="@+id/tvMessageBody"
+        style="@style/RegularDarkMediumX"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:autoLink="web|phone|email"
+        android:background="@drawable/bg_sms_bubble_incoming"
+        android:linksClickable="true"
+        android:maxWidth="280dp"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:textColorLink="@color/sms_link"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Hey, how are you ?" />
+
+    <ImageView
+        android:id="@+id/ivStar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/_16sdp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_city_star_selected"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@+id/tvMessageBody"
+        app:layout_constraintEnd_toEndOf="@+id/tvMessageBody"
+        app:layout_constraintTop_toBottomOf="@+id/tvMessageBody"
+        tools:visibility="visible" />
+
+    <TextView
+        android:id="@+id/tvTimestamp"
+        style="@style/RegularTextSmall"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="2dp"
+        android:layout_marginTop="6dp"
+        android:textAllCaps="true"
+        android:textColor="@color/sms_timestamp"
+        app:layout_constraintStart_toStartOf="@+id/tvMessageBody"
+        app:layout_constraintTop_toBottomOf="@+id/tvMessageBody"
+        tools:text="8:41 PM" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

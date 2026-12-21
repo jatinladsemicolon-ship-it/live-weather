@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/white"
+    android:foreground="?attr/selectableItemBackground"
+    android:minHeight="72dp"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="10dp">
+
+    <ImageView
+        android:id="@+id/ivSelectCheck"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_sms_radio_unselected"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@+id/layoutAvatar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/layoutAvatar"
+        tools:visibility="visible" />
+
+    <FrameLayout
+        android:id="@+id/layoutAvatar"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="12dp"
+        android:background="@drawable/bg_sms_avatar_circle"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/ivSelectCheck"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_goneMarginStart="0dp">
+
+        <ImageView
+            android:id="@+id/ivAvatarFallback"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_sms_avatar_person" />
+
+        <ImageView
+            android:id="@+id/ivAvatarPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/sms_inbox_avatar_cd"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvRecipient"
+        style="@style/RegularDarkMediumX"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="10dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        app:layout_constraintBottom_toTopOf="@+id/tvBody"
+        app:layout_constraintEnd_toStartOf="@+id/tvScheduledTime"
+        app:layout_constraintStart_toEndOf="@+id/layoutAvatar"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed"
+        tools:text="Emma Watson" />
+
+    <TextView
+        android:id="@+id/tvScheduledTime"
+        style="@style/RegularTextSmall"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:textColor="@color/sms_primary"
+        app:layout_constraintBottom_toBottomOf="@+id/tvRecipient"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/tvRecipient"
+        tools:text="Aug 29, 10:31 AM" />
+
+    <TextView
+        android:id="@+id/tvBody"
+        style="@style/RegularDarkMedium"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="@color/sms_snippet_read"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@+id/tvRecipient"
+        app:layout_constraintTop_toBottomOf="@+id/tvRecipient"
+        tools:text="Happy Birthday!" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

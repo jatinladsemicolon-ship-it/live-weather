@@ -1,0 +1,39 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_notification_content"
+    android:gravity="center_vertical"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="6dp">
+
+    <ImageView
+        android:id="@+id/iv_notification_weather"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:contentDescription="@string/notification_weather_icon_description"
+        android:scaleType="fitCenter"
+        tools:src="@drawable/ic_hero_partly_cloudy" />
+
+    <TextView
+        android:id="@+id/tv_notification_condition"
+        style="@style/MediumDarkMedium"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="2"
+        tools:text="Mostly Cloudy" />
+
+    <TextView
+        android:id="@+id/tv_notification_temperature"
+        style="@style/MediumDarkLargeX"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:maxLines="1"
+        tools:text="28°" />
+</LinearLayout>

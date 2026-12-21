@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/alarm_clock_bg"
+    tools:context=".contactModule.presentation.dialer.RecentCallsFragment">
+
+    <LinearLayout
+        android:id="@+id/selectionBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/sms_toolbar_padding_h"
+        android:paddingTop="@dimen/sms_toolbar_padding_top"
+        android:paddingBottom="@dimen/sms_toolbar_padding_bottom"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/btnCloseSelection"
+            android:layout_width="@dimen/sms_toolbar_action_size"
+            android:layout_height="@dimen/sms_toolbar_action_size"
+            android:contentDescription="@string/contact_recent_close_selection_cd"
+            android:padding="10dp"
+            android:src="@drawable/ic_sms_close"
+            app:tint="@color/dark" />
+
+        <TextView
+            android:id="@+id/tvSelectedCount"
+            style="@style/MediumDarkLarge"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="8dp"
+            android:layout_weight="1"
+            android:textColor="@color/contact_item_text"
+            tools:text="2 Selected" />
+
+        <ImageView
+            android:id="@+id/btnBlockSelected"
+            android:layout_width="@dimen/sms_toolbar_action_size"
+            android:layout_height="@dimen/sms_toolbar_action_size"
+            android:contentDescription="@string/contact_recent_block_cd"
+            android:padding="10dp"
+            android:src="@drawable/ic_sms_block"
+            app:tint="@color/sms_red" />
+
+        <ImageView
+            android:id="@+id/btnSelectAll"
+            android:layout_width="@dimen/sms_toolbar_action_size"
+            android:layout_height="@dimen/sms_toolbar_action_size"
+            android:contentDescription="@string/contact_recent_select_all_cd"
+            android:padding="10dp"
+            android:src="@drawable/ic_sms_select_conversations"
+            app:tint="@color/dark" />
+
+        <ImageView
+            android:id="@+id/btnDeleteSelected"
+            android:layout_width="@dimen/sms_toolbar_action_size"
+            android:layout_height="@dimen/sms_toolbar_action_size"
+            android:contentDescription="@string/contact_recent_delete_cd"
+            android:padding="10dp"
+            android:src="@drawable/ic_delete_history"
+            app:tint="@color/sms_red" />
+    </LinearLayout>
+
+    <HorizontalScrollView
+        android:id="@+id/scrollFilters"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingHorizontal="16dp"
+        android:scrollbars="none"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/selectionBar">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFilterAll"
+                style="@style/DialerFilterChip.Selected"
+                android:text="@string/contact_filter_all" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFilterMissed"
+                style="@style/DialerFilterChip.Spaced"
+                android:text="@string/contact_filter_missed"
+                app:icon="@drawable/ic_contact_missed"
+                app:iconTint="@color/sms_red" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFilterIncoming"
+                style="@style/DialerFilterChip.Spaced"
+                android:text="@string/contact_filter_incoming"
+                app:icon="@drawable/ic_contact_incoming"
+                app:iconTint="@color/sms_primary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFilterOutgoing"
+                style="@style/DialerFilterChip.Spaced"
+                android:text="@string/contact_filter_outgoing"
+                app:icon="@drawable/ic_contact_outgoing"
+                app:iconTint="@color/sms_link" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvRecentCalls"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="4dp"
+        android:clipToPadding="false"
+        android:paddingTop="8dp"
+        android:paddingBottom="12dp"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/scrollFilters"
+        tools:listitem="@layout/item_recent_call" />
+
+    <ProgressBar
+        android:id="@+id/progressRecent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/scrollFilters"
+        tools:visibility="visible" />
+
+    <TextView
+        android:id="@+id/tvRecentEmpty"
+        style="@style/RegularSubtextMedium"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingHorizontal="32dp"
+        android:text="@string/contact_recent_empty"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/scrollFilters" />
+
+    <LinearLayout
+        android:id="@+id/layoutCallLogPermission"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="32dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/scrollFilters">
+
+        <TextView
+            android:id="@+id/tvCallLogPermission"
+            style="@style/RegularDarkMedium"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/contact_call_log_permission_message" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCallLogPermission"
+            style="@style/SmsPrimaryButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/contact_call_log_permission_allow" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

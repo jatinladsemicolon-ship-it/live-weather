@@ -1,0 +1,438 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/sms_screen_bg"
+    tools:context=".contactModule.presentation.incall.InCallActivity">
+
+    <!-- Caller Header -->
+    <FrameLayout
+        android:id="@+id/layoutAvatar"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:layout_marginTop="56dp"
+        android:background="@drawable/bg_sms_circle_button"
+        android:padding="3dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/tvAvatarLetter"
+            style="@style/SemiBoldWhiteLargeXx"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_sms_avatar_circle"
+            android:backgroundTint="@color/sms_primary"
+            android:gravity="center"
+            tools:text="E" />
+
+        <ImageView
+            android:id="@+id/ivAvatar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/contact_avatar_cd"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tvName"
+        style="@style/SemiBoldDarkLargeXx"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="16dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/dark"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/layoutAvatar"
+        tools:text="Emma Watson" />
+
+    <TextView
+        android:id="@+id/tvNumber"
+        style="@style/RegularSubtextMediumX"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:textColor="@color/contact_item_sub_text"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvName"
+        tools:text="+1 (555) 019-2834" />
+
+    <TextView
+        android:id="@+id/tvState"
+        style="@style/RegularSubtextMedium"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:textColor="@color/sub_text"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvNumber"
+        tools:text="00:10" />
+
+    <!-- Active / Outgoing Call Controls -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/layoutActiveControls"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="40dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <GridLayout
+            android:id="@+id/gridControls"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="36dp"
+            android:columnCount="3"
+            android:rowCount="2"
+            app:layout_constraintBottom_toTopOf="@+id/btnEnd"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <!-- Add Call -->
+            <LinearLayout
+                android:id="@+id/btnAddCall"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_marginBottom="22dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/ivAddCall"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_sms_circle_button"
+                    android:contentDescription="@string/contact_incall_add_call"
+                    android:padding="15dp"
+                    android:src="@drawable/ic_incall_add_call"
+                    app:tint="@color/dark" />
+
+                <TextView
+                    style="@style/RegularDarkSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/contact_incall_add_call"
+                    android:textColor="@color/contact_item_text" />
+            </LinearLayout>
+
+            <!-- Hold -->
+            <LinearLayout
+                android:id="@+id/btnHold"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_marginBottom="22dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/ivHold"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_sms_circle_button"
+                    android:contentDescription="@string/contact_incall_hold"
+                    android:padding="16dp"
+                    android:src="@drawable/ic_radar_pause"
+                    app:tint="@color/dark" />
+
+                <TextView
+                    style="@style/RegularDarkSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/contact_incall_hold"
+                    android:textColor="@color/contact_item_text" />
+            </LinearLayout>
+
+            <!-- Bluetooth -->
+            <LinearLayout
+                android:id="@+id/btnBluetooth"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_marginBottom="22dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/ivBluetooth"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_sms_circle_button"
+                    android:contentDescription="@string/contact_incall_bluetooth"
+                    android:padding="15dp"
+                    android:src="@drawable/ic_bluetooth"
+                    app:tint="@color/dark" />
+
+                <TextView
+                    style="@style/RegularDarkSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/contact_incall_bluetooth"
+                    android:textColor="@color/contact_item_text" />
+            </LinearLayout>
+
+            <!-- Speaker -->
+            <LinearLayout
+                android:id="@+id/btnSpeaker"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/ivSpeaker"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_sms_circle_button"
+                    android:contentDescription="@string/contact_incall_speaker"
+                    android:padding="15dp"
+                    android:src="@drawable/ic_incall_speaker"
+                    app:tint="@color/dark" />
+
+                <TextView
+                    style="@style/RegularDarkSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/contact_incall_speaker"
+                    android:textColor="@color/contact_item_text" />
+            </LinearLayout>
+
+            <!-- Mute -->
+            <LinearLayout
+                android:id="@+id/btnMute"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/ivMute"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_sms_circle_button"
+                    android:contentDescription="@string/contact_incall_mute"
+                    android:padding="15dp"
+                    android:src="@drawable/ic_incall_mute"
+                    app:tint="@color/dark" />
+
+                <TextView
+                    style="@style/RegularDarkSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/contact_incall_mute"
+                    android:textColor="@color/contact_item_text" />
+            </LinearLayout>
+
+            <!-- Keypad -->
+            <LinearLayout
+                android:id="@+id/btnKeypad"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/ivKeypad"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_sms_circle_button"
+                    android:contentDescription="@string/contact_incall_keypad"
+                    android:padding="15dp"
+                    android:src="@drawable/ic_contact_keypad"
+                    app:tint="@color/dark" />
+
+                <TextView
+                    style="@style/RegularDarkSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/contact_incall_keypad"
+                    android:textColor="@color/contact_item_text" />
+            </LinearLayout>
+        </GridLayout>
+
+        <FrameLayout
+            android:id="@+id/btnEnd"
+            android:layout_width="180dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_sms_avatar_circle"
+            android:backgroundTint="@color/sms_red"
+            android:clickable="true"
+            android:contentDescription="@string/contact_incall_end"
+            android:focusable="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:rotation="135"
+                android:src="@drawable/ic_sms_call"
+                app:tint="@color/white" />
+        </FrameLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Incoming Call Actions -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/layoutIncomingActions"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="36dp"
+        android:layout_marginBottom="40dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:visibility="visible">
+
+        <LinearLayout
+            android:id="@+id/btnDecline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="40dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toTopOf="@+id/btnIncomingMessage"
+            app:layout_constraintEnd_toStartOf="@+id/btnAnswer"
+            app:layout_constraintHorizontal_chainStyle="spread_inside"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <FrameLayout
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_sms_avatar_circle"
+                android:backgroundTint="@color/sms_red">
+
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/contact_incall_decline"
+                    android:rotation="135"
+                    android:src="@drawable/ic_sms_call"
+                    app:tint="@color/white" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/RegularDarkMedium"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/contact_incall_decline"
+                android:textColor="@color/contact_item_text" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btnAnswer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="40dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toTopOf="@+id/btnIncomingMessage"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/btnDecline"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <FrameLayout
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_sms_avatar_circle"
+                android:backgroundTint="@color/sms_primary">
+
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/contact_incall_accept"
+                    android:src="@drawable/ic_sms_call"
+                    app:tint="@color/white" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/RegularDarkMedium"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/contact_incall_accept"
+                android:textColor="@color/contact_item_text" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btnIncomingMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_contact_recent_single"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_sms_mark_all_read"
+                app:tint="@color/dark" />
+
+            <TextView
+                style="@style/MediumDarkMedium"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/contact_incall_message"
+                android:textColor="@color/contact_item_text" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

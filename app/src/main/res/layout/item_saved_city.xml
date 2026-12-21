@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/cardSavedCity"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:clickable="false"
+    android:focusable="false"
+    android:minHeight="88dp"
+    app:cardBackgroundColor="@color/white"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="88dp"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="12dp">
+
+        <ImageView
+            android:id="@+id/ivCityMarker"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_saved_city_marker"
+            android:contentDescription="@null"
+            android:padding="10dp"
+            android:src="@drawable/ic_arrow_top_right"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@color/primary" />
+
+        <TextView
+            android:id="@+id/tvDefaultLabel"
+            style="@style/RegularPrimarySmallXl"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toTopOf="@+id/tvCityName"
+            app:layout_constraintEnd_toStartOf="@id/ivCityWeather"
+            app:layout_constraintHorizontal_bias="0.5"
+            app:layout_constraintStart_toEndOf="@id/ivCityMarker"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="@string/default_city"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/tvCityName"
+            style="@style/MediumDarkMediumX"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            app:layout_constraintBottom_toTopOf="@+id/tvCitySubtitle"
+            app:layout_constraintEnd_toStartOf="@id/ivCityWeather"
+            app:layout_constraintHorizontal_bias="0.5"
+            app:layout_constraintStart_toEndOf="@id/ivCityMarker"
+            app:layout_constraintTop_toBottomOf="@+id/tvDefaultLabel"
+            tools:text="Surat" />
+
+        <TextView
+            android:id="@+id/tvCitySubtitle"
+            style="@style/RegularSubtextSmall"
+            android:layout_width="0dp"
+            android:textColor="@color/gray_5"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/ivCityWeather"
+            app:layout_constraintStart_toEndOf="@id/ivCityMarker"
+            app:layout_constraintTop_toBottomOf="@+id/tvCityName"
+            tools:text="Gujarat, India"
+            app:layout_constraintHorizontal_bias="0.5" />
+
+        <ImageView
+            android:id="@+id/ivCityWeather"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter"
+            android:layout_marginEnd="8dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/llDesc"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:src="@drawable/ic_hero_partly_cloudy" />
+
+        <LinearLayout
+            android:id="@+id/llDesc"
+            android:layout_width="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            app:layout_constraintEnd_toStartOf="@id/btnDefaultCity"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:layout_height="wrap_content">
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvCityTemperature"
+                style="@style/MediumDarkLarge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="31°" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvCityCondition"
+                style="@style/RegularDarkSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:maxLength="10"
+                tools:text="Cloudy" />
+        </LinearLayout>
+
+
+
+        <ImageButton
+            android:id="@+id/btnCityAction"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginStart="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/remove_city"
+            android:src="@drawable/ic_cross"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageButton
+            android:id="@+id/btnDefaultCity"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/set_default_city"
+            android:src="@drawable/ic_city_star_unselected"
+            android:visibility="gone"
+            tools:visibility="visible"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btnDragCity"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageButton
+            android:id="@+id/btnDragCity"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/reorder_city"
+            android:src="@drawable/ic_drag_handle"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/btnCityAction"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:visibility="visible" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>

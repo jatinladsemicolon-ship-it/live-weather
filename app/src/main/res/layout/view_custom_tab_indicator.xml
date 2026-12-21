@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootIndicator"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="top"
+    android:baselineAligned="false"
+    android:padding="16dp"
+    android:background="@android:color/transparent">
+
+    <!-- Page 1 Item -->
+    <LinearLayout
+        android:id="@+id/layoutTab1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="?attr/selectableItemBackground"
+        android:padding="4dp">
+
+        <ImageView
+            android:id="@+id/ivDot1"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:background="@drawable/ic_dot_selected"
+            android:contentDescription="@string/page_1" />
+
+        <TextView
+            android:id="@+id/tvLabel1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            style="@style/MediumTextMedium"
+            android:text="@string/page_1" />
+    </LinearLayout>
+
+    <!-- Segment 1 (Between Page 1 & 2) -->
+    <LinearLayout
+        android:id="@+id/layoutSegment1"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp">
+
+        <ImageView
+            android:id="@+id/ivArrow1"
+            android:layout_width="match_parent"
+            android:layout_height="18dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_tab_arrow_right"
+            android:contentDescription="@string/swipe_to_page_2" />
+
+        <TextView
+            android:id="@+id/tvSwipe1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:maxLines="1"
+            app:autoSizeTextType="uniform"
+            app:autoSizeMinTextSize="8sp"
+            app:autoSizeMaxTextSize="12sp"
+            app:autoSizeStepGranularity="0.5sp"
+            style="@style/MediumSubtextSmall"
+            android:text="@string/swipe_to_page_2" />
+    </LinearLayout>
+
+    <!-- Page 2 Item -->
+    <LinearLayout
+        android:id="@+id/layoutTab2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="?attr/selectableItemBackground"
+        android:padding="4dp">
+
+        <ImageView
+            android:id="@+id/ivDot2"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:background="@drawable/ic_dot_unselected"
+            android:contentDescription="@string/page_2" />
+
+        <TextView
+            android:id="@+id/tvLabel2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            style="@style/MediumSubtextMedium"
+            android:text="@string/page_2" />
+    </LinearLayout>
+
+    <!-- Segment 2 (Between Page 2 & 3) -->
+    <LinearLayout
+        android:id="@+id/layoutSegment2"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp">
+
+        <ImageView
+            android:id="@+id/ivArrow2"
+            android:layout_width="match_parent"
+            android:layout_height="18dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_tab_arrow_right"
+            android:contentDescription="@string/swipe_to_page_3" />
+
+        <TextView
+            android:id="@+id/tvSwipe2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:maxLines="1"
+            app:autoSizeTextType="uniform"
+            app:autoSizeMinTextSize="8sp"
+            app:autoSizeMaxTextSize="12sp"
+            app:autoSizeStepGranularity="0.5sp"
+            style="@style/MediumSubtextSmall"
+            android:text="@string/swipe_to_page_3" />
+    </LinearLayout>
+
+    <!-- Page 3 Item -->
+    <LinearLayout
+        android:id="@+id/layoutTab3"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="?attr/selectableItemBackground"
+        android:padding="4dp">
+
+        <ImageView
+            android:id="@+id/ivDot3"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:background="@drawable/ic_dot_unselected"
+            android:contentDescription="@string/page_3" />
+
+        <TextView
+            android:id="@+id/tvLabel3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            style="@style/MediumSubtextMedium"
+            android:text="@string/page_3" />
+    </LinearLayout>
+
+</LinearLayout>

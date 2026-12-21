@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardBackgroundColor="@color/white"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
+
+    <LinearLayout
+        android:id="@+id/layoutDailyCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp">
+
+        <LinearLayout
+            android:id="@+id/layoutDailyCardHeader"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvDailyCardDate"
+                style="@style/RegularSubtextSmall"
+                android:layout_width="0dp"
+                android:textColor="@color/gray_5"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                tools:text="Thursday, 30 July" />
+
+            <TextView
+                android:id="@+id/tvDailyDetails"
+                style="@style/RegularDarkSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:gravity="center_vertical"
+                android:text="@string/details"
+                android:textColor="@color/dialog_primary" />
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="@color/dialog_primary" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginBottom="4dp"
+            android:background="@color/divider_color" />
+
+        <include
+            android:id="@+id/dailyDaySummary"
+            layout="@layout/item_daily_period_summary" />
+
+        <include
+            android:id="@+id/dailyNightSummary"
+            layout="@layout/item_daily_period_summary" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

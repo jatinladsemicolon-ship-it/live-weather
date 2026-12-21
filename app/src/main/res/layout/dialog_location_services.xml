@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:cardBackgroundColor="@color/white"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="28dp"
+        android:paddingBottom="24dp">
+
+        <ImageView
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:background="@drawable/bg_saved_city_marker"
+            android:contentDescription="@null"
+            android:padding="16dp"
+            android:src="@drawable/ic_my_location"
+            app:tint="@color/dialog_primary" />
+
+        <TextView
+            android:id="@+id/tvLocationServicesTitle"
+            style="@style/SemiBoldDarkMediumX"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:text="@string/location_services_dialog_title"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/tvLocationServicesMessage"
+            style="@style/RegularTextMediumX"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:lineSpacingExtra="3dp"
+            android:text="@string/location_services_dialog_message"
+            android:textColor="@color/gray_1"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSearchManually"
+                style="@style/MediumDarkMedium"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/white"
+                android:text="@string/search_manually"
+                android:textAllCaps="false"
+                android:textColor="@color/gray_1"
+                app:cornerRadius="28dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                app:strokeColor="@color/gray_1"
+                app:strokeWidth="1dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTurnOnGps"
+                style="@style/MediumDarkMedium"
+                android:layout_width="wrap_content"
+                android:layout_height="56dp"
+                android:layout_marginStart="6dp"
+                android:backgroundTint="@color/dialog_primary"
+                android:text="@string/turn_on_gps"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                app:cornerRadius="28dp"
+                app:strokeWidth="0dp" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

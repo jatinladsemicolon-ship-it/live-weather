@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingEnd="12dp">
+
+    <TextView
+        android:id="@+id/tvChipInitial"
+        style="@style/SemiBoldWhiteSmall"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/bg_sms_circle_button"
+        android:gravity="center"
+        tools:text="S" />
+
+    <TextView
+        android:id="@+id/tvChipName"
+        style="@style/RegularTextSmall"
+        android:layout_width="56dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        tools:text="Sarah" />
+
+</LinearLayout>

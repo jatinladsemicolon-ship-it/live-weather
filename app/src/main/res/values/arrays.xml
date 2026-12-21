@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="radar_temperature_legend_ticks">
+        <item>-50 °C</item>
+        <item>-20 °C</item>
+        <item>10 °C</item>
+        <item>40 °C</item>
+    </string-array>
+    <string-array name="radar_wind_legend_ticks">
+        <item>0 m/s</item>
+        <item>17 m/s</item>
+        <item>33 m/s</item>
+        <item>51 m/s</item>
+    </string-array>
+    <string-array name="radar_pressure_legend_ticks">
+        <item>940 hPa</item>
+        <item>980 hPa</item>
+        <item>1000 hPa</item>
+        <item>1040 hPa</item>
+    </string-array>
+</resources>

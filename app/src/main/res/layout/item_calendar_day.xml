@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_calendar_day"
+    android:orientation="vertical"
+    android:paddingTop="4dp">
+
+    <TextView
+        android:id="@+id/tvDay"
+        style="@style/MediumTextMedium"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_gravity="center_horizontal"
+        android:gravity="center"
+        tools:text="15" />
+
+    <LinearLayout
+        android:id="@+id/eventFirst"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_calendar_event"
+        android:clickable="true"
+        android:focusable="true"
+        android:minHeight="32dp"
+        android:orientation="vertical"
+        android:paddingHorizontal="3dp"
+        android:paddingVertical="3dp"
+        android:visibility="gone"
+        tools:backgroundTint="@color/calculator_green"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/tvTitleFirst"
+            style="@style/MediumWhiteSmallXl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            tools:text="Meeting" />
+
+        <TextView
+            android:id="@+id/tvTimeFirst"
+            style="@style/MediumWhiteSmallXl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            tools:text="10:00 AM" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/eventSecond"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:background="@drawable/bg_calendar_event"
+        android:clickable="true"
+        android:focusable="true"
+        android:minHeight="32dp"
+        android:orientation="vertical"
+        android:paddingHorizontal="3dp"
+        android:paddingVertical="2dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/tvTitleSecond"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/white"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            tools:text="Doctor Visit" />
+
+        <TextView
+            android:id="@+id/tvTimeSecond"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/white"
+            android:textSize="9sp"
+            tools:text="4:30 PM" />
+    </LinearLayout>
+</LinearLayout>

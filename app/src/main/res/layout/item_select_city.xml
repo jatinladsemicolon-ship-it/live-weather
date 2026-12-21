@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/bg_alarm_clock_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="18dp"
+    android:paddingVertical="16dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvCityName"
+            style="@style/RegularTextMediumX"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/text" />
+
+        <TextView
+            tools:text="Mumbai"
+            android:id="@+id/tvCountry"
+            style="@style/RegularTextMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/icon_secondary" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/ivRadio"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:contentDescription="@string/alarm_clock_confirm"
+        android:src="@drawable/ic_radio_unselected" />
+
+</LinearLayout>

@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/scrollFolder"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface_bg"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:overScrollMode="never"
+    android:padding="@dimen/_12sdp"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Feature cards row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_100sdp"
+            android:layout_marginHorizontal="@dimen/_6sdp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/btnDaily"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="@dimen/_8sdp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_blue_calc_card"
+                android:clickable="true"
+                android:clipToOutline="true"
+                android:elevation="@dimen/_2sdp"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/_12sdp"
+                android:paddingVertical="@dimen/_14sdp">
+
+                <ImageView
+                    android:id="@+id/ivDailyIcon"
+                    android:layout_width="@dimen/_34sdp"
+                    android:layout_height="@dimen/_34sdp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_weather_daily"
+                    app:tint="@color/white" />
+
+                <TextView
+                    android:id="@+id/tvDailyTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:fontFamily="@font/inter_semibold"
+                    android:includeFontPadding="false"
+                    android:text="@string/daily_tab"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_15ssp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnRadar"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/_8sdp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_orange_contacts_card"
+                android:clickable="true"
+                android:clipToOutline="true"
+                android:elevation="@dimen/_2sdp"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/_12sdp"
+                android:paddingVertical="@dimen/_14sdp">
+
+                <ImageView
+                    android:id="@+id/ivRadarIcon"
+                    android:layout_width="@dimen/_34sdp"
+                    android:layout_height="@dimen/_34sdp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_weather_radar"
+                    app:tint="@color/white" />
+
+                <TextView
+                    android:id="@+id/tvRadarTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:fontFamily="@font/inter_semibold"
+                    android:includeFontPadding="false"
+                    android:text="@string/radar_tab"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_15ssp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Quick toggles -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_48sdp"
+            android:layout_marginHorizontal="@dimen/_6sdp"
+            android:layout_marginTop="@dimen/_14sdp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:id="@+id/btnToggleFlashlight"
+                style="@style/Widget.Launcher.QuickToggleButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/ivToggleFlashlight"
+                    style="@style/Widget.Launcher.QuickToggleIcon"
+                    android:layout_width="@dimen/_22sdp"
+                    android:layout_height="@dimen/_22sdp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_flashlight" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/btnToggleWifi"
+                style="@style/Widget.Launcher.QuickToggleButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/_8sdp"
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/ivToggleWifi"
+                    style="@style/Widget.Launcher.QuickToggleIcon"
+                    android:layout_width="@dimen/_22sdp"
+                    android:layout_height="@dimen/_22sdp"
+                    android:contentDescription="@string/wifi"
+                    android:src="@drawable/ic_wifi" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/btnToggleData"
+                style="@style/Widget.Launcher.QuickToggleButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/_8sdp"
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/ivToggleData"
+                    style="@style/Widget.Launcher.QuickToggleIcon"
+                    android:layout_width="@dimen/_22sdp"
+                    android:layout_height="@dimen/_22sdp"
+                    android:contentDescription="@string/mobile_data"
+                    android:src="@drawable/ic_data_transfer" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/btnToggleBluetooth"
+                style="@style/Widget.Launcher.QuickToggleButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/_8sdp"
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/ivToggleBluetooth"
+                    style="@style/Widget.Launcher.QuickToggleIcon"
+                    android:layout_width="@dimen/_22sdp"
+                    android:layout_height="@dimen/_22sdp"
+                    android:contentDescription="@string/bluetooth"
+                    android:src="@drawable/ic_bluetooth" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- App folder grid -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvCategoryFolders"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:clipToPadding="false"
+            android:nestedScrollingEnabled="false"
+            android:overScrollMode="never" />
+
+        <!-- News section -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_6sdp"
+            android:layout_marginTop="@dimen/_16sdp"
+            android:orientation="vertical">
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                        <TextView
+                            android:id="@+id/tvNewsHeader"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentStart="true"
+                            android:layout_centerVertical="true"
+                            android:layout_toStartOf="@id/btnNewsSource"
+                            android:ellipsize="end"
+                            android:fontFamily="@font/inter_bold"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:paddingEnd="@dimen/_8sdp"
+                            android:text="@string/news_powered_by_rss_sources"
+                            android:textColor="@color/text"
+                            android:textSize="@dimen/_13ssp" />
+
+                <LinearLayout
+                    android:id="@+id/btnNewsSource"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/_28sdp"
+                    android:layout_alignParentEnd="true"
+                    android:background="@drawable/bg_news_source_btn"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_6sdp">
+
+                    <TextView
+                        android:id="@+id/tvNewsSourceName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:fontFamily="@font/inter_medium"
+                        android:includeFontPadding="false"
+                        android:maxWidth="@dimen/_100sdp"
+                        android:maxLines="1"
+                        android:textColor="@color/text"
+                        android:textSize="@dimen/_11ssp" />
+
+                    <ImageView
+                        android:layout_width="@dimen/_12sdp"
+                        android:layout_height="@dimen/_12sdp"
+                        android:layout_marginStart="@dimen/_4sdp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_news_dropdown"
+                        app:tint="@color/gray_1" />
+                </LinearLayout>
+            </RelativeLayout>
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/layoutNewsCategories"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/chipNewsTech"
+                        style="@style/Widget.Launcher.NewsCategoryChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/news_category_tech" />
+
+                    <TextView
+                        android:id="@+id/chipNewsSports"
+                        style="@style/Widget.Launcher.NewsCategoryChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_8sdp"
+                        android:text="@string/news_category_sports" />
+
+                    <TextView
+                        android:id="@+id/chipNewsBusiness"
+                        style="@style/Widget.Launcher.NewsCategoryChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_8sdp"
+                        android:text="@string/news_category_business" />
+
+                    <TextView
+                        android:id="@+id/chipNewsIndia"
+                        style="@style/Widget.Launcher.NewsCategoryChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_8sdp"
+                        android:text="@string/news_category_india" />
+                </LinearLayout>
+            </HorizontalScrollView>
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvNewsFeed"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_6sdp"
+            android:layout_marginTop="@dimen/_12sdp"
+            android:clipToPadding="false"
+            android:nestedScrollingEnabled="false"
+            android:overScrollMode="never" />
+
+    </LinearLayout>
+</ScrollView>

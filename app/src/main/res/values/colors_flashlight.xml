@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Power button: off -->
+    <color name="flashlight_ring_off">#C1C4CC</color>
+    <color name="flashlight_icon_off">#3C3F46</color>
+
+    <!-- Power button: on -->
+    <color name="flashlight_ring_on">#ABFCC0</color>
+    <color name="flashlight_gradient_start">#1EE84C</color>
+    <color name="flashlight_gradient_end">#00A32B</color>
+
+    <!-- SOS pill -->
+    <color name="flashlight_sos_idle_stroke">#D1D5DB</color>
+    <color name="flashlight_sos_active">#FF3B3B</color>
+    <color name="flashlight_sos_active_bg">#FFECEC</color>
+</resources>

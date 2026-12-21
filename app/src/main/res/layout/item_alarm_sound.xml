@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_alarm_clock_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="14dp">
+
+    <ImageView
+        android:id="@+id/ivIcon"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/card_bg_full_round"
+        android:backgroundTint="#F4F9FE"
+        android:contentDescription="@string/alarm_sound"
+        android:padding="8dp"
+        android:src="@drawable/ic_alarm_bell" />
+
+    <TextView
+        android:id="@+id/tvName"
+        style="@style/RegularTextMedium"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:textColor="@color/text"
+        tools:text="Default (Morning Dew)" />
+
+    <ImageView
+        android:id="@+id/ivRadio"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:contentDescription="@string/alarm_clock_confirm"
+        android:src="@drawable/ic_radio_unselected" />
+
+</LinearLayout>

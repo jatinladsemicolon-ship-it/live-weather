@@ -1,0 +1,528 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/_14sdp"
+        android:paddingVertical="@dimen/_12sdp">
+
+        <!-- Quick Actions Section -->
+        <LinearLayout
+            android:id="@+id/layoutQuickActionsSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/_12sdp"
+            android:background="@drawable/bg_section_card"
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="16dp">
+
+            <TextView
+                style="@style/SemiBoldTextMediumX"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/tool_card_margin"
+                android:layout_marginBottom="@dimen/_8sdp"
+                android:text="@string/quick_actions_title" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:weightSum="3">
+
+                <!-- Phone -->
+                <LinearLayout
+                    android:id="@+id/layoutQuickPhone"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="@dimen/tool_card_margin"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_tool_item"
+                    android:backgroundTint="@color/tool_calc_bg"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/_8sdp"
+                    android:paddingBottom="@dimen/_12sdp"
+                    android:paddingTop="@dimen/_6sdp">
+
+                    <ImageView
+                        android:layout_width="@dimen/dialer_tool_size"
+                        android:layout_height="@dimen/dialer_tool_size"
+                        android:contentDescription="@null"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_dial_icon" />
+
+                    <TextView
+                        style="@style/ToolCardLabelStyle"
+                        android:text="@string/dialer_quick_phone" />
+                </LinearLayout>
+
+                <!-- Contact -->
+                <LinearLayout
+                    android:id="@+id/layoutQuickContact"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="@dimen/tool_card_margin"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_tool_item"
+                    android:backgroundTint="@color/tool_calendar_bg"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/_8sdp"
+                    android:paddingBottom="@dimen/_12sdp"
+                    android:paddingTop="@dimen/_6sdp">
+
+                    <ImageView
+                        android:layout_width="@dimen/dialer_tool_size"
+                        android:layout_height="@dimen/dialer_tool_size"
+                        android:contentDescription="@null"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_user" />
+
+                    <TextView
+                        style="@style/ToolCardLabelStyle"
+                        android:text="@string/dialer_quick_contact" />
+                </LinearLayout>
+
+                <!-- Add Contact -->
+                <LinearLayout
+                    android:id="@+id/layoutQuickAddContact"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="@dimen/tool_card_margin"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_tool_item"
+                    android:backgroundTint="@color/tool_world_clock_bg"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/_8sdp"
+                    android:paddingBottom="@dimen/_12sdp"
+                    android:paddingTop="@dimen/_6sdp">
+
+                    <ImageView
+                        android:layout_width="@dimen/dialer_tool_size"
+                        android:layout_height="@dimen/dialer_tool_size"
+                        android:contentDescription="@null"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_user_add" />
+
+                    <TextView
+                        style="@style/ToolCardLabelStyle"
+                        android:text="@string/dialer_quick_add_contact" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Recent Calls Section -->
+        <LinearLayout
+            android:id="@+id/layoutRecentCallsSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/_12sdp"
+            android:background="@drawable/bg_section_card"
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SemiBoldTextMediumX"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/dialer_recent_calls_title" />
+
+                <LinearLayout
+                    android:id="@+id/btnRecentSeeAll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="32dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="8dp">
+
+                    <TextView
+                        style="@style/MediumPrimaryMedium"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/dialer_see_all"
+                        android:textColor="@color/sms_link" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginStart="2dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="@color/sms_link" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvRecentCalls"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                tools:itemCount="3"
+                tools:listitem="@layout/item_dialer_home_recent" />
+
+            <TextView
+                android:id="@+id/tvRecentEmpty"
+                style="@style/RegularSubtextMedium"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:paddingVertical="12dp"
+                android:text="@string/dialer_recent_empty"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/layoutRecentPermission"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingVertical="8dp"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/RegularSubtextMedium"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="@string/dialer_recent_permission_msg" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnRecentPermission"
+                    style="@style/SmsPrimaryButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="10dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="20dp"
+                    android:text="@string/contact_call_log_permission_allow"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Favorite Contact Section -->
+        <LinearLayout
+            android:id="@+id/layoutFavoritesSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/_12sdp"
+            android:background="@drawable/bg_section_card"
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="16dp">
+
+            <LinearLayout
+                android:id="@+id/btnFavoritesMore"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SemiBoldTextMediumX"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/dialer_favorite_contacts_title" />
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/sms_link" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvFavorites"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:nestedScrollingEnabled="false"
+                android:orientation="horizontal"
+                android:overScrollMode="never"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                tools:itemCount="5"
+                tools:listitem="@layout/item_dialer_home_favorite" />
+
+            <LinearLayout
+                android:id="@+id/layoutFavoritesPermission"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingVertical="8dp"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/RegularSubtextMedium"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="@string/dialer_contacts_permission_msg" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFavoritesPermission"
+                    style="@style/SmsPrimaryButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="10dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="20dp"
+                    android:text="@string/contact_call_log_permission_allow"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 2x2 + 2x2 App Shortcuts Row (uses standard bg_section_card) -->
+        <LinearLayout
+            android:id="@+id/layoutAppShortcutsSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:orientation="horizontal"
+            android:weightSum="2">
+
+            <!-- Left 2x2 Card: Chrome, Settings, Play Store, Camera -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/_6sdp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_section_card"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/_12sdp"
+                android:paddingVertical="@dimen/_14sdp"
+                >
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal"
+                    android:weightSum="2">
+
+                    <FrameLayout
+                        android:id="@+id/btnAppChrome"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/dialer_app_touch_size"
+                        android:layout_weight="1"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:contentDescription="@string/dialer_app_chrome"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:id="@+id/ivAppChrome"
+                            android:layout_width="@dimen/dialer_app_icon_size"
+                            android:layout_height="@dimen/dialer_app_icon_size"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no" />
+                    </FrameLayout>
+
+                    <FrameLayout
+                        android:id="@+id/btnAppSettings"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/dialer_app_touch_size"
+                        android:layout_weight="1"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:contentDescription="@string/dialer_app_settings"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:id="@+id/ivAppSettings"
+                            android:layout_width="@dimen/dialer_app_icon_size"
+                            android:layout_height="@dimen/dialer_app_icon_size"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no" />
+                    </FrameLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal"
+                    android:weightSum="2">
+
+                    <FrameLayout
+                        android:id="@+id/btnAppPlayStore"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/dialer_app_touch_size"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:contentDescription="@string/dialer_app_play_store"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:id="@+id/ivAppPlayStore"
+                            android:layout_width="@dimen/dialer_app_icon_size"
+                            android:layout_height="@dimen/dialer_app_icon_size"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no" />
+                    </FrameLayout>
+
+                    <FrameLayout
+                        android:id="@+id/btnAppCamera"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/dialer_app_touch_size"
+                        android:layout_weight="1"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:contentDescription="@string/dialer_app_camera"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:id="@+id/ivAppCamera"
+                            android:layout_width="@dimen/dialer_app_icon_size"
+                            android:layout_height="@dimen/dialer_app_icon_size"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no" />
+                    </FrameLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Right 2x2 Card: YouTube, Gmail, Gallery, Drive -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_6sdp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_section_card"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/_12sdp"
+                android:paddingVertical="@dimen/_14sdp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal"
+                    android:weightSum="2">
+
+                    <FrameLayout
+                        android:id="@+id/btnAppYoutube"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/dialer_app_touch_size"
+                        android:layout_weight="1"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:contentDescription="@string/dialer_app_youtube"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:id="@+id/ivAppYoutube"
+                            android:layout_width="@dimen/dialer_app_icon_size"
+                            android:layout_height="@dimen/dialer_app_icon_size"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no" />
+                    </FrameLayout>
+
+                    <FrameLayout
+                        android:id="@+id/btnAppGmail"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/dialer_app_touch_size"
+                        android:layout_weight="1"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:contentDescription="@string/dialer_app_gmail"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:id="@+id/ivAppGmail"
+                            android:layout_width="@dimen/dialer_app_icon_size"
+                            android:layout_height="@dimen/dialer_app_icon_size"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no" />
+                    </FrameLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal"
+                    android:weightSum="2">
+
+                    <FrameLayout
+                        android:id="@+id/btnAppGallery"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/dialer_app_touch_size"
+                        android:layout_weight="1"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:contentDescription="@string/dialer_app_gallery"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:id="@+id/ivAppGallery"
+                            android:layout_width="@dimen/dialer_app_icon_size"
+                            android:layout_height="@dimen/dialer_app_icon_size"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no" />
+                    </FrameLayout>
+
+                    <FrameLayout
+                        android:id="@+id/btnAppDrive"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/dialer_app_touch_size"
+                        android:layout_weight="1"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:contentDescription="@string/dialer_app_drive"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:id="@+id/ivAppDrive"
+                            android:layout_width="@dimen/dialer_app_icon_size"
+                            android:layout_height="@dimen/dialer_app_icon_size"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no" />
+                    </FrameLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

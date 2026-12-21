@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="14dp"
+    app:cardBackgroundColor="@color/white"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="20dp">
+
+        <TextView
+            android:id="@+id/tvAlertLocation"
+            style="@style/RegularTextMedium"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textColor="@color/gray_1"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Utran, India" />
+
+        <View
+            android:id="@+id/dividerTop"
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_marginTop="12dp"
+            android:background="@color/card_border_unselected"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvAlertLocation" />
+
+        <ImageView
+            android:id="@+id/ivWarningIcon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_marginTop="14dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_warning"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/dividerTop" />
+
+        <View
+            android:id="@+id/dividerIcon"
+            android:layout_width="1dp"
+            android:layout_height="22dp"
+            android:layout_marginStart="12dp"
+            android:background="@color/card_border_unselected"
+            app:layout_constraintBottom_toBottomOf="@+id/ivWarningIcon"
+            app:layout_constraintStart_toEndOf="@+id/ivWarningIcon"
+            app:layout_constraintTop_toTopOf="@+id/ivWarningIcon" />
+
+        <TextView
+            android:id="@+id/tvAlertTitle"
+            style="@style/MediumDarkMediumX"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="4dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            app:layout_constraintBottom_toBottomOf="@+id/ivWarningIcon"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/dividerIcon"
+            app:layout_constraintTop_toTopOf="@+id/ivWarningIcon"
+            tools:text="Heavy Rain Warning" />
+
+        <LinearLayout
+            android:id="@+id/layoutAlertStart"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/ivWarningIcon">
+
+            <TextView
+                style="@style/MediumTextSmall"
+                android:layout_width="44dp"
+                android:layout_height="wrap_content"
+                android:text="@string/weather_alert_start"
+                android:textColor="@color/dark" />
+
+            <TextView
+                android:id="@+id/tvAlertStartTime"
+                style="@style/MediumTextSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/dark"
+                tools:text="8/04 Tue 10:26" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layoutAlertEnd"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:orientation="horizontal"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/layoutAlertStart">
+
+            <TextView
+                style="@style/MediumTextSmall"
+                android:layout_width="44dp"
+                android:layout_height="wrap_content"
+                android:text="@string/weather_alert_end"
+                android:textColor="@color/dark" />
+
+            <TextView
+                android:id="@+id/tvAlertEndTime"
+                style="@style/MediumTextSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/dark"
+                tools:text="8/04 Tue 13:24" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvAlertHeadline"
+            style="@style/RegularTextSmall"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:lineSpacingExtra="4dp"
+            android:textColor="@color/gray_1"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/layoutAlertEnd"
+            tools:text="Yellow Watch for Heavy Rainfall in effect until 1:24 PM IST. Source: India Meteorological Department" />
+
+        <TextView
+            android:id="@+id/tvAlertDescription"
+            style="@style/RegularTextSmall"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:lineSpacingExtra="4dp"
+            android:textColor="@color/gray_1"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvAlertHeadline"
+            tools:text="Light Rain is very likely to occur at isolated places over Surat, Tapi, Valsad in next 3 hours." />
+
+        <TextView
+            android:id="@+id/tvAlertInstruction"
+            style="@style/RegularTextSmall"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:lineSpacingExtra="4dp"
+            android:textColor="@color/gray_1"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvAlertDescription"
+            tools:text="Please follow SDMA guidelines." />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</com.google.android.material.card.MaterialCardView>

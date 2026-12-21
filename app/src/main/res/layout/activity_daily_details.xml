@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface_bg"
+    tools:context=".presentation.home.DailyDetailsActivity">
+
+    <ImageButton
+        android:id="@+id/btnDailyDetailsBack"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/navigate_back"
+        android:padding="12dp"
+        android:src="@drawable/ic_arrow_back"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        style="@style/MediumDarkMediumX"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="@string/daily_details_title"
+        app:layout_constraintBottom_toBottomOf="@id/btnDailyDetailsBack"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/btnDailyDetailsBack"
+        app:layout_constraintTop_toTopOf="@id/btnDailyDetailsBack" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvDailyDateSelector"
+        android:layout_width="0dp"
+        android:layout_height="68dp"
+        android:clipToPadding="false"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btnDailyDetailsBack"
+        tools:listitem="@layout/item_daily_date_chip" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollDailyDetails"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="20dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/rvDailyDateSelector">
+
+        <LinearLayout
+            android:id="@+id/layoutDailyPeriodCards"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </androidx.core.widget.NestedScrollView>
+
+    <TextView
+        android:id="@+id/tvDailyDetailsEmpty"
+        style="@style/RegularSubtextMedium"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/daily_forecast_unavailable"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/scrollDailyDetails"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/scrollDailyDetails" />
+</androidx.constraintlayout.widget.ConstraintLayout>

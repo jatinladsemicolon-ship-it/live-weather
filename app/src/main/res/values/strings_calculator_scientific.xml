@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calculator_deg">Deg</string>
+    <string name="calculator_rad">Rad</string>
+    <string name="calculator_switch_to_scientific">Switch to scientific keypad</string>
+    <string name="calculator_switch_to_numbers">Switch to number keypad</string>
+    <string name="calculator_square_root">Square root</string>
+    <string name="calculator_square">Square</string>
+    <string name="calculator_factorial">Factorial</string>
+    <string name="calculator_backspace">Backspace</string>
+</resources>

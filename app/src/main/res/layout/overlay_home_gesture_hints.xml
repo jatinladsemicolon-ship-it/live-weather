@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.jaydippatel.liveweather.launcher.hint.HomeGestureHintsOverlay xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clickable="false"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:focusable="false"
+    android:visibility="gone"
+    tools:visibility="visible">
+
+    <View
+        android:id="@+id/hint_scrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#66000000"
+        android:clickable="false"
+        android:focusable="false" />
+
+    <TextView
+        android:id="@+id/hint_skip"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/_40sdp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="@dimen/_48sdp"
+        android:layout_marginEnd="@dimen/_16sdp"
+        android:background="@drawable/bg_hint_skip_pill"
+        android:clickable="true"
+        android:contentDescription="@string/skip"
+        android:elevation="@dimen/_4sdp"
+        android:focusable="true"
+        android:fontFamily="@font/inter"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:minHeight="@dimen/_40sdp"
+        android:minWidth="@dimen/_72sdp"
+        android:paddingStart="@dimen/_18sdp"
+        android:paddingEnd="@dimen/_18sdp"
+        android:text="@string/skip"
+        android:textColor="#FFFFFFFF"
+        android:textSize="@dimen/_14ssp"
+        android:visibility="visible" />
+
+    <LinearLayout
+        android:id="@+id/hint_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginStart="@dimen/_24sdp"
+        android:layout_marginEnd="@dimen/_24sdp"
+        android:background="@android:color/transparent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/hint_glyph_stage"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_200sdp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <FrameLayout
+                android:id="@+id/hint_glyph_wrap"
+                android:layout_width="@dimen/_160sdp"
+                android:layout_height="@dimen/_160sdp"
+                android:layout_gravity="center"
+                android:background="@android:color/transparent">
+
+                <com.airbnb.lottie.LottieAnimationView
+                    android:id="@+id/hint_glyph"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:layerType="hardware"
+                    app:lottie_autoPlay="true"
+                    app:lottie_cacheComposition="true"
+                    app:lottie_ignoreDisabledSystemAnimations="true"
+                    app:lottie_loop="true"
+                    app:lottie_rawRes="@raw/swipe_right"
+                    app:lottie_repeatCount="-1"
+                    app:lottie_repeatMode="restart"
+                    app:lottie_speed="1.0" />
+            </FrameLayout>
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/hint_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:fontFamily="@font/inter"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:shadowColor="#80000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="4"
+            android:textColor="#FFFFFFFF"
+            android:textSize="@dimen/_22ssp"
+            tools:text="Swipe right for Messages" />
+
+        <TextView
+            android:id="@+id/hint_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:fontFamily="@font/inter"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:lineSpacingExtra="@dimen/_2sdp"
+            android:shadowColor="#66000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="3"
+            android:textColor="#CCFFFFFF"
+            android:textSize="@dimen/_14ssp"
+            tools:text="Open Messages from Home" />
+
+        <LinearLayout
+            android:id="@+id/hint_dots"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_20sdp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/hint_dot_0"
+                android:layout_width="@dimen/_7sdp"
+                android:layout_height="@dimen/_7sdp"
+                android:layout_marginHorizontal="@dimen/_4sdp"
+                android:background="@drawable/bg_hint_dot_active_light" />
+
+            <View
+                android:id="@+id/hint_dot_1"
+                android:layout_width="@dimen/_7sdp"
+                android:layout_height="@dimen/_7sdp"
+                android:layout_marginHorizontal="@dimen/_4sdp"
+                android:background="@drawable/bg_hint_dot_inactive_light" />
+
+            <View
+                android:id="@+id/hint_dot_2"
+                android:layout_width="@dimen/_7sdp"
+                android:layout_height="@dimen/_7sdp"
+                android:layout_marginHorizontal="@dimen/_4sdp"
+                android:background="@drawable/bg_hint_dot_inactive_light" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/hint_next"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/_40sdp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="@dimen/_48sdp"
+        android:background="@drawable/bg_hint_skip_pill"
+        android:clickable="true"
+        android:focusable="true"
+        android:fontFamily="@font/inter"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:minWidth="@dimen/_96sdp"
+        android:paddingStart="@dimen/_22sdp"
+        android:paddingEnd="@dimen/_22sdp"
+        android:text="@string/next"
+        android:textColor="#FFFFFFFF"
+        android:textSize="@dimen/_14ssp" />
+
+</com.jaydippatel.liveweather.launcher.hint.HomeGestureHintsOverlay>

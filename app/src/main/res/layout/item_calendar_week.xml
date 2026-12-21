@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal">
+
+    <include
+        android:id="@+id/day0"
+        layout="@layout/item_calendar_day"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_marginTop="4dp"
+        android:layout_marginHorizontal="2dp"
+
+        />
+
+    <include
+        android:id="@+id/day1"
+        layout="@layout/item_calendar_day"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_marginTop="4dp"
+        android:layout_marginHorizontal="2dp"
+
+        />
+
+    <include
+        android:id="@+id/day2"
+        layout="@layout/item_calendar_day"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_marginTop="4dp"
+        android:layout_marginHorizontal="2dp"
+
+        />
+
+    <include
+        android:id="@+id/day3"
+        layout="@layout/item_calendar_day"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_marginTop="4dp"
+        android:layout_marginHorizontal="2dp"
+
+        />
+
+    <include
+        android:id="@+id/day4"
+        layout="@layout/item_calendar_day"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_marginTop="4dp"
+        android:layout_marginHorizontal="2dp"
+
+        />
+
+    <include
+        android:id="@+id/day5"
+        layout="@layout/item_calendar_day"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_marginTop="4dp"
+        android:layout_marginHorizontal="2dp"
+        />
+
+    <include
+        android:id="@+id/day6"
+        layout="@layout/item_calendar_day"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_marginTop="4dp"
+        android:layout_marginHorizontal="2dp"
+        />
+</LinearLayout>

@@ -1,0 +1,125 @@
+package com.jaydippatel.liveweather.smsModule.presentation.search
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.inputmethod.EditorInfo
+import androidx.activity.viewModels
+import androidx.core.view.isVisible
+import androidx.core.widget.doOnTextChanged
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.jaydippatel.common.presentation.base.BaseActivity
+import com.jaydippatel.liveweather.R
+import com.jaydippatel.liveweather.databinding.ActivitySmsSearchBinding
+import com.jaydippatel.liveweather.smsModule.presentation.chat.ComposeActivity
+import com.jaydippatel.liveweather.smsModule.presentation.common.SmsListedMessageAdapter
+import com.jaydippatel.liveweather.smsModule.presentation.common.SmsListedMessageUiModel
+import com.jaydippatel.liveweather.smsModule.presentation.group.GroupChatActivity
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+
+@AndroidEntryPoint
+class SearchMessagesActivity : BaseActivity<ActivitySmsSearchBinding>() {
+
+    override val bindingInflater: (LayoutInflater) -> ActivitySmsSearchBinding
+        get() = ActivitySmsSearchBinding::inflate
+
+    private val viewModel: SearchMessagesViewModel by viewModels()
+
+    private lateinit var listAdapter: SmsListedMessageAdapter
+
+    override fun onCreated(savedInstanceState: Bundle?) {
+        setupList()
+        setupToolbar()
+        setupQuery()
+        observeViewModel()
+    }
+
+    private fun setupList() {
+        listAdapter = SmsListedMessageAdapter(showStar = false, onItemClick = ::openMessage)
+        binding.rvResults.adapter = listAdapter
+    }
+
+    private fun setupToolbar() {
+        with(binding.toolbar) {
+            setTitle(R.string.sms_search_title)
+            setDefaultButtonBackground(R.drawable.bg_sms_circle_button)
+            setLeftAction(
+                iconRes = R.drawable.ic_arrow_back,
+                contentDescription = getString(R.string.toolbar_back)
+            )
+            hideRightAction1()
+            hideRightAction2()
+            hideRightAction3()
+        }
+    }
+
+    private fun setupQuery() {
+        binding.etQuery.doOnTextChanged { text, _, _, _ ->
+            viewModel.onQueryChanged(text?.toString().orEmpty())
+        }
+        binding.etQuery.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                viewModel.onQueryChanged(binding.etQuery.text?.toString().orEmpty())
+                true
+            } else {
+                false
+            }
+        }
+    }
+
+    private fun observeViewModel() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect { renderState(it) }
+            }
+        }
+    }
+
+    private fun renderState(state: SearchMessagesUiState) {
+        with(binding) {
+            progressLoading.isVisible = state is SearchMessagesUiState.Loading
+            rvResults.isVisible = state is SearchMessagesUiState.Content
+            tvEmptyState.isVisible = state !is SearchMessagesUiState.Content &&
+                state !is SearchMessagesUiState.Loading
+            tvEmptyState.setText(
+                when (state) {
+                    SearchMessagesUiState.Empty -> R.string.sms_search_empty
+                    SearchMessagesUiState.Error -> R.string.sms_search_failed
+                    else -> R.string.sms_search_prompt
+                }
+            )
+            if (state is SearchMessagesUiState.Content) {
+                listAdapter.submitList(state.messages)
+            } else {
+                listAdapter.submitList(emptyList())
+            }
+        }
+    }
+
+    private fun openMessage(item: SmsListedMessageUiModel) {
+        if (item.conversationId.startsWith(GROUP_CONVERSATION_PREFIX)) {
+            startActivity(
+                GroupChatActivity.createIntent(
+                    context = this,
+                    groupId = item.conversationId.removePrefix(GROUP_CONVERSATION_PREFIX),
+                    title = item.title
+                )
+            )
+        } else {
+            startActivity(
+                ComposeActivity.createIntent(
+                    context = this,
+                    conversationId = item.conversationId,
+                    title = item.title,
+                    recipientAddress = item.recipientAddress
+                )
+            )
+        }
+    }
+
+    private companion object {
+        const val GROUP_CONVERSATION_PREFIX = "group_"
+    }
+}

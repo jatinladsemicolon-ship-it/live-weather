@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="calendar_grid_line">#EEF1F6</color>
+    <color name="calendar_out_of_month">#C5CAD3</color>
+    <color name="calendar_permission_button">#E7F8EF</color>
+    <color name="calendar_permission_icon">#22A45D</color>
+    <color name="calendar_event_1">#0096EA</color>
+    <color name="calendar_event_2">#4A53BD</color>
+    <color name="calendar_event_3">#C01947</color>
+    <color name="calendar_event_4">#EE8A81</color>
+    <color name="calendar_event_5">#0D50BB</color>
+    <color name="calendar_event_6">#F8B502</color>
+</resources>

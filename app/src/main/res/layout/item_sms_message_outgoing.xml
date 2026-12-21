@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="@dimen/sms_message_item_padding_top"
+    android:paddingBottom="@dimen/sms_message_item_padding_bottom">
+
+    <TextView
+        android:id="@+id/tvMessageBody"
+        style="@style/RegularDarkMediumX"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:autoLink="web|phone|email"
+        android:background="@drawable/bg_sms_bubble_outgoing"
+        android:linksClickable="true"
+        android:maxWidth="280dp"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:textColorLink="@color/sms_link"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="That sounds great. Let's do it!" />
+
+    <ImageView
+        android:id="@+id/ivStar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/_16sdp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_city_star_selected"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@+id/tvMessageBody"
+        app:layout_constraintStart_toStartOf="@+id/tvMessageBody"
+        app:layout_constraintTop_toBottomOf="@+id/tvMessageBody"
+        tools:visibility="visible" />
+
+    <TextView
+        android:id="@+id/tvTimestamp"
+        style="@style/RegularTextSmall"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="2dp"
+        android:textAllCaps="true"
+        android:textColor="@color/sms_timestamp"
+        app:layout_constraintEnd_toEndOf="@+id/tvMessageBody"
+        app:layout_constraintTop_toBottomOf="@+id/tvMessageBody"
+        tools:text="8:46 PM" />
+
+    <LinearLayout
+        android:id="@+id/layoutStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingVertical="4dp"
+        android:paddingHorizontal="4dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="@+id/tvMessageBody"
+        app:layout_constraintTop_toBottomOf="@+id/tvTimestamp"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/ivStatusIcon"
+            android:layout_width="15dp"
+            android:layout_height="15dp"
+            android:layout_marginEnd="5dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_clock_alarm"
+            app:tint="@color/sms_red" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            style="@style/RegularTextSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/sms_red"
+            tools:text="@string/sms_chat_status_failed" />
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

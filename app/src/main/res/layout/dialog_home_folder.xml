@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_folder_dialog"
+    android:elevation="@dimen/_12sdp"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/_14sdp"
+    android:paddingTop="@dimen/_18sdp"
+    android:paddingBottom="@dimen/_14sdp">
+
+    <EditText
+        android:id="@+id/tvFolderTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        android:cursorVisible="true"
+        android:fontFamily="@font/inter"
+        android:gravity="center"
+        android:hint="@string/folder"
+        android:imeOptions="actionDone"
+        android:importantForAutofill="no"
+        android:includeFontPadding="false"
+        android:inputType="textCapSentences|textNoSuggestions"
+        android:maxLines="1"
+        android:paddingVertical="@dimen/_4sdp"
+        android:selectAllOnFocus="true"
+        android:singleLine="true"
+        android:textColor="@color/white"
+        android:textColorHint="#94A3B8"
+        android:textCursorDrawable="@null"
+        android:textSize="@dimen/_18ssp"
+        android:textStyle="bold" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_1sdp"
+        android:layout_marginHorizontal="@dimen/_8sdp"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:background="#1AFFFFFF" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvFolderApps"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_6sdp"
+        android:clipToPadding="false"
+        android:overScrollMode="never" />
+</LinearLayout>
