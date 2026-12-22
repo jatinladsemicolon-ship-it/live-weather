@@ -719,4 +719,24 @@
         <item name="android:minHeight">@dimen/seekbar_track_height</item>
         <item name="android:maxHeight">@dimen/seekbar_track_height</item>
     </style>
+    <style name="Widget.App.Skeleton" parent="">
+        <item name="android:background">@drawable/bg_shimmer_block</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:focusable">false</item>
+        <item name="android:clickable">false</item>
+    </style>
+    <style name="Widget.App.Skeleton.Block" parent="Widget.App.Skeleton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/shimmer_block_height</item>
+    </style>
+    <style name="Widget.App.Skeleton.Line" parent="Widget.App.Skeleton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/shimmer_line_height</item>
+        <item name="android:background">@drawable/bg_shimmer_line</item>
+    </style>
+    <style name="Widget.App.Skeleton.Circle" parent="Widget.App.Skeleton">
+        <item name="android:layout_width">@dimen/shimmer_circle_size</item>
+        <item name="android:layout_height">@dimen/shimmer_circle_size</item>
+        <item name="android:background">@drawable/bg_shimmer_circle</item>
+    </style>
 </resources>

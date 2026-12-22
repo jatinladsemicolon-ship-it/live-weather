@@ -182,6 +182,18 @@ class SmsInboxViewModel @Inject constructor(
         }
     }
 
+    fun selectAll() {
+        val state = _uiState.value as? SmsInboxUiState.Content ?: return
+        val allIds = state.conversations.map { it.id }.toSet()
+        if (allIds.isEmpty()) return
+        if (_selectedIds.value.size == allIds.size && _selectedIds.value.containsAll(allIds)) {
+            clearSelection()
+        } else {
+            _isSelectionMode.value = true
+            _selectedIds.value = allIds
+        }
+    }
+
     fun clearSelection() {
         _isSelectionMode.value = false
         _selectedIds.value = emptySet()

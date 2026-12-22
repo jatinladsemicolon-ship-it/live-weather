@@ -204,12 +204,18 @@
             android:name=".contactModule.presentation.aftercall.AfterCallActivity"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.LiveWeather.Transparent"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".contactModule.presentation.dialer.CallHistoryActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".contactModule.presentation.search.DialerSearchActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize|stateVisible" />
         <activity
             android:name=".smsModule.presentation.selectcontact.SelectContactActivity"
             android:exported="false"
@@ -324,6 +330,21 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".smsModule.presentation.spam.SpamBlockActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".smsModule.presentation.spam.CustomBlockingActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".smsModule.presentation.spam.BlockedConversationsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".smsModule.presentation.spam.SelectConversationActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />

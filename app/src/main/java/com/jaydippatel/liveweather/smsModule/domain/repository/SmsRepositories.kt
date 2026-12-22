@@ -27,6 +27,7 @@ interface ConversationRepository {
     fun observeArchivedConversations(): Flow<List<Conversation>>
     fun observeTrashedConversations(): Flow<List<Conversation>>
     fun observePrivateConversations(): Flow<List<Conversation>>
+    fun observeBlockedConversations(): Flow<List<Conversation>>
     suspend fun getConversation(conversationId: String): SmsResult<Conversation>
     suspend fun markConversationRead(conversationId: String): SmsResult<Unit>
     suspend fun markConversationUnread(conversationId: String): SmsResult<Unit>
@@ -121,6 +122,11 @@ interface ScheduledMessageRepository {
     suspend fun getDueScheduledMessages(nowMillis: Long): List<ScheduledMessage>
     suspend fun listPending(): List<ScheduledMessage>
     suspend fun markScheduledDispatched(id: String)
+}
+
+interface ScheduledSmsScheduler {
+    fun schedule(scheduledId: String, triggerAtMillis: Long)
+    fun cancel(scheduledId: String)
 }
 
 interface QuickMessageRepository {

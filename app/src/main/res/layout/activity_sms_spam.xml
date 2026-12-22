@@ -6,62 +6,248 @@
     android:id="@+id/rootSmsSpam"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
+    android:background="@color/alarm_clock_bg"
     tools:context=".smsModule.presentation.spam.SpamBlockActivity">
 
     <com.jaydippatel.liveweather.smsModule.presentation.common.SmsCommonToolbar
         android:id="@+id/toolbar"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:background="@color/alarm_clock_bg"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <EditText
-        android:id="@+id/etKeyword"
-        style="@style/RegularDarkMediumX"
-        android:layout_width="0dp"
-        android:layout_height="48dp"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="12dp"
-        android:background="@drawable/bg_sms_search_field"
-        android:hint="@string/sms_spam_keyword_hint"
-        android:imeOptions="actionDone"
-        android:importantForAutofill="no"
-        android:inputType="text"
-        android:maxLines="1"
-        android:paddingHorizontal="16dp"
-        android:textColorHint="@color/sub_text"
-        app:layout_constraintEnd_toStartOf="@+id/btnAddKeyword"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/toolbar" />
-
-    <TextView
-        android:id="@+id/btnAddKeyword"
-        style="@style/MediumDarkMediumX"
-        android:layout_width="wrap_content"
-        android:layout_height="48dp"
-        android:layout_marginEnd="12dp"
-        android:gravity="center"
-        android:paddingHorizontal="8dp"
-        android:text="@string/sms_spam_add"
-        android:textColor="@color/sms_primary"
-        app:layout_constraintBottom_toBottomOf="@+id/etKeyword"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/etKeyword" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvSpam"
+    <ScrollView
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:clipToPadding="false"
-        android:paddingBottom="24dp"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:scrollbars="none"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/etKeyword" />
+        app:layout_constraintTop_toBottomOf="@+id/toolbar">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="20dp"
+            android:paddingBottom="24dp">
+
+            <!-- Hero Header -->
+            <FrameLayout
+                android:layout_width="84dp"
+                android:layout_height="84dp"
+                android:background="@drawable/bg_sms_avatar_circle"
+                android:backgroundTint="@color/sms_primary_light">
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_sms_block"
+                    app:tint="@color/sms_primary" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/SemiBoldDarkLarge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="@string/sms_spam_title" />
+
+            <TextView
+                style="@style/RegularTextMedium"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="@string/sms_spam_hub_subtitle"
+                android:textColor="@color/gray_1" />
+
+            <!-- Grouped Options Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:background="@drawable/bg_contact_recent_single"
+                android:orientation="vertical"
+                android:paddingVertical="4dp">
+
+                <!-- Spam Keywords -->
+                <LinearLayout
+                    android:id="@+id/rowKeywords"
+                    style="@style/DialerSettingsRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <FrameLayout
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_sms_avatar_circle"
+                        android:backgroundTint="@color/sms_primary_light">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_sms_keyboard"
+                            app:tint="@color/sms_primary" />
+                    </FrameLayout>
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/sms_spam_keywords_title" />
+
+                        <TextView
+                            style="@style/DialerSettingsRowSubtitle"
+                            android:text="@string/sms_spam_keywords_subtitle" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvKeywordBadge"
+                        style="@style/SemiBoldWhiteSmallXl"
+                        android:layout_width="wrap_content"
+                        android:layout_height="20dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/bg_sms_badge_red"
+                        android:gravity="center"
+                        android:minWidth="20dp"
+                        android:paddingHorizontal="6dp"
+                        android:visibility="gone"
+                        tools:text="3"
+                        tools:visibility="visible" />
+
+                    <ImageView
+                        style="@style/DialerSettingsRowChevron"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+
+                <View
+                    style="@style/DialerSettingsDivider"
+                    android:layout_marginStart="72dp" />
+
+                <!-- Blocked Numbers -->
+                <LinearLayout
+                    android:id="@+id/rowBlockedNumbers"
+                    style="@style/DialerSettingsRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <FrameLayout
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_sms_avatar_circle"
+                        android:backgroundTint="@color/sms_primary_light">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_contact_person"
+                            app:tint="@color/sms_primary" />
+                    </FrameLayout>
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/sms_spam_numbers" />
+
+                        <TextView
+                            style="@style/DialerSettingsRowSubtitle"
+                            android:text="@string/sms_spam_numbers_subtitle" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvNumbersBadge"
+                        style="@style/SemiBoldWhiteSmallXl"
+                        android:layout_width="wrap_content"
+                        android:layout_height="20dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/bg_sms_badge_red"
+                        android:gravity="center"
+                        android:minWidth="20dp"
+                        android:paddingHorizontal="6dp"
+                        android:visibility="gone"
+                        tools:text="5"
+                        tools:visibility="visible" />
+
+                    <ImageView
+                        style="@style/DialerSettingsRowChevron"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+
+                <View
+                    style="@style/DialerSettingsDivider"
+                    android:layout_marginStart="72dp" />
+
+                <!-- Blocked Conversations -->
+                <LinearLayout
+                    android:id="@+id/rowBlockedConversations"
+                    style="@style/DialerSettingsRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <FrameLayout
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_sms_avatar_circle"
+                        android:backgroundTint="@color/sms_primary_light">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_sms_spam_chat"
+                            app:tint="@color/sms_primary" />
+                    </FrameLayout>
+
+                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+                        <TextView
+                            style="@style/DialerSettingsRowTitle"
+                            android:text="@string/sms_spam_conversations_title" />
+
+                        <TextView
+                            style="@style/DialerSettingsRowSubtitle"
+                            android:text="@string/sms_spam_conversations_subtitle" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvConversationsBadge"
+                        style="@style/SemiBoldWhiteSmallXl"
+                        android:layout_width="wrap_content"
+                        android:layout_height="20dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/bg_sms_badge_red"
+                        android:gravity="center"
+                        android:minWidth="20dp"
+                        android:paddingHorizontal="6dp"
+                        android:visibility="gone"
+                        tools:text="2"
+                        tools:visibility="visible" />
+
+                    <ImageView
+                        style="@style/DialerSettingsRowChevron"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </ScrollView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

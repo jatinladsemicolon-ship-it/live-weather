@@ -15,6 +15,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.jaydippatel.common.extension.launchActivity
 import com.jaydippatel.common.presentation.base.BaseActivity
 import com.jaydippatel.common.presentation.dialog.ConfirmationDialogFragment
+import com.jaydippatel.common.presentation.dialog.NoInternetDialog
 import com.jaydippatel.liveweather.R
 import com.jaydippatel.liveweather.databinding.ActivityManageCitiesBinding
 import com.jaydippatel.liveweather.domain.model.SavedCity
@@ -182,6 +183,14 @@ class ManageCitiesActivity : BaseActivity<ActivityManageCitiesBinding>() {
                 viewModel.setDefaultCity(cityId)
             }
         }
+        supportFragmentManager.setFragmentResultListener(
+            NoInternetDialog.REQUEST_KEY,
+            this
+        ) { _, result ->
+            if (result.getString(NoInternetDialog.RESULT_ACTION) == NoInternetDialog.ACTION_REFRESH) {
+                viewModel.refreshWeatherIfStale()
+            }
+        }
     }
 
     private companion object {
@@ -224,17 +233,29 @@ class ManageCitiesActivity : BaseActivity<ActivityManageCitiesBinding>() {
                         ManageCitiesUiEvent.ShowActionError ->
                             showSnackbar(getString(R.string.manage_cities_action_error))
                         ManageCitiesUiEvent.ShowWeatherRefreshError ->
-                            showSnackbar(
-                                getString(R.string.city_weather_refresh_error),
-                                duration = Snackbar.LENGTH_LONG
-                            )
+                            NoInternetDialog.showIfOffline(
+                                context = this@ManageCitiesActivity,
+                                fragmentManager = supportFragmentManager,
+                                cancelable = true
+                            ) {
+                                showSnackbar(
+                                    getString(R.string.city_weather_refresh_error),
+                                    duration = Snackbar.LENGTH_LONG
+                                )
+                            }
                         is ManageCitiesUiEvent.GpsCityResolved ->
                             locationAcquiringController.showResolvedAndDismiss(event.displayName) {
                                 finalizeAcquiredCityFlow(event)
                             }
                         ManageCitiesUiEvent.GpsResolveFailed -> {
                             locationAcquiringController.dismissAcquiringDialog()
-                            showSnackbar(getString(R.string.search_location_error))
+                            NoInternetDialog.showIfOffline(
+                                context = this@ManageCitiesActivity,
+                                fragmentManager = supportFragmentManager,
+                                cancelable = true
+                            ) {
+                                showSnackbar(getString(R.string.search_location_error))
+                            }
                         }
                     }
                 }

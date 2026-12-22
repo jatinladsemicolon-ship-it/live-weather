@@ -120,6 +120,7 @@ class SecurityQuestionMsgActivity : BaseActivity<ActivitySecurityQuestionMsgBind
                     viewModel.events.collect { event ->
                         when (event) {
                             PrivateVaultEvent.OpenPrivateConversations -> {
+                                PrivateVaultSession.markUnlocked()
                                 startActivity(
                                     Intent(this@SecurityQuestionMsgActivity, PrivateConversationsMsgActivity::class.java)
                                 )

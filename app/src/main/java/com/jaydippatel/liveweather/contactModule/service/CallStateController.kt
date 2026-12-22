@@ -34,6 +34,7 @@ class CallStateController @Inject constructor() {
 
     private val callsById = ConcurrentHashMap<String, Call>()
     private val startTimes = ConcurrentHashMap<String, Long>()
+    private val incomingCalls = ConcurrentHashMap<String, Boolean>()
     private var audioController: ((CallAudioRoute) -> Unit)? = null
     private var muteController: ((Boolean) -> Unit)? = null
 
@@ -62,6 +63,7 @@ class CallStateController @Inject constructor() {
     fun onCallAdded(call: Call) {
         val id = callIdFor(call)
         callsById[id] = call
+        incomingCalls[id] = callState(call) == Call.STATE_RINGING
         if (callState(call) == Call.STATE_ACTIVE) {
             startTimes.putIfAbsent(id, System.currentTimeMillis())
         }
@@ -70,11 +72,13 @@ class CallStateController @Inject constructor() {
 
     fun onCallStateChanged(call: Call, state: Int) {
         val id = callIdFor(call)
+        if (state == Call.STATE_RINGING) {
+            incomingCalls[id] = true
+        }
         if (state == Call.STATE_ACTIVE) {
             startTimes.putIfAbsent(id, System.currentTimeMillis())
         } else if (state == Call.STATE_DISCONNECTED) {
             callsById.remove(id)
-            startTimes.remove(id)
         }
         publishSnapshot()
     }
@@ -83,8 +87,13 @@ class CallStateController @Inject constructor() {
         val id = callIdFor(call)
         callsById.remove(id)
         startTimes.remove(id)
+        incomingCalls.remove(id)
         publishSnapshot()
     }
+
+    fun wasIncoming(call: Call): Boolean = incomingCalls[callIdFor(call)] == true
+
+    fun connectedAtMillis(call: Call): Long? = startTimes[callIdFor(call)]
 
     fun onAudioStateChanged(muted: Boolean, route: CallAudioRoute) {
         _isMuted.value = muted

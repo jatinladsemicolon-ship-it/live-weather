@@ -16,6 +16,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
+import com.jaydippatel.liveweather.contactModule.presentation.call.OutgoingCallLauncher
+import com.jaydippatel.liveweather.contactModule.presentation.call.OutgoingCallViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -35,6 +37,21 @@ class DialerFragment : BaseFragment<FragmentDialerBinding>() {
         get() = FragmentDialerBinding::inflate
 
     private val viewModel: DialerTabViewModel by viewModels()
+    private var writeCallLogPermissionRequested = false
+    private val outgoingCallViewModel: OutgoingCallViewModel by viewModels()
+    private var pendingCallNumber: String? = null
+
+    private val callPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        val number = pendingCallNumber
+        pendingCallNumber = null
+        if (grants[Manifest.permission.CALL_PHONE] == true && !number.isNullOrBlank()) {
+            placeOutgoingCallAfterPermission(number)
+        } else {
+            showToast(getString(R.string.contact_call_permission_needed))
+        }
+    }
 
     private val recentAdapter = DialerHomeRecentAdapter(
         onRowClick = { call ->
@@ -57,9 +74,9 @@ class DialerFragment : BaseFragment<FragmentDialerBinding>() {
     )
 
     private val callLogPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        if (grants[Manifest.permission.READ_CALL_LOG] == true || hasPermission(Manifest.permission.READ_CALL_LOG)) {
             viewModel.loadRecentCalls()
         } else {
             val openSettings = !shouldShowRequestPermissionRationale(Manifest.permission.READ_CALL_LOG)
@@ -90,7 +107,7 @@ class DialerFragment : BaseFragment<FragmentDialerBinding>() {
             if (viewModel.uiState.value.callLogOpenSettings) {
                 openAppSettings()
             } else {
-                callLogPermissionLauncher.launch(Manifest.permission.READ_CALL_LOG)
+                callLogPermissionLauncher.launch(CALL_LOG_PERMISSIONS)
             }
         }
         btnFavoritesPermission.setOnClickListener {
@@ -161,6 +178,12 @@ class DialerFragment : BaseFragment<FragmentDialerBinding>() {
     private fun syncDataWithPermissions() {
         if (hasPermission(Manifest.permission.READ_CALL_LOG)) {
             viewModel.loadRecentCalls()
+            if (!writeCallLogPermissionRequested &&
+                !hasPermission(Manifest.permission.WRITE_CALL_LOG)
+            ) {
+                writeCallLogPermissionRequested = true
+                callLogPermissionLauncher.launch(arrayOf(Manifest.permission.WRITE_CALL_LOG))
+            }
         } else {
             val openSettings = viewModel.uiState.value.callLogOpenSettings &&
                 !shouldShowRequestPermissionRationale(Manifest.permission.READ_CALL_LOG)
@@ -183,6 +206,7 @@ class DialerFragment : BaseFragment<FragmentDialerBinding>() {
                 launch {
                     viewModel.events.collect { event ->
                         when (event) {
+                            is DialerTabEvent.PlaceCall -> placeOutgoingCall(event.number)
                             DialerTabEvent.CallUnavailable ->
                                 showToast(getString(R.string.contact_call_unavailable))
                         }
@@ -217,6 +241,32 @@ class DialerFragment : BaseFragment<FragmentDialerBinding>() {
             )
             rvFavorites.isVisible = state.hasContactsPermission
             favoriteAdapter.submitList(state.favoriteItems)
+        }
+    }
+
+    private fun placeOutgoingCall(number: String) {
+        if (!hasPermission(Manifest.permission.CALL_PHONE) ||
+            !hasPermission(Manifest.permission.READ_PHONE_STATE)
+        ) {
+            pendingCallNumber = number
+            callPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.CALL_PHONE,
+                    Manifest.permission.READ_PHONE_STATE
+                )
+            )
+            return
+        }
+        placeOutgoingCallAfterPermission(number)
+    }
+
+    private fun placeOutgoingCallAfterPermission(number: String) {
+        OutgoingCallLauncher.place(
+            fragment = this,
+            viewModel = outgoingCallViewModel,
+            number = number
+        ) {
+            showToast(getString(R.string.contact_call_unavailable))
         }
     }
 
@@ -338,6 +388,10 @@ class DialerFragment : BaseFragment<FragmentDialerBinding>() {
     }
 
     private companion object {
+        val CALL_LOG_PERMISSIONS = arrayOf(
+            Manifest.permission.READ_CALL_LOG,
+            Manifest.permission.WRITE_CALL_LOG
+        )
         const val GOOGLE_HOME_URL = "https://www.google.com"
         val CHROME_PACKAGES = listOf("com.android.chrome", "com.chrome.beta")
         val PLAY_STORE_PACKAGES = listOf("com.android.vending")

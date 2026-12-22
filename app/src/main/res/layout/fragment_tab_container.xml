@@ -6,7 +6,6 @@
     android:background="@color/surface_bg"
     android:orientation="vertical">
 
-    <!-- Page indicator (Page 1 / Page 2 / Page 3 with swipe hints) -->
     <com.jaydippatel.liveweather.presentation.tabs.CustomTabIndicatorView
         android:id="@+id/tabIndicator"
         android:layout_width="match_parent"
@@ -16,15 +15,12 @@
     <LinearLayout
         android:id="@+id/searchBar"
         android:layout_width="match_parent"
-        android:layout_height="54dp"
+        android:layout_height="44dp"
         android:layout_marginHorizontal="16dp"
         android:layout_marginBottom="8dp"
         android:layout_marginTop="8dp"
         android:background="@drawable/bg_drawer_search"
-        android:clickable="true"
-        android:contentDescription="@string/drawer_search_apps"
         android:elevation="1dp"
-        android:focusable="true"
         android:gravity="center_vertical"
         android:minHeight="48dp"
         android:orientation="horizontal"
@@ -32,28 +28,33 @@
         android:paddingEnd="4dp">
 
         <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
             android:contentDescription="@null"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_google_search"
             app:tint="@color/icon_secondary" />
 
-        <TextView
-            android:id="@+id/tvSearchLabel"
-            style="@style/RegularSubtextMediumX"
+        <EditText
+            android:id="@+id/etSearch"
+            style="@style/RegularSubtextMedium"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:textColor="@color/icon_secondary"
+            android:layout_height="match_parent"
             android:layout_marginStart="10dp"
             android:layout_weight="1"
-            android:text="@string/drawer_search_apps" />
+            android:background="@android:color/transparent"
+            android:hint="@string/drawer_search_apps"
+            android:imeOptions="actionSearch"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLines="1"
+            android:textColor="@color/text"
+            android:textColorHint="@color/icon_secondary" />
 
         <ImageView
             android:id="@+id/btnSearchMic"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:clickable="true"
             android:contentDescription="@string/drawer_search_voice"
             android:focusable="true"
@@ -61,11 +62,10 @@
             android:src="@drawable/ic_drawer_search_mic" />
     </LinearLayout>
 
-    <!--
-        The inner pager sits inside this host so it can scroll horizontally even though it
-        lives inside the launcher's outer ViewPager2. It hands the gesture back to the outer
-        pager at its first/last page.
-    -->
+    <include
+        android:id="@+id/searchResultsCard"
+        layout="@layout/view_drawer_unified_search_card" />
+
     <com.jaydippatel.liveweather.presentation.tabs.NestedScrollableHost
         android:layout_width="match_parent"
         android:layout_height="0dp"

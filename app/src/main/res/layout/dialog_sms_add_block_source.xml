@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/dialog_bg"
+    android:orientation="vertical"
+    android:paddingTop="22dp"
+    android:paddingBottom="12dp">
+
+    <TextView
+        style="@style/SemiBoldTextLarge"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="8dp"
+        android:text="@string/sms_spam_add_source_title"
+        android:textColor="@color/text" />
+
+    <LinearLayout
+        android:id="@+id/optionConversations"
+        style="@style/DialerSettingsRow"
+        android:clickable="true"
+        android:focusable="true"
+        android:paddingHorizontal="24dp">
+
+        <ImageView
+            style="@style/DialerSettingsRowIcon"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_sms_spam_chat" />
+
+        <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+            <TextView
+                style="@style/DialerSettingsRowTitle"
+                android:text="@string/sms_spam_source_conversations" />
+        </LinearLayout>
+
+        <ImageView
+            style="@style/DialerSettingsRowChevron"
+            android:contentDescription="@null" />
+    </LinearLayout>
+
+    <View
+        style="@style/DialerSettingsDivider"
+        android:layout_marginStart="62dp"
+        android:layout_marginEnd="24dp" />
+
+    <LinearLayout
+        android:id="@+id/optionContacts"
+        style="@style/DialerSettingsRow"
+        android:clickable="true"
+        android:focusable="true"
+        android:paddingHorizontal="24dp">
+
+        <ImageView
+            style="@style/DialerSettingsRowIcon"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_contact_person" />
+
+        <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+            <TextView
+                style="@style/DialerSettingsRowTitle"
+                android:text="@string/sms_spam_source_contacts" />
+        </LinearLayout>
+
+        <ImageView
+            style="@style/DialerSettingsRowChevron"
+            android:contentDescription="@null" />
+    </LinearLayout>
+
+    <View
+        style="@style/DialerSettingsDivider"
+        android:layout_marginStart="62dp"
+        android:layout_marginEnd="24dp" />
+
+    <LinearLayout
+        android:id="@+id/optionManualNumber"
+        style="@style/DialerSettingsRow"
+        android:clickable="true"
+        android:focusable="true"
+        android:paddingHorizontal="24dp">
+
+        <ImageView
+            style="@style/DialerSettingsRowIcon"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_sms_block" />
+
+        <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+            <TextView
+                style="@style/DialerSettingsRowTitle"
+                android:text="@string/sms_spam_source_manual" />
+        </LinearLayout>
+
+        <ImageView
+            style="@style/DialerSettingsRowChevron"
+            android:contentDescription="@null" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/btnCancel"
+        style="@style/MediumTextMediumX"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="16dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:minHeight="44dp"
+        android:paddingHorizontal="16dp"
+        android:text="@string/sms_quick_dialog_cancel"
+        android:textColor="@color/gray_1" />
+
+</LinearLayout>

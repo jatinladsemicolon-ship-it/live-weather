@@ -39,6 +39,9 @@ import com.jaydippatel.liveweather.databinding.ActivityComposeBinding
 import com.jaydippatel.liveweather.databinding.ItemSmsAttachedContactBinding
 import com.jaydippatel.liveweather.presentation.common.GenericPopupMenu
 import com.jaydippatel.liveweather.presentation.common.PopupMenuItem
+import com.jaydippatel.liveweather.smsModule.presentation.privatevault.PinMode
+import com.jaydippatel.liveweather.smsModule.presentation.privatevault.PinMsgActivity
+import com.jaydippatel.liveweather.smsModule.presentation.privatevault.PrivateVaultSession
 import com.jaydippatel.liveweather.smsModule.presentation.profile.ProfileActivity
 import com.jaydippatel.liveweather.smsModule.presentation.quickreply.QuickReplyBottomSheet
 import dagger.hilt.android.AndroidEntryPoint
@@ -62,6 +65,19 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
     private var isSearchMode: Boolean = false
     private var searchMatchPositions: List<Int> = emptyList()
     private var currentSearchIndex: Int = -1
+    private var isAwaitingUnlock: Boolean = false
+
+    private val unlockLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        isAwaitingUnlock = false
+        if (result.resultCode == RESULT_OK) {
+            binding.root.visibility = View.VISIBLE
+            viewModel.onScreenResumed()
+        } else {
+            finish()
+        }
+    }
 
     private val contactsPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -109,6 +125,9 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
     }
 
     override fun onCreated(savedInstanceState: Bundle?) {
+        if (viewModel.isPrivateChat) {
+            PrivateVaultSession.ensureInitialized(this)
+        }
         setupImeInsets()
         setupToolbar()
         setupSearchBar()
@@ -125,7 +144,41 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
 
     override fun onResume() {
         super.onResume()
+        if (viewModel.isPrivateChat && !enforcePrivateVaultLock()) {
+            return
+        }
         viewModel.onScreenResumed()
+    }
+
+    private fun enforcePrivateVaultLock(): Boolean {
+        if (PrivateVaultSession.isUnlocked) {
+            binding.root.visibility = View.VISIBLE
+            return true
+        }
+        return when (viewModel.isVaultPinSet.value) {
+            false -> {
+                binding.root.visibility = View.VISIBLE
+                true
+            }
+            true -> {
+                binding.root.visibility = View.INVISIBLE
+                if (!isAwaitingUnlock) {
+                    isAwaitingUnlock = true
+                    unlockLauncher.launch(
+                        PinMsgActivity.createIntent(
+                            context = this,
+                            mode = PinMode.UNLOCK,
+                            returnResultOnly = true
+                        )
+                    )
+                }
+                false
+            }
+            null -> {
+                binding.root.visibility = View.INVISIBLE
+                false
+            }
+        }
     }
 
     override fun onPause() {
@@ -402,6 +455,17 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
                 launch {
                     viewModel.events.collect { event ->
                         handleEvent(event)
+                    }
+                }
+                if (viewModel.isPrivateChat) {
+                    launch {
+                        viewModel.isVaultPinSet.collect {
+                            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                                if (enforcePrivateVaultLock()) {
+                                    viewModel.onScreenResumed()
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -802,6 +866,7 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
         const val EXTRA_TITLE = "extra_title"
         const val EXTRA_RECIPIENT_ADDRESS = "extra_recipient_address"
         const val EXTRA_SCHEDULED_AT_MILLIS = "extra_scheduled_at_millis"
+        const val EXTRA_IS_PRIVATE = "extra_is_private"
         private const val TAG_BLOCK_DIALOG = "tag_chat_block"
         private const val TAG_DELETE_DIALOG = "tag_chat_delete"
         private const val TAG_SEND_SCHEDULED_NOW_DIALOG = "tag_chat_send_scheduled_now"
@@ -813,11 +878,13 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
             conversationId: String,
             title: String,
             recipientAddress: String,
-            scheduledAtMillis: Long? = null
+            scheduledAtMillis: Long? = null,
+            isPrivate: Boolean = false
         ): Intent = Intent(context, ComposeActivity::class.java).apply {
             putExtra(EXTRA_CONVERSATION_ID, conversationId)
             putExtra(EXTRA_TITLE, title)
             putExtra(EXTRA_RECIPIENT_ADDRESS, recipientAddress)
+            putExtra(EXTRA_IS_PRIVATE, isPrivate)
             if (scheduledAtMillis != null && scheduledAtMillis > 0L) {
                 putExtra(EXTRA_SCHEDULED_AT_MILLIS, scheduledAtMillis)
             }

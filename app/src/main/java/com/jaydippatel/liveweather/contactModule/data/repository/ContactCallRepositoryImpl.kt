@@ -1,11 +1,14 @@
 package com.jaydippatel.liveweather.contactModule.data.repository
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
+import android.telephony.SubscriptionManager
 import androidx.core.content.ContextCompat
 import com.jaydippatel.liveweather.contactModule.core.ContactDispatcherProvider
 import com.jaydippatel.liveweather.contactModule.core.ContactError
@@ -24,18 +27,49 @@ class ContactCallRepositoryImpl @Inject constructor(
     private val dispatchers: ContactDispatcherProvider
 ) : ContactCallRepository {
 
-    override suspend fun placeCall(number: String): ContactResult<Unit> = withContext(dispatchers.main) {
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            return@withContext ContactResult.Error(ContactError.PermissionDenied)
+    override suspend fun placeCall(number: String, subscriptionId: Int?): ContactResult<Unit> =
+        withContext(dispatchers.main) {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                return@withContext ContactResult.Error(ContactError.PermissionDenied)
+            }
+            runCatching {
+                val telecom = context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
+                val extras = Bundle().apply {
+                    val handle = subscriptionId?.let { phoneAccountHandle(telecom, it) }
+                    if (handle != null) {
+                        putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, handle)
+                    }
+                }
+                telecom.placeCall(Uri.fromParts("tel", number, null), extras)
+            }.fold(
+                onSuccess = { ContactResult.Success(Unit) },
+                onFailure = { ContactResult.Error(errorMapper.map(it)) }
+            )
         }
-        runCatching {
-            val telecom = context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
-            telecom.placeCall(Uri.fromParts("tel", number, null), Bundle())
-        }.fold(
-            onSuccess = { ContactResult.Success(Unit) },
-            onFailure = { ContactResult.Error(errorMapper.map(it)) }
-        )
+
+    @SuppressLint("MissingPermission")
+    private fun phoneAccountHandle(
+        telecom: TelecomManager,
+        subscriptionId: Int
+    ): PhoneAccountHandle? {
+        return try {
+            val subscriptionManager =
+                context.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as? SubscriptionManager
+            val targetSim = subscriptionManager?.getActiveSubscriptionInfo(subscriptionId)
+            telecom.callCapablePhoneAccounts.firstOrNull { handle ->
+                val account = telecom.getPhoneAccount(handle)
+                val handleSubId = account?.extras?.getInt(EXTRA_SUBSCRIPTION_ID, -1) ?: -1
+                handleSubId == subscriptionId ||
+                    (!targetSim?.iccId.isNullOrBlank() && handle.id.contains(targetSim?.iccId.orEmpty()))
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private companion object {
+        const val EXTRA_SUBSCRIPTION_ID = "android.telecom.extra.SUBSCRIPTION_ID"
     }
 }

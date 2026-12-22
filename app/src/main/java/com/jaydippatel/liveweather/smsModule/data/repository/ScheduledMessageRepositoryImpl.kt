@@ -9,6 +9,7 @@ import com.jaydippatel.liveweather.smsModule.data.local.entity.ScheduledMessageE
 import com.jaydippatel.liveweather.smsModule.data.mapper.SmsErrorMapper
 import com.jaydippatel.liveweather.smsModule.domain.model.ScheduledMessage
 import com.jaydippatel.liveweather.smsModule.domain.repository.ScheduledMessageRepository
+import com.jaydippatel.liveweather.smsModule.domain.repository.ScheduledSmsScheduler
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -19,6 +20,7 @@ import javax.inject.Singleton
 @Singleton
 class ScheduledMessageRepositoryImpl @Inject constructor(
     private val localDataSource: SmsLocalDataSource,
+    private val scheduledSmsScheduler: ScheduledSmsScheduler,
     private val idGenerator: IdGenerator,
     private val timeProvider: TimeProvider,
     private val errorMapper: SmsErrorMapper,
@@ -48,6 +50,7 @@ class ScheduledMessageRepositoryImpl @Inject constructor(
                 isDispatched = false
             )
             localDataSource.upsertScheduledMessage(entity)
+            scheduledSmsScheduler.schedule(entity.id, entity.scheduledAtMillis)
             SmsResult.Success(entity.toDomain())
         }.getOrElse { SmsResult.Error(errorMapper.map(it)) }
     }
@@ -56,6 +59,7 @@ class ScheduledMessageRepositoryImpl @Inject constructor(
         withContext(dispatchers.io) {
             runCatching {
                 localDataSource.deleteScheduledMessage(id)
+                scheduledSmsScheduler.cancel(id)
                 SmsResult.Success(Unit)
             }.getOrElse { SmsResult.Error(errorMapper.map(it)) }
         }
@@ -76,6 +80,7 @@ class ScheduledMessageRepositoryImpl @Inject constructor(
 
     override suspend fun markScheduledDispatched(id: String) = withContext(dispatchers.io) {
         localDataSource.markScheduledDispatched(id)
+        scheduledSmsScheduler.cancel(id)
     }
 
     private fun ScheduledMessageEntity.toDomain(): ScheduledMessage = ScheduledMessage(

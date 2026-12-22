@@ -56,6 +56,13 @@ class RemoveBlockedKeywordUseCase @Inject constructor(
     }
 }
 
+class ObserveBlockedConversationsUseCase @Inject constructor(
+    private val conversationRepository: ConversationRepository
+) {
+    operator fun invoke(): Flow<List<Conversation>> =
+        conversationRepository.observeBlockedConversations()
+}
+
 // ── Private Vault ────────────────────────────────────────────────────────────
 
 class ObservePrivateConversationsUseCase @Inject constructor(

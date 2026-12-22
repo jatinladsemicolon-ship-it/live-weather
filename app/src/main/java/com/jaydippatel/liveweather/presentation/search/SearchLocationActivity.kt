@@ -15,6 +15,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.jaydippatel.common.presentation.base.BaseActivity
+import com.jaydippatel.common.presentation.dialog.NoInternetDialog
 import com.jaydippatel.liveweather.databinding.ActivitySearchLocationBinding
 import com.jaydippatel.liveweather.domain.model.LocationSearchItem
 import com.jaydippatel.liveweather.presentation.common.LocationAcquiringController
@@ -59,6 +60,17 @@ class SearchLocationActivity : BaseActivity<ActivitySearchLocationBinding>() {
         locationAcquiringController
         setupViews()
         observeUiState()
+        supportFragmentManager.setFragmentResultListener(
+            NoInternetDialog.REQUEST_KEY,
+            this
+        ) { _, result ->
+            if (result.getString(NoInternetDialog.RESULT_ACTION) == NoInternetDialog.ACTION_REFRESH) {
+                val query = viewModel.uiState.value.query
+                if (query.isNotBlank()) {
+                    viewModel.onQueryChanged(query)
+                }
+            }
+        }
     }
 
     override fun onResume() {
@@ -152,7 +164,7 @@ class SearchLocationActivity : BaseActivity<ActivitySearchLocationBinding>() {
                             }
                             SearchLocationUiEvent.GpsResolveFailed -> {
                                 locationAcquiringController.dismissAcquiringDialog()
-                                showSnackbar(getString(R.string.search_location_error))
+                                showSearchConnectionError()
                             }
                             SearchLocationUiEvent.NavigateToMainWithCurrentLocation -> {
                                 if (intent.getBooleanExtra(EXTRA_RETURN_TO_RADAR, false)) {
@@ -177,7 +189,7 @@ class SearchLocationActivity : BaseActivity<ActivitySearchLocationBinding>() {
                                 )
                             }
                             SearchLocationUiEvent.ShowSearchError -> {
-                                showSnackbar(getString(R.string.search_location_error))
+                                showSearchConnectionError()
                             }
                             SearchLocationUiEvent.ShowCitySaveError -> {
                                 showSnackbar(getString(R.string.search_save_city_error))
@@ -186,6 +198,16 @@ class SearchLocationActivity : BaseActivity<ActivitySearchLocationBinding>() {
                     }
                 }
             }
+        }
+    }
+
+    private fun showSearchConnectionError() {
+        NoInternetDialog.showIfOffline(
+            context = this,
+            fragmentManager = supportFragmentManager,
+            cancelable = true
+        ) {
+            showSnackbar(getString(R.string.search_location_error))
         }
     }
 

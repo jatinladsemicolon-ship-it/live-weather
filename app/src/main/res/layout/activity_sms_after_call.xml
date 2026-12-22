@@ -15,23 +15,22 @@
         android:layout_height="@dimen/sms_toolbar_action_size"
         android:layout_marginStart="16dp"
         android:layout_marginTop="14dp"
-        android:background="@drawable/bg_sms_circle_button"
+        android:background="@android:color/transparent"
         android:contentDescription="@string/sms_after_call_inbox_cd"
-        android:padding="@dimen/sms_toolbar_action_padding"
+        android:padding="4dp"
         android:scaleType="centerInside"
-        android:src="@drawable/ic_sms_mark_read"
+        android:src="@drawable/ic_message"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:tint="@color/dark" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <FrameLayout
         android:id="@+id/avatarWrap"
         android:layout_width="76dp"
         android:layout_height="76dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="@dimen/_32sdp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toBottomOf="@+id/btnCall">
 
         <TextView
             android:id="@+id/tvAvatarLetter"

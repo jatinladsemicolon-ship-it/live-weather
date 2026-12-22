@@ -21,6 +21,9 @@ import com.google.android.material.snackbar.Snackbar
 import com.jaydippatel.common.extension.applyExpanded
 import com.jaydippatel.common.extension.launchActivity
 import com.jaydippatel.common.presentation.base.BaseFragment
+import com.jaydippatel.common.presentation.dialog.NoInternetDialog
+import com.jaydippatel.common.presentation.shimmer.LoadStateController
+import com.jaydippatel.common.presentation.shimmer.LoadUiState
 import com.jaydippatel.liveweather.R
 import com.jaydippatel.liveweather.databinding.FragmentHomeBinding
 import com.jaydippatel.liveweather.domain.model.AirQualityInfo
@@ -67,6 +70,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>() {
     private var notificationPromptShowing = false
     private var rateUsCheckStarted = false
     private var hourlyRelayoutRunnable: Runnable? = null
+    private var loadStateController: LoadStateController? = null
+    private var presentedLoadPhase: HomeLoadPhase? = null
 
     private val hourlyAdapter: HourlyForecastAdapter by lazy { HourlyForecastAdapter() }
     private val dailyAdapter: DailyForecastAdapter by lazy {
@@ -100,6 +105,15 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>() {
         ) { _, _ ->
             notificationPromptShowing = false
             showRateUsDialogIfNeeded()
+        }
+
+        parentFragmentManager.setFragmentResultListener(
+            NoInternetDialog.REQUEST_KEY,
+            viewLifecycleOwner
+        ) { _, result ->
+            if (result.getString(NoInternetDialog.RESULT_ACTION) == NoInternetDialog.ACTION_REFRESH) {
+                viewModel.retryLoadWeather()
+            }
         }
 
         isQuickSetupShowing =
@@ -234,6 +248,14 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>() {
     }
 
     private fun setupViews() {
+        loadStateController = LoadStateController(
+            host = binding.root,
+            skeleton = binding.shimmerHome,
+            content = binding.refreshHome
+        )
+        if (viewModel.uiState.value.weather == null) {
+            binding.refreshHome.isVisible = false
+        }
         binding.refreshHome.setColorSchemeResources(com.jaydippatel.liveweather.R.color.primary)
         binding.refreshHome.setOnRefreshListener {
             if (viewModel.uiState.value.isLoading) {
@@ -313,8 +335,12 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     viewModel.uiState.collect { state ->
+                        state.weather?.let { weather ->
+                            bindWeather(weather)
+                            showRateUsDialogIfNeeded()
+                        }
                         with(binding) {
-                            progressLoading.isVisible = state.isLoading && state.weather == null
+                            renderLoadState(state)
                             refreshHome.isRefreshing = state.isRefreshing
 
                             binding.hourlyContainer.applyExpanded(
@@ -341,23 +367,24 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>() {
                             cardRadarMapPreview.applyExpanded(state.isRadarExpanded, ivRadarExpand)
                             contentAirQuality.applyExpanded(state.isAqiExpanded, ivAqiExpand)
                         }
-
-                        state.weather?.let { weather ->
-                            bindWeather(weather)
-                            showRateUsDialogIfNeeded()
-                        }
                     }
                 }
                 launch {
                     viewModel.uiEvent.collect { event ->
                         when (event) {
                             HomeUiEvent.ShowLoadError -> {
-                                showSnackbar(
-                                    message = getString(R.string.weather_load_error),
-                                    duration = Snackbar.LENGTH_LONG,
-                                    actionText = getString(R.string.retry)
+                                NoInternetDialog.showIfOffline(
+                                    context = requireContext(),
+                                    fragmentManager = parentFragmentManager,
+                                    cancelable = viewModel.uiState.value.weather != null
                                 ) {
-                                    viewModel.retryLoadWeather()
+                                    showSnackbar(
+                                        message = getString(R.string.weather_load_error),
+                                        duration = Snackbar.LENGTH_LONG,
+                                        actionText = getString(R.string.retry)
+                                    ) {
+                                        viewModel.retryLoadWeather()
+                                    }
                                 }
                             }
                             HomeUiEvent.ShowRefreshCooldown -> {
@@ -371,6 +398,23 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>() {
                     }
                 }
             }
+        }
+    }
+
+    private fun renderLoadState(state: HomeUiState) {
+        val phase = if (state.weather == null && state.isLoading) {
+            HomeLoadPhase.LOADING
+        } else {
+            HomeLoadPhase.CONTENT
+        }
+        if (phase == presentedLoadPhase) return
+        presentedLoadPhase = phase
+        val controller = loadStateController ?: return
+        if (phase == HomeLoadPhase.LOADING) {
+            binding.refreshHome.isVisible = false
+            controller.render(LoadUiState.Loading)
+        } else {
+            controller.render(LoadUiState.Content(state.weather))
         }
     }
 
@@ -527,12 +571,20 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>() {
         const val HOME_HOURLY_ITEM_COUNT = 24
     }
 
+    private enum class HomeLoadPhase {
+        LOADING,
+        CONTENT
+    }
+
     override fun onDestroyView() {
         stopLiveDotPulse()
         hourlyRelayoutRunnable?.let { runnable ->
             binding.rvHourlyForecast.removeCallbacks(runnable)
         }
         hourlyRelayoutRunnable = null
+        loadStateController?.release()
+        loadStateController = null
+        presentedLoadPhase = null
         super.onDestroyView()
     }
 }

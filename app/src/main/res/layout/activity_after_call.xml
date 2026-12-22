@@ -1,149 +1,425 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootAfterCall"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/alarm_clock_bg"
+    android:background="#66000000"
+    android:clickable="true"
+    android:focusable="true"
     tools:context=".contactModule.presentation.aftercall.AfterCallActivity">
 
-    <com.jaydippatel.liveweather.smsModule.presentation.common.SmsCommonToolbar
-        android:id="@+id/toolbar"
-        android:layout_width="0dp"
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardAfterCall"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/alarm_clock_bg"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="16dp"
+        app:cardBackgroundColor="@color/white"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="12dp"
+        app:strokeWidth="0dp">
 
-    <FrameLayout
-        android:id="@+id/layoutAvatar"
-        android:layout_width="96dp"
-        android:layout_height="96dp"
-        android:layout_marginTop="32dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toolbar">
-
-        <TextView
-            android:id="@+id/tvAvatarLetter"
-            style="@style/SemiBoldWhiteMedium"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@drawable/bg_contact_history_avatar"
-            android:gravity="center"
-            tools:text="S" />
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-        <ImageView
-            android:id="@+id/ivAvatar"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:contentDescription="@string/contact_avatar_cd"
-            android:scaleType="centerCrop"
-            android:visibility="gone" />
-    </FrameLayout>
+            <!-- Loading State -->
+            <FrameLayout
+                android:id="@+id/layoutLoading"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:visibility="gone">
 
-    <TextView
-        android:id="@+id/tvCaller"
-        style="@style/SemiBoldDarkLarge"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="16dp"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:maxLines="2"
-        android:textColor="@color/contact_item_text"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/layoutAvatar"
-        tools:text="Sofia Rossi" />
+                <ProgressBar
+                    android:id="@+id/progressAfterCall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:indeterminateTint="@color/sms_primary" />
+            </FrameLayout>
 
-    <TextView
-        android:id="@+id/tvCallType"
-        style="@style/RegularSubtextMedium"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="6dp"
-        android:gravity="center"
-        android:textColor="@color/contact_item_sub_text"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvCaller"
-        tools:text="Incoming" />
+            <!-- Empty State -->
+            <LinearLayout
+                android:id="@+id/layoutEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingVertical="36dp"
+                android:visibility="gone">
 
-    <TextView
-        android:id="@+id/tvDuration"
-        style="@style/RegularSubtextMedium"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="4dp"
-        android:gravity="center"
-        android:textColor="@color/contact_item_sub_text"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvCallType"
-        tools:text="42 sec" />
+                <TextView
+                    android:id="@+id/tvAfterCallEmpty"
+                    style="@style/RegularSubtextMedium"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="@string/contact_after_call_empty"
+                    android:textColor="@color/gray_1" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnCallAgain"
-        style="@style/SmsPrimaryButton"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="6dp"
-        android:layout_marginBottom="24dp"
-        android:text="@string/contact_after_call_again"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/btnMessage"
-        app:layout_constraintStart_toStartOf="parent" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEmptyClose"
+                    style="@style/Widget.Material3.Button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:fontFamily="@font/inter_medium"
+                    android:includeFontPadding="false"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="40dp"
+                    android:paddingHorizontal="24dp"
+                    android:paddingVertical="10dp"
+                    android:text="@string/contact_after_call_close_cd"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    app:backgroundTint="@color/sms_primary"
+                    app:cornerRadius="100dp" />
+            </LinearLayout>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnMessage"
-        style="@style/SecondaryButton"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="6dp"
-        android:layout_marginEnd="16dp"
-        android:text="@string/contact_after_call_message"
-        app:layout_constraintBottom_toBottomOf="@id/btnCallAgain"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/btnCallAgain"
-        app:layout_constraintTop_toTopOf="@id/btnCallAgain" />
+            <!-- Content -->
+            <LinearLayout
+                android:id="@+id/layoutContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
 
-    <androidx.constraintlayout.widget.Group
-        android:id="@+id/groupContent"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        app:constraint_referenced_ids="layoutAvatar,tvCaller,tvCallType,tvDuration,btnCallAgain,btnMessage"
-        tools:visibility="visible" />
+                <!-- Green Gradient Top Header -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_contact_after_call_header"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="14dp"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp">
 
-    <ProgressBar
-        android:id="@+id/progressAfterCall"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toolbar" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/tvAfterCallEmpty"
-        style="@style/RegularSubtextMedium"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:paddingHorizontal="32dp"
-        android:text="@string/contact_after_call_empty"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toolbar" />
+                        <!-- Avatar -->
+                        <FrameLayout
+                            android:id="@+id/layoutAvatar"
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:clickable="true"
+                            android:focusable="true">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+                            <TextView
+                                android:id="@+id/tvAvatarLetter"
+                                style="@style/SemiBoldWhiteLarge"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:background="@drawable/bg_sms_avatar_circle"
+                                android:backgroundTint="#33FFFFFF"
+                                android:gravity="center"
+                                tools:text="S" />
+
+                            <com.google.android.material.imageview.ShapeableImageView
+                                android:id="@+id/ivAvatar"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:contentDescription="@string/contact_avatar_cd"
+                                android:scaleType="centerCrop"
+                                android:visibility="gone"
+                                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
+                        </FrameLayout>
+
+                        <!-- Caller Name & Summary -->
+                        <LinearLayout
+                            android:id="@+id/layoutProfileHeader"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvCaller"
+                                style="@style/MediumWhiteLarge"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:textSize="20sp"
+                                tools:text="Sofia Rossi" />
+
+                            <TextView
+                                android:id="@+id/tvCallSummary"
+                                style="@style/RegularWhiteSmall"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:alpha="0.9"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:textSize="13sp"
+                                tools:text="Outgoing · 31 sec" />
+                        </LinearLayout>
+
+                        <!-- Close Button -->
+                        <ImageButton
+                            android:id="@+id/btnClose"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@android:color/transparent"
+                            android:contentDescription="@string/contact_after_call_close_cd"
+                            android:padding="10dp"
+                            android:scaleType="centerInside"
+                            android:src="@drawable/ic_sms_close"
+                            app:tint="@color/white" />
+                    </LinearLayout>
+
+                    <!-- View Profile Pill Button -->
+                    <LinearLayout
+                        android:id="@+id/btnViewProfile"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_contact_after_call_profile_btn"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:minHeight="40dp"
+                        android:orientation="horizontal"
+                        android:paddingVertical="8dp">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_contact_person"
+                            app:tint="@color/white" />
+
+                        <TextView
+                            style="@style/MediumWhiteMedium"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/contact_after_call_view_profile" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Middle Section: Recent Call History -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="8dp">
+
+                    <TextView
+                        style="@style/MediumDarkMedium"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginBottom="4dp"
+                        android:text="@string/contact_after_call_recent_history"
+                        android:textColor="@color/contact_item_text" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvCallHistory"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:nestedScrollingEnabled="false"
+                        android:overScrollMode="never"
+                        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                        tools:itemCount="2"
+                        tools:listitem="@layout/item_after_call_history" />
+
+                    <TextView
+                        android:id="@+id/tvNoCallLogs"
+                        style="@style/RegularSubtextMedium"
+                        android:layout_width="match_parent"
+                        android:layout_height="60dp"
+                        android:gravity="center"
+                        android:text="@string/contact_after_call_no_history"
+                        android:textColor="@color/gray_1"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/sms_divider" />
+
+                <!-- Bottom 4-Action Row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="6dp"
+                    android:paddingVertical="12dp">
+
+                    <!-- Call -->
+                    <LinearLayout
+                        android:id="@+id/btnActionCall"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingVertical="4dp">
+
+                        <FrameLayout
+                            android:layout_width="50dp"
+                            android:layout_height="50dp"
+                            android:background="@drawable/bg_sms_avatar_circle"
+                            android:backgroundTint="@color/tool_calc_bg">
+
+                            <ImageView
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_sms_call"
+                                app:tint="@color/sms_primary" />
+                        </FrameLayout>
+
+                        <TextView
+                            style="@style/MediumDarkSmall"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/contact_after_call_action_call" />
+                    </LinearLayout>
+
+                    <!-- Message -->
+                    <LinearLayout
+                        android:id="@+id/btnActionMessage"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingVertical="4dp">
+
+                        <FrameLayout
+                            android:layout_width="50dp"
+                            android:layout_height="50dp"
+                            android:background="@drawable/bg_sms_avatar_circle"
+                            android:backgroundTint="@color/quick_action_message_bg">
+
+                            <ImageView
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_sms_mark_read"
+                                app:tint="@color/primary" />
+                        </FrameLayout>
+
+                        <TextView
+                            style="@style/MediumDarkSmall"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/contact_after_call_message" />
+                    </LinearLayout>
+
+                    <!-- Save / Edit -->
+                    <LinearLayout
+                        android:id="@+id/btnActionSave"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingVertical="4dp">
+
+                        <FrameLayout
+                            android:layout_width="50dp"
+                            android:layout_height="50dp"
+                            android:background="@drawable/bg_sms_avatar_circle"
+                            android:backgroundTint="@color/tool_world_clock_bg">
+
+                            <ImageView
+                                android:id="@+id/ivActionSave"
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_sms_user_add"
+                                app:tint="@color/sms_avatar_purple" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/tvActionSaveLabel"
+                            style="@style/MediumDarkSmall"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/contact_after_call_action_save" />
+                    </LinearLayout>
+
+                    <!-- More -->
+                    <LinearLayout
+                        android:id="@+id/btnActionMore"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingVertical="4dp">
+
+                        <FrameLayout
+                            android:layout_width="50dp"
+                            android:layout_height="50dp"
+                            android:background="@drawable/bg_sms_avatar_circle"
+                            android:backgroundTint="@color/sms_card_bg">
+
+                            <ImageView
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_sms_more"
+                                app:tint="@color/dark" />
+                        </FrameLayout>
+
+                        <TextView
+                            style="@style/MediumDarkSmall"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/contact_after_call_action_more" />
+                    </LinearLayout>
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+</FrameLayout>

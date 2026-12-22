@@ -12,8 +12,8 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -28,17 +28,25 @@ class MyCallScreeningService : CallScreeningService() {
     override fun onScreenCall(callDetails: Call.Details) {
         val rawNumber = callDetails.handle?.schemeSpecificPart.orEmpty()
         val responded = AtomicBoolean(false)
-        val decision = AtomicReference<Boolean?>(null)
+        if (rawNumber.isBlank()) {
+            respondOnMainThread(callDetails, isBlocked = false, responded = responded)
+            return
+        }
         val job = scope.launch {
-            val isBlocked = runCatching { screenIncomingCallUseCase(rawNumber) }.getOrDefault(false)
-            decision.set(isBlocked)
+            val isBlocked = withTimeoutOrNull(SCREEN_TIMEOUT_MS) {
+                runCatching { screenIncomingCallUseCase(rawNumber) }.getOrDefault(false)
+            } ?: false
             respondOnMain(callDetails, isBlocked, responded)
         }
         job.invokeOnCompletion { cause ->
             if (cause != null) {
-                respondOnMainThread(callDetails, decision.get() ?: false, responded)
+                respondOnMainThread(callDetails, isBlocked = false, responded = responded)
             }
         }
+        mainHandler.postDelayed(
+            { respondOnMainThread(callDetails, isBlocked = false, responded = responded) },
+            SCREEN_TIMEOUT_MS
+        )
     }
 
     private suspend fun respondOnMain(
@@ -58,8 +66,7 @@ class MyCallScreeningService : CallScreeningService() {
         responded: AtomicBoolean
     ) {
         if (!responded.compareAndSet(false, true)) return
-        val response = buildResponse(isBlocked)
-        val action = Runnable { runCatching { respondToCall(callDetails, response) } }
+        val action = Runnable { runCatching { respondToCall(callDetails, buildResponse(isBlocked)) } }
         if (Looper.myLooper() == Looper.getMainLooper()) {
             action.run()
         } else {
@@ -74,4 +81,8 @@ class MyCallScreeningService : CallScreeningService() {
             .setSkipCallLog(false)
             .setSkipNotification(isBlocked)
             .build()
+
+    private companion object {
+        const val SCREEN_TIMEOUT_MS = 2_500L
+    }
 }

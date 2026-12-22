@@ -9,6 +9,7 @@ import com.jaydippatel.liveweather.launcher.ui.main.MainFragment
 import com.jaydippatel.liveweather.di.MapLibreHttpClient
 import com.jaydippatel.liveweather.notification.WeatherNotificationScheduler
 import com.jaydippatel.liveweather.presentation.home.WeatherMainFragment
+import com.jaydippatel.liveweather.smsModule.worker.SmsWorkScheduler
 import dagger.hilt.android.HiltAndroidApp
 import okhttp3.OkHttpClient
 import org.maplibre.android.MapLibre
@@ -31,6 +32,9 @@ class LiveWeatherApp : Application(), ImageLoaderFactory, Configuration.Provider
     @Inject
     lateinit var notificationScheduler: WeatherNotificationScheduler
 
+    @Inject
+    lateinit var smsWorkScheduler: SmsWorkScheduler
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
             .setWorkerFactory(workerFactory)
@@ -47,6 +51,7 @@ class LiveWeatherApp : Application(), ImageLoaderFactory, Configuration.Provider
             loader.memoryCache?.clear()
         }
         notificationScheduler.syncOnAppStart()
+        smsWorkScheduler.enqueueQueueFlush()
         _root_ide_package_.com.jaydippatel.liveweather.launcher.ui.main.MainFragment.contentFragmentFactory = { WeatherMainFragment() }
     }
 

@@ -3,6 +3,7 @@ package com.jaydippatel.liveweather.smsModule.presentation.privatevault
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
@@ -29,11 +30,24 @@ class PrivateConversationsMsgActivity : BaseActivity<ActivityPrivateConversation
 
     private val viewModel: PrivateConversationsViewModel by viewModels()
     private lateinit var listAdapter: SmsConversationAdapter
+    private var isAwaitingUnlock = false
+
+    private val unlockLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        isAwaitingUnlock = false
+        if (result.resultCode == RESULT_OK) {
+            binding.root.visibility = View.VISIBLE
+        } else {
+            finish()
+        }
+    }
 
     private val settingsLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == PrivateSettingsMsgActivity.RESULT_VAULT_CLEARED) {
+            PrivateVaultSession.lock()
             finish()
         }
     }
@@ -48,9 +62,39 @@ class PrivateConversationsMsgActivity : BaseActivity<ActivityPrivateConversation
     }
 
     override fun onCreated(savedInstanceState: Bundle?) {
+        PrivateVaultSession.ensureInitialized(this)
         setupRecyclerView()
         applyNormalToolbar()
         observeViewModel()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        enforcePrivateVaultLock()
+    }
+
+    private fun enforcePrivateVaultLock() {
+        if (PrivateVaultSession.isUnlocked) {
+            binding.root.visibility = View.VISIBLE
+            return
+        }
+        when (viewModel.isVaultPinSet.value) {
+            false -> binding.root.visibility = View.VISIBLE
+            true -> {
+                binding.root.visibility = View.INVISIBLE
+                if (!isAwaitingUnlock) {
+                    isAwaitingUnlock = true
+                    unlockLauncher.launch(
+                        PinMsgActivity.createIntent(
+                            context = this,
+                            mode = PinMode.UNLOCK,
+                            returnResultOnly = true
+                        )
+                    )
+                }
+            }
+            null -> binding.root.visibility = View.INVISIBLE
+        }
     }
 
     private fun setupRecyclerView() {
@@ -75,7 +119,8 @@ class PrivateConversationsMsgActivity : BaseActivity<ActivityPrivateConversation
                                 context = this,
                                 conversationId = item.id,
                                 title = item.title,
-                                recipientAddress = item.recipientAddress
+                                recipientAddress = item.recipientAddress,
+                                isPrivate = true
                             )
                         )
                     }
@@ -100,8 +145,17 @@ class PrivateConversationsMsgActivity : BaseActivity<ActivityPrivateConversation
     private fun observeViewModel() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect { state ->
-                    renderState(state)
+                launch {
+                    viewModel.uiState.collect { state ->
+                        renderState(state)
+                    }
+                }
+                launch {
+                    viewModel.isVaultPinSet.collect {
+                        if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                            enforcePrivateVaultLock()
+                        }
+                    }
                 }
             }
         }
@@ -155,7 +209,7 @@ class PrivateConversationsMsgActivity : BaseActivity<ActivityPrivateConversation
                 viewModel.clearSelection()
             }
             setRightAction1(
-                iconRes = R.drawable.ic_sms_lock,
+                iconRes = R.drawable.ic_unlock,
                 bgRes = android.R.color.transparent,
                 contentDescription = getString(R.string.sms_private_unhide_cd)
             ) {

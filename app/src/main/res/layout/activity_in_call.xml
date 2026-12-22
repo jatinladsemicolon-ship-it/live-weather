@@ -121,8 +121,9 @@
                     android:id="@+id/ivAddCall"
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@drawable/bg_sms_circle_button"
+                    android:background="@drawable/bg_incall_control_circle"
                     android:contentDescription="@string/contact_incall_add_call"
+                    android:duplicateParentState="true"
                     android:padding="15dp"
                     android:src="@drawable/ic_incall_add_call"
                     app:tint="@color/dark" />
@@ -152,13 +153,15 @@
                     android:id="@+id/ivHold"
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@drawable/bg_sms_circle_button"
+                    android:background="@drawable/bg_incall_control_circle"
                     android:contentDescription="@string/contact_incall_hold"
+                    android:duplicateParentState="true"
                     android:padding="16dp"
                     android:src="@drawable/ic_radar_pause"
                     app:tint="@color/dark" />
 
                 <TextView
+                    android:id="@+id/tvHold"
                     style="@style/RegularDarkSmall"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -183,8 +186,9 @@
                     android:id="@+id/ivBluetooth"
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@drawable/bg_sms_circle_button"
+                    android:background="@drawable/bg_incall_control_circle"
                     android:contentDescription="@string/contact_incall_bluetooth"
+                    android:duplicateParentState="true"
                     android:padding="15dp"
                     android:src="@drawable/ic_bluetooth"
                     app:tint="@color/dark" />
@@ -213,8 +217,9 @@
                     android:id="@+id/ivSpeaker"
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@drawable/bg_sms_circle_button"
+                    android:background="@drawable/bg_incall_control_circle"
                     android:contentDescription="@string/contact_incall_speaker"
+                    android:duplicateParentState="true"
                     android:padding="15dp"
                     android:src="@drawable/ic_incall_speaker"
                     app:tint="@color/dark" />
@@ -243,8 +248,9 @@
                     android:id="@+id/ivMute"
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@drawable/bg_sms_circle_button"
+                    android:background="@drawable/bg_incall_control_circle"
                     android:contentDescription="@string/contact_incall_mute"
+                    android:duplicateParentState="true"
                     android:padding="15dp"
                     android:src="@drawable/ic_incall_mute"
                     app:tint="@color/dark" />
@@ -273,8 +279,9 @@
                     android:id="@+id/ivKeypad"
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@drawable/bg_sms_circle_button"
+                    android:background="@drawable/bg_incall_control_circle"
                     android:contentDescription="@string/contact_incall_keypad"
+                    android:duplicateParentState="true"
                     android:padding="15dp"
                     android:src="@drawable/ic_contact_keypad"
                     app:tint="@color/dark" />
@@ -293,8 +300,7 @@
             android:id="@+id/btnEnd"
             android:layout_width="180dp"
             android:layout_height="56dp"
-            android:background="@drawable/bg_sms_avatar_circle"
-            android:backgroundTint="@color/sms_red"
+            android:background="@drawable/bg_incall_end_pill"
             android:clickable="true"
             android:contentDescription="@string/contact_incall_end"
             android:focusable="true"
@@ -344,8 +350,8 @@
             <FrameLayout
                 android:layout_width="64dp"
                 android:layout_height="64dp"
-                android:background="@drawable/bg_sms_avatar_circle"
-                android:backgroundTint="@color/sms_red">
+                android:background="@drawable/bg_incall_circle_decline"
+                android:duplicateParentState="true">
 
                 <ImageView
                     android:layout_width="26dp"
@@ -383,8 +389,8 @@
             <FrameLayout
                 android:layout_width="64dp"
                 android:layout_height="64dp"
-                android:background="@drawable/bg_sms_avatar_circle"
-                android:backgroundTint="@color/sms_primary">
+                android:background="@drawable/bg_incall_circle_accept"
+                android:duplicateParentState="true">
 
                 <ImageView
                     android:layout_width="26dp"
@@ -408,7 +414,7 @@
             android:id="@+id/btnIncomingMessage"
             android:layout_width="wrap_content"
             android:layout_height="44dp"
-            android:background="@drawable/bg_contact_recent_single"
+            android:background="@drawable/bg_incall_message_pill"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"

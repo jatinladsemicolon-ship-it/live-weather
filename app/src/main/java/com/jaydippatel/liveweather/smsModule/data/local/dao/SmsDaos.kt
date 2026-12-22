@@ -85,6 +85,38 @@ interface ConversationDao {
 
     @Query("DELETE FROM sms_conversation_participants WHERE conversationId = :conversationId")
     suspend fun deleteConversationRefs(conversationId: String)
+
+    @Transaction
+    @Query(
+        """
+        SELECT * FROM sms_conversations
+        WHERE isPrivate = 0 AND isTrashed = 0
+          AND id IN (
+            SELECT DISTINCT c.id
+            FROM sms_conversations c
+            LEFT JOIN sms_conversation_participants r ON r.conversationId = c.id
+            LEFT JOIN sms_participants p ON p.id = r.participantId
+            WHERE c.isPrivate = 0 AND c.isTrashed = 0
+              AND (
+                    c.title LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+                    OR IFNULL(p.displayName, '') LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+                    OR IFNULL(p.address, '') LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+                    OR (
+                        :digits != '' AND
+                        REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(IFNULL(p.address, ''), ' ', ''), '-', ''), '(', ''), ')', ''), '+', ''), '.', ''), '/', '')
+                            LIKE '%' || :digits || '%'
+                    )
+              )
+          )
+        ORDER BY updatedAtMillis DESC
+        LIMIT :candidateLimit
+        """
+    )
+    suspend fun searchConversationsForUnified(
+        escapedQuery: String,
+        digits: String,
+        candidateLimit: Int
+    ): List<ConversationWithParticipants>
 }
 
 @Dao
@@ -209,6 +241,31 @@ interface MessageDao {
         """
     )
     suspend fun searchMessages(query: String, limit: Int): List<MessageWithAttachments>
+
+    @Transaction
+    @Query(
+        """
+        SELECT m.* FROM sms_messages m
+        INNER JOIN sms_conversations c ON c.id = m.conversationId
+        WHERE c.isPrivate = 0 AND c.isTrashed = 0
+          AND (
+                m.body LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+                OR m.recipientAddress LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+                OR (
+                    :digits != '' AND
+                    REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(m.recipientAddress, ' ', ''), '-', ''), '(', ''), ')', ''), '+', ''), '.', ''), '/', '')
+                        LIKE '%' || :digits || '%'
+                )
+          )
+        ORDER BY m.createdAtMillis DESC
+        LIMIT :candidateLimit
+        """
+    )
+    suspend fun searchMessagesForUnified(
+        escapedQuery: String,
+        digits: String,
+        candidateLimit: Int
+    ): List<MessageWithAttachments>
 
     @Query("DELETE FROM sms_messages WHERE conversationId = :conversationId")
     suspend fun deleteByConversationId(conversationId: String)

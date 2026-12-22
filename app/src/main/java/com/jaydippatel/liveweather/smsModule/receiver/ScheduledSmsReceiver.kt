@@ -5,9 +5,11 @@ import android.content.Context
 import android.content.Intent
 import com.jaydippatel.liveweather.smsModule.core.DispatcherProvider
 import com.jaydippatel.liveweather.smsModule.core.SmsResult
+import com.jaydippatel.liveweather.smsModule.domain.model.MessageStatus
 import com.jaydippatel.liveweather.smsModule.domain.repository.ScheduledMessageRepository
 import com.jaydippatel.liveweather.smsModule.domain.usecase.SendGroupMessageUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.SendMessageUseCase
+import com.jaydippatel.liveweather.smsModule.worker.SmsWorkScheduler
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -20,6 +22,7 @@ class ScheduledSmsReceiver : BroadcastReceiver() {
     @Inject lateinit var scheduledMessageRepository: ScheduledMessageRepository
     @Inject lateinit var sendMessageUseCase: SendMessageUseCase
     @Inject lateinit var sendGroupMessageUseCase: SendGroupMessageUseCase
+    @Inject lateinit var workScheduler: SmsWorkScheduler
     @Inject lateinit var dispatchers: DispatcherProvider
 
     override fun onReceive(context: Context?, intent: Intent?) {
@@ -48,6 +51,9 @@ class ScheduledSmsReceiver : BroadcastReceiver() {
                 }
                 if (result is SmsResult.Success) {
                     scheduledMessageRepository.markScheduledDispatched(scheduled.id)
+                    if (result.data.status == MessageStatus.QUEUED) {
+                        workScheduler.enqueueQueueFlush()
+                    }
                 }
             } finally {
                 pendingResult.finish()

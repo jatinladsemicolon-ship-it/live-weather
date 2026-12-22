@@ -9,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.jaydippatel.common.extension.launchActivity
 import com.jaydippatel.common.presentation.base.BaseActivity
+import com.jaydippatel.common.presentation.dialog.NoInternetDialog
 import com.jaydippatel.liveweather.databinding.ActivityManageCitySearchBinding
 import com.jaydippatel.liveweather.presentation.search.LocationResultAdapter
 import dagger.hilt.android.AndroidEntryPoint
@@ -35,6 +36,17 @@ class ManageCitySearchActivity : BaseActivity<ActivityManageCitySearchBinding>()
         }
         observeState()
         observeEvents()
+        supportFragmentManager.setFragmentResultListener(
+            NoInternetDialog.REQUEST_KEY,
+            this
+        ) { _, result ->
+            if (result.getString(NoInternetDialog.RESULT_ACTION) == NoInternetDialog.ACTION_REFRESH) {
+                val query = viewModel.uiState.value.query
+                if (query.isNotBlank()) {
+                    viewModel.onQueryChanged(query)
+                }
+            }
+        }
     }
 
     private fun observeState() {
@@ -67,7 +79,13 @@ class ManageCitySearchActivity : BaseActivity<ActivityManageCitySearchBinding>()
                         ManageCitySearchUiEvent.CityAlreadySaved ->
                             showSnackbar(getString(R.string.city_already_saved))
                         ManageCitySearchUiEvent.SearchFailed ->
-                            showSnackbar(getString(R.string.search_location_error))
+                            NoInternetDialog.showIfOffline(
+                                context = this@ManageCitySearchActivity,
+                                fragmentManager = supportFragmentManager,
+                                cancelable = true
+                            ) {
+                                showSnackbar(getString(R.string.search_location_error))
+                            }
                         ManageCitySearchUiEvent.AddFailed ->
                             showSnackbar(getString(R.string.manage_cities_action_error))
                     }

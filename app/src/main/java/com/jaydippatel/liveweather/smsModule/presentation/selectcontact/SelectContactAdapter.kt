@@ -8,6 +8,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import coil.dispose
 import coil.load
 import coil.transform.CircleCropTransformation
 import com.jaydippatel.liveweather.R
@@ -51,6 +52,15 @@ class SelectContactAdapter(
         }
     }
 
+    override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
+        super.onViewRecycled(holder)
+        if (holder is PersonHolder) {
+            holder.clearImage()
+        } else if (holder is SendHolder) {
+            holder.clearImage()
+        }
+    }
+
     private class HeaderHolder(
         private val binding: ItemSelectContactHeaderBinding
     ) : RecyclerView.ViewHolder(binding.root) {
@@ -68,11 +78,18 @@ class SelectContactAdapter(
         onPersonClick: (SelectContactPerson) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
         private var person: SelectContactPerson? = null
+        private var boundPhotoUri: String? = null
 
         init {
             binding.root.setOnClickListener {
                 person?.let(onPersonClick)
             }
+        }
+
+        fun clearImage() {
+            boundPhotoUri = null
+            binding.ivPhoto.dispose()
+            binding.ivPhoto.setImageDrawable(null)
         }
 
         fun bind(item: SelectContactListItem.Person) {
@@ -84,20 +101,29 @@ class SelectContactAdapter(
                 tvInitial.backgroundTintList = ColorStateList.valueOf(
                     ContextCompat.getColor(root.context, item.avatarColorRes)
                 )
-                val photo = item.contact.photoUri
+                val photo = item.contact.photoUri?.takeIf { it.isNotBlank() }
+                boundPhotoUri = photo
+                ivPhoto.dispose()
+                ivPhoto.setImageDrawable(null)
+                tvInitial.isVisible = true
                 if (photo == null) {
                     ivPhoto.isVisible = false
-                    tvInitial.isVisible = true
                 } else {
                     ivPhoto.isVisible = true
                     ivPhoto.load(photo) {
                         transformations(CircleCropTransformation())
                         listener(
                             onError = { _, _ ->
-                                ivPhoto.isVisible = false
-                                tvInitial.isVisible = true
+                                if (boundPhotoUri == photo) {
+                                    ivPhoto.isVisible = false
+                                    tvInitial.isVisible = true
+                                }
                             },
-                            onSuccess = { _, _ -> tvInitial.isVisible = false }
+                            onSuccess = { _, _ ->
+                                if (boundPhotoUri == photo) {
+                                    tvInitial.isVisible = false
+                                }
+                            }
                         )
                     }
                 }
@@ -130,6 +156,11 @@ class SelectContactAdapter(
             binding.root.setOnClickListener { onSendToClick(number) }
         }
 
+        fun clearImage() {
+            binding.ivPhoto.dispose()
+            binding.ivPhoto.setImageDrawable(null)
+        }
+
         fun bind(item: SelectContactListItem.SendTo) {
             number = item.number
             with(binding) {
@@ -139,6 +170,8 @@ class SelectContactAdapter(
                 tvInitial.backgroundTintList = ColorStateList.valueOf(
                     ContextCompat.getColor(root.context, R.color.sms_primary)
                 )
+                ivPhoto.dispose()
+                ivPhoto.setImageDrawable(null)
                 ivPhoto.isVisible = false
                 tvInitial.isVisible = true
                 ivSelected.isVisible = false

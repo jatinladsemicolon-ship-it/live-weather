@@ -4,6 +4,7 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.os.SystemClock
+import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AccelerateInterpolator
@@ -199,3 +200,118 @@ fun View.hideScaled(
 fun View.popVisible(visible: Boolean, gone: Boolean = true) {
     if (visible) showScaled() else hideScaled(gone)
 }
+
+fun View.areUiAnimatorsEnabled(): Boolean {
+    val durationScale = Settings.Global.getFloat(
+        context.contentResolver,
+        Settings.Global.ANIMATOR_DURATION_SCALE,
+        1f
+    )
+    return durationScale > 0f
+}
+
+fun View.prepareDialogCardEnter() {
+    animate().cancel()
+    alpha = 0f
+    scaleX = DIALOG_CARD_SCALE
+    scaleY = DIALOG_CARD_SCALE
+}
+
+fun View.showDialogCard(
+    durationMs: Long = DEFAULT_ANIM_MS,
+    onEnd: (() -> Unit)? = null
+) {
+    animate().cancel()
+    if (!areUiAnimatorsEnabled()) {
+        alpha = 1f
+        scaleX = 1f
+        scaleY = 1f
+        onEnd?.invoke()
+        return
+    }
+    animate()
+        .alpha(1f)
+        .scaleX(1f)
+        .scaleY(1f)
+        .setDuration(durationMs)
+        .setInterpolator(DecelerateInterpolator())
+        .withLayer()
+        .withEndAction { onEnd?.invoke() }
+        .start()
+}
+
+fun View.hideDialogCard(
+    durationMs: Long = DEFAULT_ANIM_MS,
+    onEnd: (() -> Unit)? = null
+) {
+    animate().cancel()
+    if (!areUiAnimatorsEnabled()) {
+        onEnd?.invoke()
+        return
+    }
+    animate()
+        .alpha(0f)
+        .scaleX(DIALOG_CARD_SCALE)
+        .scaleY(DIALOG_CARD_SCALE)
+        .setDuration(durationMs)
+        .setInterpolator(AccelerateInterpolator())
+        .withLayer()
+        .withEndAction { onEnd?.invoke() }
+        .start()
+}
+
+fun View.prepareTopBannerEnter() {
+    animate().cancel()
+    alpha = 0f
+    translationY = -height.toFloat().coerceAtLeast(1f)
+}
+
+fun View.showTopBanner(
+    durationMs: Long = BANNER_ANIM_MS,
+    onEnd: (() -> Unit)? = null
+) {
+    animate().cancel()
+    if (!areUiAnimatorsEnabled()) {
+        alpha = 1f
+        translationY = 0f
+        onEnd?.invoke()
+        return
+    }
+    if (height == 0) {
+        post { showTopBanner(durationMs, onEnd) }
+        return
+    }
+    if (translationY == 0f && alpha == 0f) {
+        translationY = -height.toFloat()
+    }
+    animate()
+        .alpha(1f)
+        .translationY(0f)
+        .setDuration(durationMs)
+        .setInterpolator(DecelerateInterpolator())
+        .withLayer()
+        .withEndAction { onEnd?.invoke() }
+        .start()
+}
+
+fun View.hideTopBanner(
+    durationMs: Long = BANNER_ANIM_MS,
+    onEnd: (() -> Unit)? = null
+) {
+    animate().cancel()
+    if (!areUiAnimatorsEnabled() || height == 0) {
+        onEnd?.invoke()
+        return
+    }
+    animate()
+        .alpha(0f)
+        .translationY(-height.toFloat())
+        .setDuration(durationMs)
+        .setInterpolator(AccelerateInterpolator())
+        .withLayer()
+        .withEndAction { onEnd?.invoke() }
+        .start()
+}
+
+private const val DIALOG_CARD_SCALE = 0.94f
+private const val BANNER_ANIM_MS = 240L

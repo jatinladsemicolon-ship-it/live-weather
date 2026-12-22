@@ -1,6 +1,10 @@
 package com.jaydippatel.liveweather.smsModule.presentation.common
 
 import android.content.res.ColorStateList
+import android.text.Spannable
+import android.text.SpannableStringBuilder
+import android.text.style.BackgroundColorSpan
+import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -81,6 +85,17 @@ class SmsListedMessageAdapter(
     private val onStarClick: (SmsListedMessageUiModel) -> Unit = {}
 ) : ListAdapter<SmsListedMessageUiModel, SmsListedMessageAdapter.Holder>(Diff) {
 
+    private var highlightQuery: String = ""
+
+    fun updateHighlightQuery(query: String) {
+        val normalized = query.trim()
+        if (highlightQuery == normalized) return
+        highlightQuery = normalized
+        if (itemCount > 0) {
+            notifyItemRangeChanged(0, itemCount, PAYLOAD_HIGHLIGHT)
+        }
+    }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
         val binding = ItemSmsListedMessageBinding.inflate(
             LayoutInflater.from(parent.context),
@@ -91,7 +106,15 @@ class SmsListedMessageAdapter(
     }
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
-        holder.bind(getItem(position))
+        holder.bind(getItem(position), highlightQuery)
+    }
+
+    override fun onBindViewHolder(holder: Holder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.contains(PAYLOAD_HIGHLIGHT)) {
+            holder.bindText(getItem(position), highlightQuery)
+        } else {
+            super.onBindViewHolder(holder, position, payloads)
+        }
     }
 
     class Holder(
@@ -109,11 +132,10 @@ class SmsListedMessageAdapter(
             binding.btnStar.setOnClickListener { current?.let(onStarClick) }
         }
 
-        fun bind(item: SmsListedMessageUiModel) {
+        fun bind(item: SmsListedMessageUiModel, highlightQuery: String) {
             current = item
             with(binding) {
-                tvTitle.text = item.title
-                tvBody.text = item.body
+                bindText(item, highlightQuery)
                 tvTime.text = item.formattedTime
                 layoutAvatar.backgroundTintList = ColorStateList.valueOf(
                     ContextCompat.getColor(root.context, item.avatarColorRes)
@@ -131,6 +153,47 @@ class SmsListedMessageAdapter(
                 }
             }
         }
+
+        fun bindText(item: SmsListedMessageUiModel, highlightQuery: String) {
+            current = item
+            with(binding) {
+                val highlightBg = ContextCompat.getColor(root.context, R.color.sms_primary_light)
+                val highlightFg = ContextCompat.getColor(root.context, R.color.sms_primary)
+                tvTitle.text = highlightMatches(item.title, highlightQuery, highlightBg, highlightFg)
+                tvBody.text = highlightMatches(item.body, highlightQuery, highlightBg, highlightFg)
+            }
+        }
+
+        private fun highlightMatches(
+            text: String,
+            query: String,
+            backgroundColor: Int,
+            foregroundColor: Int
+        ): CharSequence {
+            if (query.isEmpty() || text.isEmpty()) return text
+            var startPos = text.indexOf(query, ignoreCase = true)
+            if (startPos == -1) return text
+
+            val spannable = SpannableStringBuilder(text)
+            while (startPos != -1 && startPos < text.length) {
+                val endPos = (startPos + query.length).coerceAtMost(text.length)
+                if (endPos <= startPos) break
+                spannable.setSpan(
+                    BackgroundColorSpan(backgroundColor),
+                    startPos,
+                    endPos,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                spannable.setSpan(
+                    ForegroundColorSpan(foregroundColor),
+                    startPos,
+                    endPos,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                startPos = text.indexOf(query, endPos, ignoreCase = true)
+            }
+            return spannable
+        }
     }
 
     private object Diff : DiffUtil.ItemCallback<SmsListedMessageUiModel>() {
@@ -143,5 +206,9 @@ class SmsListedMessageAdapter(
             oldItem: SmsListedMessageUiModel,
             newItem: SmsListedMessageUiModel
         ): Boolean = oldItem == newItem
+    }
+
+    private companion object {
+        const val PAYLOAD_HIGHLIGHT = "payload_highlight"
     }
 }

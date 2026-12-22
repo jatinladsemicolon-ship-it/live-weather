@@ -35,8 +35,18 @@
     <string name="tool_alarm" translatable="false">Alarm</string>
     <string name="tool_world_clock" translatable="false">World Clock</string>
     <string name="tool_app_library" translatable="false">App Library</string>
-    <string name="drawer_search_apps" translatable="false">Search Apps</string>
+    <string name="drawer_search_apps" translatable="false">Search</string>
     <string name="drawer_search_voice" translatable="false">Voice search</string>
+    <string name="drawer_search_voice_prompt">Search contacts or messages</string>
+    <string name="drawer_search_voice_permission">Allow microphone access to use voice search.</string>
+    <string name="drawer_search_loading">Searching…</string>
+    <string name="drawer_search_empty">No results</string>
+    <string name="drawer_search_error">Couldn\'t search. Try again.</string>
+    <string name="drawer_search_contacts_permission">Allow contacts access to search contacts.</string>
+    <string name="drawer_search_sms_permission">Allow SMS access to search conversations and messages.</string>
+    <string name="drawer_search_section_contacts">Contacts (%1$d)</string>
+    <string name="drawer_search_section_conversations">Conversations (%1$d)</string>
+    <string name="drawer_search_section_messages">Messages (%1$d)</string>
     <string name="quick_actions_title" translatable="false">Quick Actions</string>
     <string name="quick_action_new_message" translatable="false">New Message</string>
     <string name="quick_action_schedule_message" translatable="false">Schedule Message</string>
@@ -316,6 +326,11 @@
     <string name="visibility_km_format">%.1f km</string>
     <string name="visibility_miles_format">%.1f mi</string>
     <string name="weather_load_error">Unable to load weather data. Please try again.</string>
+    <string name="no_internet_title">No internet connection</string>
+    <string name="no_internet_message">Check your network and try again.</string>
+    <string name="no_internet_refresh">Refresh</string>
+    <string name="no_internet_network_settings">Network Settings</string>
+    <string name="no_internet_icon_cd">No internet connection</string>
     <string name="home_refresh_cooldown_message">You\'re up to date.</string>
     <string name="retry">Retry</string>
     <string name="coming_soon_format">%1$s screen coming soon</string>
@@ -667,6 +682,10 @@
     <string name="contact_incall_dialing">Calling…</string>
     <string name="contact_incall_add_call">Add Call</string>
     <string name="contact_incall_hold">Hold</string>
+    <string name="contact_incall_resume">Resume</string>
+    <string name="contact_incall_on_hold">On hold</string>
+    <string name="contact_incall_connected">Connected</string>
+    <string name="contact_incall_ended">Call ended</string>
     <string name="contact_incall_bluetooth">Bluetooth</string>
     <string name="contact_incall_keypad">Keypad</string>
     <string name="contact_incall_accept">Accept</string>
@@ -710,6 +729,23 @@
     <string name="contact_after_call_again">Call again</string>
     <string name="contact_after_call_message">Message</string>
     <string name="contact_after_call_duration">%1$d sec</string>
+    <string name="contact_after_call_duration_min_sec">%1$d min %2$d sec</string>
+    <string name="contact_after_call_duration_min">%1$d min</string>
+    <string name="contact_after_call_summary_with_duration">%1$s · %2$s</string>
+    <string name="contact_after_call_view_profile">View profile</string>
+    <string name="contact_after_call_recent_history">Recent call history</string>
+    <string name="contact_after_call_no_history">No recent call logs available</string>
+    <string name="contact_after_call_action_call">Call</string>
+    <string name="contact_after_call_action_save">Save</string>
+    <string name="contact_after_call_action_edit">Edit</string>
+    <string name="contact_after_call_action_more">More</string>
+    <string name="contact_after_call_share_contact">Share contact</string>
+    <string name="contact_after_call_share_body">Name: %1$s\nPhone: %2$s</string>
+    <string name="contact_after_call_close_cd">Close</string>
+    <string name="contact_after_call_private_number">Private number</string>
+    <string name="contact_after_call_unknown">Unknown</string>
+    <string name="contact_after_call_today_fmt">Today, %1$s</string>
+    <string name="contact_after_call_yesterday_fmt">Yesterday, %1$s</string>
     <string name="contact_section_today">Today</string>
     <string name="contact_section_yesterday">Yesterday</string>
     <string name="contact_recent_detail">%1$s • %2$s</string>
@@ -729,6 +765,10 @@
     <string name="contact_call_log_permission_allow">Allow</string>
     <string name="contact_call_log_permission_settings">Open settings</string>
     <string name="contact_call_unavailable">No phone app is available to place this call.</string>
+    <string name="contact_select_sim">Select SIM</string>
+    <string name="contact_sim_slot">SIM %1$d</string>
+    <string name="contact_sim_label_with_carrier">%1$s (%2$s)</string>
+    <string name="contact_call_permission_needed">Phone permission is needed to place this call.</string>
     <string name="contact_nav_keypad">Keypad</string>
     <string name="contact_nav_recent">Resent</string>
     <string name="contact_nav_contacts">Contacts</string>
@@ -740,6 +780,16 @@
     <string name="contact_permission_title">Contacts permission</string>
     <string name="contact_permission_message">Allow contacts access to show your contacts.</string>
     <string name="contact_search_cd">Search</string>
+    <string name="contact_search_hint">Search contacts or recent calls</string>
+    <string name="contact_search_clear_cd">Clear search</string>
+    <string name="contact_search_voice_cd">Voice search</string>
+    <string name="contact_search_voice_prompt">Search contacts or call history…</string>
+    <string name="contact_search_voice_unavailable">Voice search is not supported on this device.</string>
+    <string name="contact_search_section_contacts">Contacts (%1$d)</string>
+    <string name="contact_search_section_recents">Recent (%1$d)</string>
+    <string name="contact_search_recent_title_count">%1$s (%2$d)</string>
+    <string name="contact_search_empty">No contacts or calls found</string>
+    <string name="contact_search_empty_query">No results found for “%1$s”</string>
     <string name="contact_settings_cd">Settings</string>
     <string name="contact_place_call_cd">Call</string>
     <string name="contact_avatar_cd">Caller photo</string>
@@ -816,6 +866,8 @@
     <string name="sms_recycle_bin_title">Recycle bin</string>
     <string name="sms_recycle_bin_empty">Recycle bin is empty</string>
     <string name="sms_recycle_bin_restore_cd">Restore</string>
+    <string name="sms_recycle_bin_restore_title">Restore conversations?</string>
+    <string name="sms_recycle_bin_restore_message">Selected conversations will be moved back to your inbox.</string>
     <string name="sms_recycle_bin_delete_title">Delete permanently?</string>
     <string name="sms_recycle_bin_delete_message">These conversations will be removed from the recycle bin.</string>
     <string name="sms_settings_scheduled">Scheduled messages</string>
@@ -845,6 +897,42 @@
     <string name="sms_spam_remove_keyword_message">Messages containing \"%1$s\" will no longer be blocked.</string>
     <string name="sms_spam_remove">Remove</string>
     <string name="sms_spam_action_failed">Couldn\'t update the block list</string>
+    <string name="sms_spam_hub_subtitle">Keep your inbox clean and secure</string>
+    <string name="sms_spam_keywords_title">Spam keywords</string>
+    <string name="sms_spam_keywords_subtitle">Filter messages by keywords</string>
+    <string name="sms_spam_numbers_subtitle">Manage blocked phone numbers</string>
+    <string name="sms_spam_conversations_title">Blocked conversations</string>
+    <string name="sms_spam_conversations_subtitle">View filtered chats</string>
+    <string name="sms_spam_custom_blocking_title">Custom blocking</string>
+    <string name="sms_spam_tab_keywords">Keywords</string>
+    <string name="sms_spam_tab_numbers">Numbers</string>
+    <string name="sms_spam_keywords_empty_desc">Messages containing these keywords will be blocked automatically.</string>
+    <string name="sms_spam_numbers_empty_desc">Blocked numbers can\'t send you messages or disturb your inbox.</string>
+    <string name="sms_spam_add_keyword_cta">Add keyword</string>
+    <string name="sms_spam_add_number_cta">Add blocked number</string>
+    <string name="sms_spam_add_keyword_title">Add keyword</string>
+    <string name="sms_spam_add_number_title">Block number</string>
+    <string name="sms_spam_number_hint">Phone number</string>
+    <string name="sms_spam_keyword_empty_error">Enter a keyword</string>
+    <string name="sms_spam_keyword_duplicate_error">Keyword is already added</string>
+    <string name="sms_spam_number_invalid_error">Enter a valid phone number</string>
+    <string name="sms_spam_number_duplicate_error">Number is already blocked</string>
+    <string name="sms_spam_add_source_title">Block from</string>
+    <string name="sms_spam_source_conversations">Conversations</string>
+    <string name="sms_spam_source_contacts">Contacts</string>
+    <string name="sms_spam_source_manual">Add number manually</string>
+    <string name="sms_spam_conversations_empty">No blocked conversations</string>
+    <string name="sms_spam_select_conversations_title">Select conversations</string>
+    <string name="sms_spam_select_conversations_empty">No conversations available</string>
+    <string name="sms_spam_done">Done</string>
+    <string name="sms_spam_selected_count">%1$d selected</string>
+    <string name="sms_spam_unblock_selected_title">Unblock selected?</string>
+    <string name="sms_spam_unblock_selected_message">Messages from the selected conversations will return to your inbox.</string>
+    <string name="sms_spam_delete_selected_title">Delete selected?</string>
+    <string name="sms_spam_delete_selected_message">Selected blocked conversations will be moved to the recycle bin.</string>
+    <string name="sms_spam_block_added_cd">Add blocked entry</string>
+    <string name="sms_spam_remove_keyword_cd">Remove keyword</string>
+    <string name="sms_spam_unblock_number_cd">Unblock number</string>
     <string name="sms_group_chat_empty">No messages yet</string>
     <string name="sms_group_chat_send_failed">Couldn\'t send to this group</string>
     <string name="sms_group_members">Members</string>
@@ -955,6 +1043,8 @@
     <string name="sms_inbox_delete_selected_message">Selected conversations will be moved to Trash.</string>
     <string name="sms_inbox_menu_mark_all_read">Mark All Read</string>
     <string name="sms_inbox_menu_select_conversations">Select Conversations</string>
+    <string name="sms_inbox_action_select_all">Select all</string>
+    <string name="sms_inbox_action_deselect_all">Deselect all</string>
     <string name="sms_inbox_menu_add_quick_reply">Add Quick Reply</string>
     <string name="sms_inbox_select_at_least_one">Select at least one conversation</string>
     <string name="sms_profile_unsaved">Unsaved</string>
@@ -1063,4 +1153,5 @@
     <string name="sms_private_disable_confirm_message">Your PIN and security settings will be cleared.</string>
     <string name="sms_private_disable_confirm_action">Disable</string>
     <string name="sms_after_call_reminder_title">Call Reminder</string>
+    <string name="shimmer_loading">Loading</string>
 </resources>

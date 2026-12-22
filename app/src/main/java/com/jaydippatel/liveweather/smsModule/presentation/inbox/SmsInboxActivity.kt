@@ -236,7 +236,7 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
             }
             drawerRowScheduled.setOnClickListener {
                 drawerLayout.closeDrawer(GravityCompat.START)
-                showToast(getString(R.string.sms_inbox_coming_soon))
+                launchActivity<ScheduledMessagesActivity>()
             }
             drawerRowArchive.setOnClickListener {
                 drawerLayout.closeDrawer(GravityCompat.START)
@@ -252,10 +252,7 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
             }
             drawerRowSettings.setOnClickListener {
                 drawerLayout.closeDrawer(GravityCompat.START)
-            }
-            drawerRowScheduled.setOnClickListener {
-                drawerLayout.closeDrawer(GravityCompat.START)
-                launchActivity<ScheduledMessagesActivity>()
+                launchActivity<SmsSettingsActivity>()
             }
         }
     }
@@ -510,13 +507,27 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
     private fun showSelectionOverflowMenu(anchor: View) {
         val state = viewModel.uiState.value as? SmsInboxUiState.Content ?: return
         val selectedItems = state.conversations.filter { it.id in state.selectedIds }
-        if (selectedItems.isEmpty()) {
-            showToast(getString(R.string.sms_inbox_select_at_least_one))
-            return
-        }
-        val shouldPin = selectedItems.any { !it.isPinned }
-        val hasUnread = selectedItems.any { it.isUnread }
+        val allSelected = state.conversations.isNotEmpty() &&
+            state.selectedIds.size == state.conversations.size
         val items = buildList {
+            if (state.conversations.isNotEmpty()) {
+                add(
+                    PopupMenuItem(
+                        iconRes = R.drawable.ic_sms_select_conversations,
+                        title = getString(
+                            if (allSelected) {
+                                R.string.sms_inbox_action_deselect_all
+                            } else {
+                                R.string.sms_inbox_action_select_all
+                            }
+                        ),
+                        onClick = { viewModel.selectAll() }
+                    )
+                )
+            }
+            if (selectedItems.isEmpty()) return@buildList
+            val shouldPin = selectedItems.any { !it.isPinned }
+            val hasUnread = selectedItems.any { it.isUnread }
             add(
                 PopupMenuItem(
                     iconRes = R.drawable.ic_sms_pin,

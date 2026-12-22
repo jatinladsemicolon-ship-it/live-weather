@@ -1,15 +1,14 @@
 package com.jaydippatel.liveweather.contactModule.presentation.dialer
 
 import android.Manifest
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
@@ -20,6 +19,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.jaydippatel.common.extension.launchActivity
 import com.jaydippatel.common.presentation.base.BaseActivity
 import com.jaydippatel.liveweather.R
+import com.jaydippatel.liveweather.contactModule.presentation.call.OutgoingCallLauncher
+import com.jaydippatel.liveweather.contactModule.presentation.call.OutgoingCallViewModel
+import com.jaydippatel.liveweather.contactModule.presentation.search.DialerSearchActivity
 import com.jaydippatel.liveweather.contactModule.presentation.settings.DialerSettingsActivity
 import com.jaydippatel.liveweather.databinding.ActivityDialerBinding
 import dagger.hilt.android.AndroidEntryPoint
@@ -32,7 +34,21 @@ class DialerActivity : BaseActivity<ActivityDialerBinding>() {
         get() = ActivityDialerBinding::inflate
 
     private val viewModel: DialerViewModel by viewModels()
+    private val outgoingCallViewModel: OutgoingCallViewModel by viewModels()
     private var selectedTab = DialerTab.RECENT
+    private var pendingCallNumber: String? = null
+
+    private val callPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        val number = pendingCallNumber
+        pendingCallNumber = null
+        if (grants[Manifest.permission.CALL_PHONE] == true && !number.isNullOrBlank()) {
+            placeCallAfterPermission(number)
+        } else {
+            showSnackbar(getString(R.string.contact_call_permission_needed))
+        }
+    }
 
     override fun shouldHideNavigationBar(): Boolean = true
 
@@ -79,7 +95,7 @@ class DialerActivity : BaseActivity<ActivityDialerBinding>() {
             setRightAction1(
                 iconRes = R.drawable.ic_search_tool,
                 contentDescription = getString(R.string.contact_search_cd),
-                onClick = {}
+                onClick = { launchActivity<DialerSearchActivity>() }
             )
             setRightAction2(
                 iconRes = R.drawable.ic_sms_settings,
@@ -183,15 +199,27 @@ class DialerActivity : BaseActivity<ActivityDialerBinding>() {
     }
 
     private fun placeCall(number: String) {
-        val uri = Uri.fromParts("tel", number, null)
-        val intent = if (hasPermission(Manifest.permission.CALL_PHONE)) {
-            Intent(Intent.ACTION_CALL, uri)
-        } else {
-            Intent(Intent.ACTION_DIAL, uri)
+        if (!hasPermission(Manifest.permission.CALL_PHONE) ||
+            !hasPermission(Manifest.permission.READ_PHONE_STATE)
+        ) {
+            pendingCallNumber = number
+            callPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.CALL_PHONE,
+                    Manifest.permission.READ_PHONE_STATE
+                )
+            )
+            return
         }
-        try {
-            startActivity(intent)
-        } catch (_: ActivityNotFoundException) {
+        placeCallAfterPermission(number)
+    }
+
+    private fun placeCallAfterPermission(number: String) {
+        OutgoingCallLauncher.place(
+            activity = this,
+            viewModel = outgoingCallViewModel,
+            number = number
+        ) {
             showSnackbar(getString(R.string.contact_call_unavailable))
         }
     }

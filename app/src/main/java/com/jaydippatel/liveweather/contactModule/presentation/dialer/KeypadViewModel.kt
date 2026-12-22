@@ -6,7 +6,6 @@ import com.jaydippatel.liveweather.contactModule.core.ContactResult
 import com.jaydippatel.liveweather.contactModule.domain.model.SpeedDialEntry
 import com.jaydippatel.liveweather.contactModule.domain.usecase.GetCallLogsUseCase
 import com.jaydippatel.liveweather.contactModule.domain.usecase.ObserveSpeedDialsUseCase
-import com.jaydippatel.liveweather.contactModule.domain.usecase.PlaceCallUseCase
 import com.jaydippatel.liveweather.contactModule.domain.usecase.SearchContactsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -22,7 +21,6 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class KeypadViewModel @Inject constructor(
-    private val placeCallUseCase: PlaceCallUseCase,
     private val searchContactsUseCase: SearchContactsUseCase,
     private val getCallLogsUseCase: GetCallLogsUseCase,
     observeSpeedDialsUseCase: ObserveSpeedDialsUseCase
@@ -72,10 +70,7 @@ class KeypadViewModel @Inject constructor(
     fun placeCall(number: String) {
         if (number.isBlank()) return
         viewModelScope.launch {
-            when (placeCallUseCase(number)) {
-                is ContactResult.Error -> _events.emit(KeypadEvent.PlaceFailed)
-                is ContactResult.Success -> Unit
-            }
+            _events.emit(KeypadEvent.PlaceCall(number))
         }
     }
 

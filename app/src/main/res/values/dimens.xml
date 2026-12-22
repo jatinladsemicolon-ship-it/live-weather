@@ -18,6 +18,7 @@
     <dimen name="alarm_ring_ripple_size">232dp</dimen>
     <dimen name="alarm_ring_stop_size">112dp</dimen>
     <dimen name="right_drawer_tools_bg_size">112dp</dimen>
+    <dimen name="drawer_search_results_max_height">220dp</dimen>
     <dimen name="tool_card_height">86dp</dimen>
     <dimen name="tool_card_margin">4dp</dimen>
     <dimen name="tool_icon_size">50dp</dimen>
@@ -54,4 +55,12 @@
     <!-- Contact dialer -->
     <dimen name="contact_call_action_icon_size">26dp</dimen>
     <dimen name="contact_call_action_label_margin_top">6dp</dimen>
+
+    <!-- Shimmer loading -->
+    <dimen name="shimmer_corner_radius">8dp</dimen>
+    <dimen name="shimmer_card_radius">16dp</dimen>
+    <dimen name="shimmer_line_height">12sp</dimen>
+    <dimen name="shimmer_line_height_large">16sp</dimen>
+    <dimen name="shimmer_circle_size">40dp</dimen>
+    <dimen name="shimmer_block_height">72dp</dimen>
 </resources>

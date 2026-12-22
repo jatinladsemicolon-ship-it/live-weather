@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/rowContainer"
+        style="@style/DialerSettingsRow"
+        android:clickable="true"
+        android:focusable="true">
+
+        <FrameLayout
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_sms_avatar_circle"
+            android:backgroundTint="@color/sms_primary_light">
+
+            <ImageView
+                android:id="@+id/ivIcon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                app:tint="@color/sms_primary"
+                tools:src="@drawable/ic_sms_keyboard" />
+        </FrameLayout>
+
+        <LinearLayout style="@style/DialerSettingsRowTextGroup">
+
+            <TextView
+                android:id="@+id/tvTitle"
+                style="@style/DialerSettingsRowTitle"
+                android:ellipsize="end"
+                android:maxLines="1"
+                tools:text="Win cash now" />
+
+            <TextView
+                android:id="@+id/tvSubtitle"
+                style="@style/DialerSettingsRowSubtitle"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:visibility="gone"
+                tools:text="+1 555 0100"
+                tools:visibility="visible" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnRemove"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/sms_spam_remove_keyword_cd"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_sms_delete_outline"
+            app:tint="@color/sms_red" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/viewDivider"
+        style="@style/DialerSettingsDivider"
+        android:layout_marginStart="70dp" />
+
+</LinearLayout>

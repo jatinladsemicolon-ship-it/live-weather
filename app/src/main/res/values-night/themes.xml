@@ -13,5 +13,7 @@
         <item name="android:navigationBarColor">@color/white</item>
         <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowSplashScreenBackground">@color/surface_bg</item>
+        <item name="shimmerBaseColor">@color/shimmer_base</item>
+        <item name="shimmerHighlightColor">@color/shimmer_highlight</item>
     </style>
 </resources>

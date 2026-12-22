@@ -37,6 +37,30 @@ interface ContactDao {
     )
     suspend fun searchContacts(query: String): List<CachedContactEntity>
 
+    @Query(
+        """
+        SELECT * FROM contact_cached_contacts
+        WHERE name LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+           OR phoneNumber LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+           OR IFNULL(phoneNumber2, '') LIKE '%' || :escapedQuery || '%' ESCAPE '\'
+           OR (
+                :digits != '' AND (
+                    REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phoneNumber, ' ', ''), '-', ''), '(', ''), ')', ''), '+', ''), '.', ''), '/', '')
+                        LIKE '%' || :digits || '%'
+                    OR REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(IFNULL(phoneNumber2, ''), ' ', ''), '-', ''), '(', ''), ')', ''), '+', ''), '.', ''), '/', '')
+                        LIKE '%' || :digits || '%'
+                )
+           )
+        ORDER BY name COLLATE NOCASE ASC
+        LIMIT :candidateLimit
+        """
+    )
+    suspend fun searchContactsForUnified(
+        escapedQuery: String,
+        digits: String,
+        candidateLimit: Int
+    ): List<CachedContactEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertContacts(contacts: List<CachedContactEntity>)
 

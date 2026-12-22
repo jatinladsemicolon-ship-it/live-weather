@@ -8,6 +8,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import coil.dispose
 import coil.load
 import coil.transform.CircleCropTransformation
 import com.jaydippatel.liveweather.R
@@ -69,21 +70,28 @@ class DialerHomeRecentAdapter(
                     shape = GradientDrawable.OVAL
                     setColor(ContextCompat.getColor(context, item.avatarColorRes))
                 }
+                ivAvatar.dispose()
+                ivAvatar.setImageDrawable(null)
                 val photo = item.photoUri
                 if (photo.isNullOrBlank()) {
                     ivAvatar.isVisible = false
                     tvAvatarLetter.isVisible = true
                 } else {
+                    tvAvatarLetter.isVisible = true
                     ivAvatar.isVisible = true
                     ivAvatar.load(photo) {
                         transformations(CircleCropTransformation())
                         listener(
                             onError = { _, _ ->
-                                ivAvatar.isVisible = false
-                                tvAvatarLetter.isVisible = true
+                                if (current?.id == item.id) {
+                                    ivAvatar.isVisible = false
+                                    tvAvatarLetter.isVisible = true
+                                }
                             },
                             onSuccess = { _, _ ->
-                                tvAvatarLetter.isVisible = false
+                                if (current?.id == item.id) {
+                                    tvAvatarLetter.isVisible = false
+                                }
                             }
                         )
                     }

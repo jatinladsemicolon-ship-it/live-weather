@@ -50,7 +50,10 @@ class SearchMessagesViewModel @Inject constructor(
                             if (result.data.isEmpty()) {
                                 SearchMessagesUiState.Empty
                             } else {
-                                SearchMessagesUiState.Content(result.data.map { mapMessage(it) })
+                                SearchMessagesUiState.Content(
+                                    messages = result.data.map { mapMessage(it) },
+                                    query = text
+                                )
                             }
                         }
                         is SmsResult.Error -> SearchMessagesUiState.Error

@@ -116,11 +116,11 @@ class RecycleBinActivity : BaseActivity<ActivitySmsRecycleBinBinding>() {
                 viewModel.clearSelection()
             }
             setRightAction1(
-                iconRes = R.drawable.ic_sms_archive,
+                iconRes = R.drawable.ic_restore,
                 bgRes = android.R.color.transparent,
                 contentDescription = getString(R.string.sms_recycle_bin_restore_cd)
             ) {
-                viewModel.restoreSelected()
+                showRestoreConfirmation()
             }
             setRightAction2(
                 iconRes = R.drawable.ic_sms_delete_outline,
@@ -132,7 +132,21 @@ class RecycleBinActivity : BaseActivity<ActivitySmsRecycleBinBinding>() {
         }
     }
 
+    private fun showRestoreConfirmation() {
+        if (supportFragmentManager.findFragmentByTag(TAG_RESTORE_DIALOG) != null) return
+        GenericDialog.newInstance(
+            title = getString(R.string.sms_recycle_bin_restore_title),
+            message = getString(R.string.sms_recycle_bin_restore_message),
+            positiveLabel = getString(R.string.sms_recycle_bin_restore_cd),
+            negativeLabel = getString(R.string.sms_quick_dialog_cancel),
+            positiveTextColor = ContextCompat.getColor(this, R.color.sms_primary)
+        ).apply {
+            setListeners(onConfirm = { viewModel.restoreSelected() })
+        }.show(supportFragmentManager, TAG_RESTORE_DIALOG)
+    }
+
     private fun showDeleteConfirmation() {
+        if (supportFragmentManager.findFragmentByTag(TAG_DELETE_DIALOG) != null) return
         GenericDialog.newInstance(
             title = getString(R.string.sms_recycle_bin_delete_title),
             message = getString(R.string.sms_recycle_bin_delete_message),
@@ -145,6 +159,7 @@ class RecycleBinActivity : BaseActivity<ActivitySmsRecycleBinBinding>() {
     }
 
     private companion object {
+        const val TAG_RESTORE_DIALOG = "tag_recycle_bin_restore"
         const val TAG_DELETE_DIALOG = "tag_recycle_bin_delete"
     }
 }

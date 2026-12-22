@@ -13,6 +13,8 @@ import android.provider.ContactsContract
 import android.view.LayoutInflater
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import com.jaydippatel.liveweather.contactModule.presentation.call.OutgoingCallLauncher
+import com.jaydippatel.liveweather.contactModule.presentation.call.OutgoingCallViewModel
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
@@ -36,6 +38,20 @@ class NumberProfileActivity : BaseActivity<ActivityNumberProfileBinding>() {
         get() = ActivityNumberProfileBinding::inflate
 
     private val viewModel: NumberProfileViewModel by viewModels()
+    private val outgoingCallViewModel: OutgoingCallViewModel by viewModels()
+    private var pendingCall = false
+
+    private val callPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        val shouldCall = pendingCall
+        pendingCall = false
+        if (shouldCall && grants[Manifest.permission.CALL_PHONE] == true) {
+            placeCallAfterPermission()
+        } else if (shouldCall) {
+            showSnackbar(getString(R.string.contact_call_permission_needed))
+        }
+    }
 
     private val addContactLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -227,15 +243,27 @@ class NumberProfileActivity : BaseActivity<ActivityNumberProfileBinding>() {
     }
 
     private fun placeCall() {
-        val uri = Uri.fromParts("tel", viewModel.number, null)
-        val intent = if (hasPermission(Manifest.permission.CALL_PHONE)) {
-            Intent(Intent.ACTION_CALL, uri)
-        } else {
-            Intent(Intent.ACTION_DIAL, uri)
+        if (!hasPermission(Manifest.permission.CALL_PHONE) ||
+            !hasPermission(Manifest.permission.READ_PHONE_STATE)
+        ) {
+            pendingCall = true
+            callPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.CALL_PHONE,
+                    Manifest.permission.READ_PHONE_STATE
+                )
+            )
+            return
         }
-        try {
-            startActivity(intent)
-        } catch (_: ActivityNotFoundException) {
+        placeCallAfterPermission()
+    }
+
+    private fun placeCallAfterPermission() {
+        OutgoingCallLauncher.place(
+            activity = this,
+            viewModel = outgoingCallViewModel,
+            number = viewModel.number
+        ) {
             showSnackbar(getString(R.string.contact_call_unavailable))
         }
     }

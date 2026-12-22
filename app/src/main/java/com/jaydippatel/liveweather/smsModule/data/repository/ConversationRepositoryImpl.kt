@@ -9,14 +9,18 @@ import com.jaydippatel.liveweather.smsModule.data.local.entity.ConversationWithP
 import com.jaydippatel.liveweather.smsModule.data.mapper.SmsErrorMapper
 import com.jaydippatel.liveweather.smsModule.data.mapper.SmsMappers.toDomain
 import com.jaydippatel.liveweather.smsModule.data.telephony.SmsTelephonyDataSource
+import com.jaydippatel.liveweather.smsModule.data.local.entity.BlockedNumberEntity
 import com.jaydippatel.liveweather.smsModule.data.local.entity.ParticipantEntity
 import com.jaydippatel.liveweather.smsModule.domain.model.Conversation
+import com.jaydippatel.liveweather.smsModule.domain.model.ConversationType
 import com.jaydippatel.liveweather.smsModule.domain.model.Participant
 import com.jaydippatel.liveweather.smsModule.domain.repository.ContactLookupRepository
 import com.jaydippatel.liveweather.smsModule.domain.repository.ConversationRepository
 import com.jaydippatel.liveweather.smsModule.domain.validation.SenderReplyabilityChecker
+import com.jaydippatel.liveweather.smsModule.domain.validation.SmsPhoneNormalizer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -36,10 +40,34 @@ class ConversationRepositoryImpl @Inject constructor(
 ) : ConversationRepository {
 
     override fun observeConversations(): Flow<List<Conversation>> =
-        mapConversations(localDataSource.observeConversations())
+        combine(
+            localDataSource.observeConversations(),
+            localDataSource.observeBlockedNumbers()
+        ) { conversations, blockedNumbers ->
+            val blockedSet = toNormalizedBlockedSet(blockedNumbers)
+            if (blockedSet.isEmpty()) {
+                conversations
+            } else {
+                conversations.filterNot { isConversationBlocked(it, blockedSet) }
+            }
+        }
+            .map { list -> mapConversationList(list) }
+            .flowOn(dispatchers.io)
 
     override fun observeArchivedConversations(): Flow<List<Conversation>> =
-        mapConversations(localDataSource.observeArchivedConversations())
+        combine(
+            localDataSource.observeArchivedConversations(),
+            localDataSource.observeBlockedNumbers()
+        ) { conversations, blockedNumbers ->
+            val blockedSet = toNormalizedBlockedSet(blockedNumbers)
+            if (blockedSet.isEmpty()) {
+                conversations
+            } else {
+                conversations.filterNot { isConversationBlocked(it, blockedSet) }
+            }
+        }
+            .map { list -> mapConversationList(list) }
+            .flowOn(dispatchers.io)
 
     override fun observeTrashedConversations(): Flow<List<Conversation>> =
         mapConversations(localDataSource.observeTrashedConversations())
@@ -47,42 +75,99 @@ class ConversationRepositoryImpl @Inject constructor(
     override fun observePrivateConversations(): Flow<List<Conversation>> =
         mapConversations(localDataSource.observePrivateConversations())
 
+    override fun observeBlockedConversations(): Flow<List<Conversation>> =
+        combine(
+            localDataSource.observeConversations(),
+            localDataSource.observeArchivedConversations(),
+            localDataSource.observeBlockedNumbers()
+        ) { inbox, archived, blockedNumbers ->
+            val blockedSet = toNormalizedBlockedSet(blockedNumbers)
+            if (blockedSet.isEmpty()) {
+                emptyList()
+            } else {
+                (inbox + archived)
+                    .distinctBy { it.conversation.id }
+                    .filter { isConversationBlocked(it, blockedSet) }
+                    .sortedByDescending { it.conversation.updatedAtMillis }
+            }
+        }
+            .map { list -> mapConversationList(list) }
+            .flowOn(dispatchers.io)
+
     private fun mapConversations(
         source: Flow<List<ConversationWithParticipants>>
-    ): Flow<List<Conversation>> {
-        return source
-            .map { list ->
-                list.map { item ->
-                    val lastMsg = item.conversation.lastMessageId
-                        ?.let { localDataSource.getMessageById(it)?.toDomain() }
-                    var base = item.toDomain(lastMsg)
-                    val primaryParticipant = base.participants.firstOrNull { !it.isSelf }
-                    if (primaryParticipant != null && (primaryParticipant.displayName == null || primaryParticipant.avatarUri == null)) {
-                        val resolved = contactLookupRepository.resolveParticipant(primaryParticipant.address)
-                        if (resolved.displayName != null || resolved.avatarUri != null) {
-                            val updatedParticipants = base.participants.map { p ->
-                                if (p.id == primaryParticipant.id) {
-                                    p.copy(
-                                        displayName = resolved.displayName ?: p.displayName,
-                                        avatarUri = resolved.avatarUri ?: p.avatarUri
-                                    )
-                                } else p
-                            }
-                            val resolvedTitle = resolved.displayName ?: base.title
-                            base = base.copy(
-                                title = if (base.title == primaryParticipant.address || isPhoneLike(base.title)) resolvedTitle else base.title,
-                                participants = updatedParticipants
+    ): Flow<List<Conversation>> = source
+        .map { list -> mapConversationList(list) }
+        .flowOn(dispatchers.io)
+
+    private suspend fun mapConversationList(
+        list: List<ConversationWithParticipants>
+    ): List<Conversation> {
+        return list.map { item ->
+            val lastMsg = item.conversation.lastMessageId
+                ?.let { localDataSource.getMessageById(it)?.toDomain() }
+            var base = item.toDomain(lastMsg)
+            val primaryParticipant = base.participants.firstOrNull { !it.isSelf }
+            if (primaryParticipant != null && (primaryParticipant.displayName == null || primaryParticipant.avatarUri == null)) {
+                val resolved = contactLookupRepository.resolveParticipant(primaryParticipant.address)
+                if (resolved.displayName != null || resolved.avatarUri != null) {
+                    val updatedParticipants = base.participants.map { p ->
+                        if (p.id == primaryParticipant.id) {
+                            p.copy(
+                                displayName = resolved.displayName ?: p.displayName,
+                                avatarUri = resolved.avatarUri ?: p.avatarUri
                             )
-                            saveResolvedParticipantBackground(base.id, resolved)
-                        }
+                        } else p
                     }
-                    val targetAddr = base.participants.firstOrNull { !it.isSelf }?.address
-                        ?: lastMsg?.recipientAddress
-                        ?: base.title
-                    base.copy(canReply = replyabilityChecker.canReply(targetAddr))
+                    val resolvedTitle = resolved.displayName ?: base.title
+                    base = base.copy(
+                        title = if (base.title == primaryParticipant.address || isPhoneLike(base.title)) resolvedTitle else base.title,
+                        participants = updatedParticipants
+                    )
+                    saveResolvedParticipantBackground(base.id, resolved)
                 }
             }
-            .flowOn(dispatchers.io)
+            val targetAddr = base.participants.firstOrNull { !it.isSelf }?.address
+                ?: lastMsg?.recipientAddress
+                ?: base.title
+            base.copy(canReply = replyabilityChecker.canReply(targetAddr))
+        }
+    }
+
+    private fun toNormalizedBlockedSet(blockedNumbers: List<BlockedNumberEntity>): Set<String> {
+        val result = HashSet<String>(blockedNumbers.size)
+        for (entry in blockedNumbers) {
+            val normalized = SmsPhoneNormalizer.normalize(entry.normalizedNumber)
+            if (normalized.isNotEmpty()) {
+                result.add(normalized)
+            }
+        }
+        return result
+    }
+
+    private suspend fun isConversationBlocked(
+        item: ConversationWithParticipants,
+        blockedNormalized: Set<String>
+    ): Boolean {
+        if (item.conversation.type == ConversationType.GROUP.name ||
+            item.conversation.id.startsWith(GROUP_CONVERSATION_PREFIX)
+        ) {
+            return false
+        }
+        val nonSelfAddresses = item.participants
+            .filterNot { it.isSelf }
+            .map { it.address }
+        if (nonSelfAddresses.isNotEmpty()) {
+            return nonSelfAddresses.any { address ->
+                val normalized = SmsPhoneNormalizer.normalize(address)
+                normalized.isNotEmpty() && normalized in blockedNormalized
+            }
+        }
+        val fallbackAddress = item.conversation.lastMessageId
+            ?.let { localDataSource.getMessageById(it)?.message?.recipientAddress }
+            ?: return false
+        val normalizedFallback = SmsPhoneNormalizer.normalize(fallbackAddress)
+        return normalizedFallback.isNotEmpty() && normalizedFallback in blockedNormalized
     }
 
     override suspend fun getConversation(conversationId: String): SmsResult<Conversation> =
@@ -228,5 +313,9 @@ class ConversationRepositoryImpl @Inject constructor(
         return digits.length >= 5 && trimmed.all {
             it.isDigit() || it == '+' || it == '-' || it == ' ' || it == '(' || it == ')' || it == '.'
         }
+    }
+
+    private companion object {
+        const val GROUP_CONVERSATION_PREFIX = "group_"
     }
 }

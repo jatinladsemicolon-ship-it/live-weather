@@ -91,8 +91,10 @@ class SearchMessagesActivity : BaseActivity<ActivitySmsSearchBinding>() {
                 }
             )
             if (state is SearchMessagesUiState.Content) {
+                listAdapter.updateHighlightQuery(state.query)
                 listAdapter.submitList(state.messages)
             } else {
+                listAdapter.updateHighlightQuery("")
                 listAdapter.submitList(emptyList())
             }
         }

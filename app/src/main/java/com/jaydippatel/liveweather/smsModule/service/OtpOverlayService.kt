@@ -21,6 +21,8 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
+import com.jaydippatel.common.extension.hideTopBanner
+import com.jaydippatel.common.extension.showTopBanner
 import com.jaydippatel.liveweather.R
 import com.jaydippatel.liveweather.databinding.LayoutSmsOtpOverlayBinding
 
@@ -30,8 +32,9 @@ class OtpOverlayService : Service() {
     private var windowManager: WindowManager? = null
     private var overlayView: View? = null
     private var latestStartId: Int = 0
+    private var isDismissing = false
 
-    private val dismissRunnable = Runnable { stopSelf(latestStartId) }
+    private val dismissRunnable = Runnable { dismissOverlay() }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -43,6 +46,7 @@ class OtpOverlayService : Service() {
             stopSelf(startId)
             return START_NOT_STICKY
         }
+        isDismissing = false
         showOverlay(code)
         handler.removeCallbacks(dismissRunnable)
         handler.postDelayed(dismissRunnable, DISMISS_AFTER_MS)
@@ -51,6 +55,7 @@ class OtpOverlayService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(dismissRunnable)
+        overlayView?.animate()?.cancel()
         removeOverlay()
         super.onDestroy()
     }
@@ -60,6 +65,7 @@ class OtpOverlayService : Service() {
             stopSelf(latestStartId)
             return
         }
+        overlayView?.animate()?.cancel()
         removeOverlay()
         val wm = getSystemService(WINDOW_SERVICE) as? WindowManager ?: run {
             stopSelf(latestStartId)
@@ -68,8 +74,10 @@ class OtpOverlayService : Service() {
         windowManager = wm
         val view = buildOverlay(code)
         try {
+            view.alpha = 0f
             wm.addView(view, overlayLayoutParams())
             overlayView = view
+            view.post { view.showTopBanner() }
         } catch (security: SecurityException) {
             overlayView = null
             stopSelf(latestStartId)
@@ -81,15 +89,32 @@ class OtpOverlayService : Service() {
         val formattedOtp = code.toCharArray().joinToString(" ")
         val copyAndDismiss = View.OnClickListener {
             copyCode(code)
-            stopSelf(latestStartId)
+            dismissOverlay()
         }
         with(binding) {
             tvOverlayOtp.text = formattedOtp
-            btnOverlayClose.setOnClickListener { stopSelf(latestStartId) }
+            btnOverlayClose.setOnClickListener { dismissOverlay() }
             btnOverlayCopyIcon.setOnClickListener(copyAndDismiss)
             btnOverlayCopy.setOnClickListener(copyAndDismiss)
         }
         return binding.root
+    }
+
+    private fun dismissOverlay() {
+        if (isDismissing) return
+        isDismissing = true
+        handler.removeCallbacks(dismissRunnable)
+        val view = overlayView
+        if (view == null) {
+            stopSelf(latestStartId)
+            return
+        }
+        view.hideTopBanner {
+            if (overlayView === view) {
+                removeOverlay()
+                stopSelf(latestStartId)
+            }
+        }
     }
 
     private fun overlayLayoutParams(): WindowManager.LayoutParams {

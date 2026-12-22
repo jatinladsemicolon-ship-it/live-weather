@@ -4,7 +4,9 @@ import android.Manifest
 import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.provider.CallLog
+import android.provider.ContactsContract
 import androidx.core.content.ContextCompat
 import com.jaydippatel.liveweather.contactModule.core.ContactDispatcherProvider
 import com.jaydippatel.liveweather.contactModule.core.PhoneNumberNormalizer
@@ -21,6 +23,17 @@ interface CallLogProviderDataSource {
     suspend fun deleteCallLog(callLogId: Long)
     suspend fun clearAllCallLogs()
     suspend fun markMissedCallsRead(number: String?)
+    suspend fun insertCallLog(
+        number: String,
+        type: CallType,
+        timestampMillis: Long,
+        durationSeconds: Long
+    )
+    suspend fun hasRecentCallLog(
+        number: String,
+        aroundTimestampMillis: Long,
+        windowMillis: Long
+    ): Boolean
 }
 
 @Singleton
@@ -80,6 +93,42 @@ class AndroidCallLogDataSource @Inject constructor(
         }
     }
 
+    override suspend fun insertCallLog(
+        number: String,
+        type: CallType,
+        timestampMillis: Long,
+        durationSeconds: Long
+    ) {
+        withContext(dispatchers.io) {
+            ensureWriteCallLogPermission()
+            val values = ContentValues().apply {
+                put(CallLog.Calls.NUMBER, number)
+                put(CallLog.Calls.TYPE, type.toProviderType())
+                put(CallLog.Calls.DATE, timestampMillis)
+                put(CallLog.Calls.DURATION, durationSeconds)
+                put(CallLog.Calls.NEW, if (type == CallType.MISSED) 1 else 0)
+                put(CallLog.Calls.IS_READ, if (type == CallType.MISSED) 0 else 1)
+            }
+            val uri = context.contentResolver.insert(CallLog.Calls.CONTENT_URI, values)
+            if (uri == null) {
+                throw IllegalStateException("Call log insert returned null")
+            }
+        }
+    }
+
+    override suspend fun hasRecentCallLog(
+        number: String,
+        aroundTimestampMillis: Long,
+        windowMillis: Long
+    ): Boolean = withContext(dispatchers.io) {
+        if (!hasPermission(Manifest.permission.READ_CALL_LOG)) return@withContext false
+        val recent = queryCallLogs(selection = null, selectionArgs = null, limit = 40)
+        recent.any { entry ->
+            PhoneNumberNormalizer.areEqual(entry.number, number) &&
+                kotlin.math.abs(entry.timestampMillis - aroundTimestampMillis) <= windowMillis
+        }
+    }
+
     private fun queryCallLogs(
         selection: String?,
         selectionArgs: Array<String>?,
@@ -94,6 +143,8 @@ class AndroidCallLogDataSource @Inject constructor(
             CallLog.Calls.DATE,
             CallLog.Calls.DURATION
         )
+        val canLookupContacts = hasPermission(Manifest.permission.READ_CONTACTS)
+        val lookupCache = HashMap<String, Pair<String?, String?>>()
         val entries = mutableListOf<CallLogEntry>()
         context.contentResolver.query(
             CallLog.Calls.CONTENT_URI,
@@ -112,6 +163,18 @@ class AndroidCallLogDataSource @Inject constructor(
             if (idIdx < 0 || numIdx < 0 || typeIdx < 0 || dateIdx < 0) return@use
 
             while (cursor.moveToNext() && entries.size < limit) {
+                val number = cursor.getString(numIdx).orEmpty()
+                val cachedName = if (nameIdx >= 0) cursor.getString(nameIdx) else null
+                val cachedPhoto = if (photoIdx >= 0) cursor.getString(photoIdx) else null
+                val needsLookup = canLookupContacts &&
+                    number.isNotBlank() &&
+                    (cachedName.isNullOrBlank() || cachedPhoto.isNullOrBlank())
+                val resolved = if (needsLookup) {
+                    val cacheKey = PhoneNumberNormalizer.normalize(number).ifBlank { number.trim() }
+                    lookupCache.getOrPut(cacheKey) { lookupContact(number) }
+                } else {
+                    null
+                }
                 val rawType = cursor.getInt(typeIdx)
                 val mappedType = when (rawType) {
                     CallLog.Calls.INCOMING_TYPE -> CallType.INCOMING
@@ -124,17 +187,41 @@ class AndroidCallLogDataSource @Inject constructor(
                 entries.add(
                     CallLogEntry(
                         id = cursor.getLong(idIdx),
-                        name = if (nameIdx >= 0) cursor.getString(nameIdx) else null,
-                        number = cursor.getString(numIdx).orEmpty(),
+                        name = cachedName?.takeIf { it.isNotBlank() } ?: resolved?.first,
+                        number = number,
                         type = mappedType,
                         timestampMillis = cursor.getLong(dateIdx),
                         durationSeconds = if (durIdx >= 0) cursor.getLong(durIdx) else 0L,
-                        photoUri = if (photoIdx >= 0) cursor.getString(photoIdx) else null
+                        photoUri = cachedPhoto?.takeIf { it.isNotBlank() } ?: resolved?.second
                     )
                 )
             }
         }
         return entries
+    }
+
+    private fun lookupContact(number: String): Pair<String?, String?> {
+        val lookupUri = Uri.withAppendedPath(
+            ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+            Uri.encode(number.trim())
+        )
+        val projection = arrayOf(
+            ContactsContract.PhoneLookup.DISPLAY_NAME,
+            ContactsContract.PhoneLookup.PHOTO_URI,
+            ContactsContract.PhoneLookup.PHOTO_THUMBNAIL_URI
+        )
+        return runCatching {
+            context.contentResolver.query(lookupUri, projection, null, null, null)?.use { cursor ->
+                if (!cursor.moveToFirst()) return@use null to null
+                val nameIdx = cursor.getColumnIndex(ContactsContract.PhoneLookup.DISPLAY_NAME)
+                val photoIdx = cursor.getColumnIndex(ContactsContract.PhoneLookup.PHOTO_URI)
+                val thumbIdx = cursor.getColumnIndex(ContactsContract.PhoneLookup.PHOTO_THUMBNAIL_URI)
+                val name = if (nameIdx >= 0) cursor.getString(nameIdx)?.takeIf { it.isNotBlank() } else null
+                val photo = (if (photoIdx >= 0) cursor.getString(photoIdx) else null)
+                    ?: (if (thumbIdx >= 0) cursor.getString(thumbIdx) else null)
+                name to photo
+            } ?: (null to null)
+        }.getOrDefault(null to null)
     }
 
     private fun hasPermission(permission: String): Boolean =
@@ -150,5 +237,13 @@ class AndroidCallLogDataSource @Inject constructor(
         if (!hasPermission(Manifest.permission.WRITE_CALL_LOG)) {
             throw SecurityException("WRITE_CALL_LOG permission not granted")
         }
+    }
+
+    private fun CallType.toProviderType(): Int = when (this) {
+        CallType.INCOMING -> CallLog.Calls.INCOMING_TYPE
+        CallType.OUTGOING -> CallLog.Calls.OUTGOING_TYPE
+        CallType.MISSED -> CallLog.Calls.MISSED_TYPE
+        CallType.REJECTED -> CallLog.Calls.REJECTED_TYPE
+        CallType.BLOCKED -> CallLog.Calls.BLOCKED_TYPE
     }
 }

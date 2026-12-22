@@ -89,6 +89,11 @@
     <color name="switch_on">#09AF70</color>
     <color name="switch_off">#E6E9EB</color>
 
+    <!-- Shimmer loading -->
+    <color name="shimmer_base">#D5DCEC</color>
+    <color name="shimmer_highlight">#FFFFFF</color>
+    <color name="shimmer_clear">#00FFFFFF</color>
+
     <!-- SMS Module -->
     <color name="sms_primary">#10A96E</color>
     <color name="sms_primary_light">#3310A96E</color>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="shimmerBaseColor" format="color" />
+    <attr name="shimmerHighlightColor" format="color" />
+
+    <declare-styleable name="ShimmerLayout">
+        <attr name="shimmerBaseColor" />
+        <attr name="shimmerHighlightColor" />
+        <attr name="shimmerDuration" format="integer" />
+        <attr name="shimmerAngle" format="integer" />
+        <attr name="shimmerCornerRadius" format="dimension" />
+        <attr name="shimmerAutoStart" format="boolean" />
+    </declare-styleable>
+
+    <declare-styleable name="SkeletonListLayout">
+        <attr name="shimmerBaseColor" />
+        <attr name="shimmerHighlightColor" />
+        <attr name="shimmerDuration" />
+        <attr name="shimmerAngle" />
+        <attr name="shimmerCornerRadius" />
+        <attr name="shimmerAutoStart" />
+        <attr name="skeletonItemLayout" format="reference" />
+        <attr name="skeletonColumns" format="integer" />
+    </declare-styleable>
+</resources>

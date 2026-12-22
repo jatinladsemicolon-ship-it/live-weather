@@ -1,10 +1,13 @@
 package com.jaydippatel.liveweather.presentation.settings
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import androidx.core.widget.ImageViewCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -85,6 +88,10 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         val row = ItemSettingsRowBinding.inflate(layoutInflater, container, false)
         row.tvSettingsRowTitle.setText(item.titleRes)
         row.ivSettingsRowIcon.setImageResource(item.iconRes)
+        ImageViewCompat.setImageTintList(
+            row.ivSettingsRowIcon,
+            ColorStateList.valueOf(ContextCompat.getColor(this, R.color.dark))
+        )
         row.ivSettingsRowChevron.isVisible = item.onClick != null
         row.settingsRowDivider.isVisible = showDivider
         item.value?.let {

@@ -14,5 +14,6 @@ data class KeypadUiState(
 )
 
 sealed interface KeypadEvent {
+    data class PlaceCall(val number: String) : KeypadEvent
     data object PlaceFailed : KeypadEvent
 }

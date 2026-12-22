@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/dialog_bg"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="24dp"
+    android:paddingBottom="16dp">
+
+    <TextView
+        android:id="@+id/tvTitle"
+        style="@style/SemiBoldTextLarge"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text"
+        tools:text="@string/sms_spam_add_keyword_title" />
+
+    <EditText
+        android:id="@+id/etInput"
+        style="@style/RegularDarkMediumX"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="@color/sms_divider"
+        android:imeOptions="actionDone"
+        android:importantForAutofill="no"
+        android:maxLines="1"
+        android:minHeight="48dp"
+        android:paddingVertical="10dp"
+        android:textColorHint="@color/gray_1"
+        tools:hint="@string/sms_spam_keyword_hint" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="end"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btnCancel"
+            style="@style/MediumTextMediumX"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:minHeight="44dp"
+            android:paddingHorizontal="16dp"
+            android:text="@string/sms_quick_dialog_cancel"
+            android:textColor="@color/gray_1" />
+
+        <TextView
+            android:id="@+id/btnSave"
+            style="@style/MediumTextMediumX"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:minHeight="44dp"
+            android:paddingHorizontal="16dp"
+            android:text="@string/sms_spam_add"
+            android:textColor="@color/sms_primary" />
+
+    </LinearLayout>
+
+</LinearLayout>

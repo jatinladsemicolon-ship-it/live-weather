@@ -37,7 +37,9 @@ import com.jaydippatel.liveweather.smsModule.domain.repository.MessageSyncReposi
 import com.jaydippatel.liveweather.smsModule.domain.repository.PrivateVaultRepository
 import com.jaydippatel.liveweather.smsModule.domain.repository.QuickMessageRepository
 import com.jaydippatel.liveweather.smsModule.domain.repository.ScheduledMessageRepository
+import com.jaydippatel.liveweather.smsModule.domain.repository.ScheduledSmsScheduler
 import com.jaydippatel.liveweather.smsModule.domain.repository.SmsSettingsRepository
+import com.jaydippatel.liveweather.smsModule.receiver.ScheduledSmsAlarmScheduler
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -115,6 +117,12 @@ abstract class SmsModule {
     abstract fun bindScheduledMessageRepository(
         impl: ScheduledMessageRepositoryImpl
     ): ScheduledMessageRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindScheduledSmsScheduler(
+        impl: ScheduledSmsAlarmScheduler
+    ): ScheduledSmsScheduler
 
     @Binds
     @Singleton

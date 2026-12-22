@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="shimmer_duration_ms">1200</integer>
+    <integer name="shimmer_angle_degrees">20</integer>
+    <integer name="shimmer_show_delay_ms">200</integer>
+    <integer name="shimmer_min_visible_ms">500</integer>
+    <integer name="shimmer_crossfade_ms">200</integer>
+    <integer name="shimmer_skeleton_columns">1</integer>
+</resources>

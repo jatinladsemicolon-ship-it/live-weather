@@ -28,10 +28,13 @@ class PinMsgActivity : BaseActivity<ActivityPinMsgBinding>() {
 
     private val viewModel: PrivateVaultViewModel by viewModels()
     private var hasPromptedBiometric = false
+    private var returnResultOnly = false
 
     override fun onCreated(savedInstanceState: Bundle?) {
+        PrivateVaultSession.ensureInitialized(this)
         val modeName = intent.getStringExtra(EXTRA_MODE) ?: PinMode.UNLOCK.name
         val mode = runCatching { PinMode.valueOf(modeName) }.getOrDefault(PinMode.UNLOCK)
+        returnResultOnly = intent.getBooleanExtra(EXTRA_RETURN_RESULT_ONLY, false)
         viewModel.initPinMode(mode)
 
         setupToolbar(mode)
@@ -163,7 +166,12 @@ class PinMsgActivity : BaseActivity<ActivityPinMsgBinding>() {
     private fun handleEvent(event: PrivateVaultEvent) {
         when (event) {
             PrivateVaultEvent.OpenPrivateConversations -> {
-                startActivity(Intent(this, PrivateConversationsMsgActivity::class.java))
+                PrivateVaultSession.markUnlocked()
+                if (returnResultOnly) {
+                    setResult(RESULT_OK)
+                } else {
+                    startActivity(Intent(this, PrivateConversationsMsgActivity::class.java))
+                }
                 finish()
             }
             PrivateVaultEvent.OpenSecurityQuestionSetup -> {
@@ -213,10 +221,15 @@ class PinMsgActivity : BaseActivity<ActivityPinMsgBinding>() {
 
     companion object {
         const val EXTRA_MODE = "extra_pin_mode"
+        const val EXTRA_RETURN_RESULT_ONLY = "extra_return_result_only"
 
-        fun createIntent(context: Context, mode: PinMode): Intent =
-            Intent(context, PinMsgActivity::class.java).apply {
-                putExtra(EXTRA_MODE, mode.name)
-            }
+        fun createIntent(
+            context: Context,
+            mode: PinMode,
+            returnResultOnly: Boolean = false
+        ): Intent = Intent(context, PinMsgActivity::class.java).apply {
+            putExtra(EXTRA_MODE, mode.name)
+            putExtra(EXTRA_RETURN_RESULT_ONLY, returnResultOnly)
+        }
     }
 }

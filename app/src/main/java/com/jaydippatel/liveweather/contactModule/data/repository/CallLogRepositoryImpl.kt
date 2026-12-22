@@ -5,6 +5,7 @@ import com.jaydippatel.liveweather.contactModule.core.ContactResult
 import com.jaydippatel.liveweather.contactModule.data.mapper.ContactErrorMapper
 import com.jaydippatel.liveweather.contactModule.data.provider.CallLogProviderDataSource
 import com.jaydippatel.liveweather.contactModule.domain.model.CallLogEntry
+import com.jaydippatel.liveweather.contactModule.domain.model.CallType
 import com.jaydippatel.liveweather.contactModule.domain.repository.CallLogRepository
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -56,4 +57,26 @@ class CallLogRepositoryImpl @Inject constructor(
                 ContactResult.Success(Unit)
             }.getOrElse { ContactResult.Error(errorMapper.map(it)) }
         }
+
+    override suspend fun insertCallLog(
+        number: String,
+        type: CallType,
+        timestampMillis: Long,
+        durationSeconds: Long
+    ): ContactResult<Unit> = withContext(dispatchers.io) {
+        runCatching {
+            callLogProvider.insertCallLog(number, type, timestampMillis, durationSeconds)
+            ContactResult.Success(Unit)
+        }.getOrElse { ContactResult.Error(errorMapper.map(it)) }
+    }
+
+    override suspend fun hasRecentCallLog(
+        number: String,
+        aroundTimestampMillis: Long,
+        windowMillis: Long
+    ): Boolean = withContext(dispatchers.io) {
+        runCatching {
+            callLogProvider.hasRecentCallLog(number, aroundTimestampMillis, windowMillis)
+        }.getOrDefault(false)
+    }
 }

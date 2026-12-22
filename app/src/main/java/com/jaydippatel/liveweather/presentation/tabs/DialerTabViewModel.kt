@@ -6,7 +6,6 @@ import com.jaydippatel.liveweather.R
 import com.jaydippatel.liveweather.contactModule.core.ContactResult
 import com.jaydippatel.liveweather.contactModule.domain.usecase.GetCallLogsUseCase
 import com.jaydippatel.liveweather.contactModule.domain.usecase.ObserveFavoriteContactsUseCase
-import com.jaydippatel.liveweather.contactModule.domain.usecase.PlaceCallUseCase
 import com.jaydippatel.liveweather.contactModule.domain.usecase.SyncContactsUseCase
 import com.jaydippatel.liveweather.contactModule.presentation.dialer.DialerCallFilter
 import com.jaydippatel.liveweather.contactModule.presentation.dialer.RecentCallMapper
@@ -34,6 +33,7 @@ data class DialerTabUiState(
 )
 
 sealed interface DialerTabEvent {
+    data class PlaceCall(val number: String) : DialerTabEvent
     data object CallUnavailable : DialerTabEvent
 }
 
@@ -41,8 +41,7 @@ sealed interface DialerTabEvent {
 class DialerTabViewModel @Inject constructor(
     private val getCallLogsUseCase: GetCallLogsUseCase,
     private val observeFavoriteContactsUseCase: ObserveFavoriteContactsUseCase,
-    private val syncContactsUseCase: SyncContactsUseCase,
-    private val placeCallUseCase: PlaceCallUseCase
+    private val syncContactsUseCase: SyncContactsUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DialerTabUiState())
@@ -118,10 +117,7 @@ class DialerTabViewModel @Inject constructor(
     fun placeCall(number: String) {
         if (number.isBlank()) return
         viewModelScope.launch {
-            when (placeCallUseCase(number)) {
-                is ContactResult.Error -> _events.emit(DialerTabEvent.CallUnavailable)
-                is ContactResult.Success -> Unit
-            }
+            _events.emit(DialerTabEvent.PlaceCall(number))
         }
     }
 

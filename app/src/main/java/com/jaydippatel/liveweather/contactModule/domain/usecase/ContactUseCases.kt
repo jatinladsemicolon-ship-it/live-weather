@@ -8,6 +8,7 @@ import com.jaydippatel.liveweather.contactModule.domain.model.AfterCallSummary
 import com.jaydippatel.liveweather.contactModule.domain.model.BlockedCallNumber
 import com.jaydippatel.liveweather.contactModule.domain.model.InCallSnapshot
 import com.jaydippatel.liveweather.contactModule.domain.model.CallLogEntry
+import com.jaydippatel.liveweather.contactModule.domain.model.CallType
 import com.jaydippatel.liveweather.contactModule.domain.model.Contact
 import com.jaydippatel.liveweather.contactModule.domain.model.DialerSettings
 import com.jaydippatel.liveweather.contactModule.domain.model.QuickCallResponse
@@ -25,6 +26,7 @@ import com.jaydippatel.liveweather.contactModule.domain.repository.QuickResponse
 import com.jaydippatel.liveweather.contactModule.domain.repository.RecycleBinRepository
 import com.jaydippatel.liveweather.contactModule.domain.repository.SpeedDialRepository
 import com.jaydippatel.liveweather.contactModule.domain.validation.ContactValidator
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -137,6 +139,44 @@ class ClearCallLogsUseCase @Inject constructor(
 ) {
     suspend operator fun invoke(): ContactResult<Unit> =
         callLogRepository.clearAllCallLogs()
+}
+
+class RecordCompletedCallUseCase @Inject constructor(
+    private val callLogRepository: CallLogRepository
+) {
+    suspend operator fun invoke(
+        number: String,
+        type: CallType,
+        timestampMillis: Long,
+        durationSeconds: Long
+    ): ContactResult<Unit> {
+        val trimmed = number.trim()
+        if (trimmed.isEmpty()) {
+            return ContactResult.Error(
+                ContactError.ValidationError(ContactValidationFailureReason.EMPTY_PHONE_NUMBER)
+            )
+        }
+        repeat(SYSTEM_LOG_POLL_COUNT) { attempt ->
+            if (callLogRepository.hasRecentCallLog(trimmed, timestampMillis, RECENT_WINDOW_MILLIS)) {
+                return ContactResult.Success(Unit)
+            }
+            if (attempt < SYSTEM_LOG_POLL_COUNT - 1) {
+                delay(SYSTEM_LOG_POLL_DELAY_MS)
+            }
+        }
+        return callLogRepository.insertCallLog(
+            number = trimmed,
+            type = type,
+            timestampMillis = timestampMillis,
+            durationSeconds = durationSeconds.coerceAtLeast(0L)
+        )
+    }
+
+    private companion object {
+        const val RECENT_WINDOW_MILLIS = 60_000L
+        const val SYSTEM_LOG_POLL_COUNT = 10
+        const val SYSTEM_LOG_POLL_DELAY_MS = 400L
+    }
 }
 
 // ── Speed Dial ───────────────────────────────────────────────────────────────
@@ -268,13 +308,13 @@ class UnblockCallNumberUseCase @Inject constructor(
 class PlaceCallUseCase @Inject constructor(
     private val contactCallRepository: ContactCallRepository
 ) {
-    suspend operator fun invoke(number: String): ContactResult<Unit> {
+    suspend operator fun invoke(number: String, subscriptionId: Int? = null): ContactResult<Unit> {
         if (number.isBlank()) {
             return ContactResult.Error(
                 ContactError.ValidationError(ContactValidationFailureReason.EMPTY_PHONE_NUMBER)
             )
         }
-        return contactCallRepository.placeCall(number.trim())
+        return contactCallRepository.placeCall(number.trim(), subscriptionId)
     }
 }
 
@@ -394,6 +434,12 @@ class SetCallMutedUseCase @Inject constructor(
     private val inCallStateRepository: InCallStateRepository
 ) {
     operator fun invoke(muted: Boolean) = inCallStateRepository.setMuted(muted)
+}
+
+class SetCallHeldUseCase @Inject constructor(
+    private val inCallStateRepository: InCallStateRepository
+) {
+    operator fun invoke(callId: String, held: Boolean) = inCallStateRepository.setHeld(callId, held)
 }
 
 class SetCallAudioRouteUseCase @Inject constructor(

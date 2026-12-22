@@ -10,6 +10,7 @@ import com.jaydippatel.liveweather.contactModule.domain.usecase.ObserveInCallUse
 import com.jaydippatel.liveweather.contactModule.domain.usecase.RejectCallUseCase
 import com.jaydippatel.liveweather.contactModule.domain.usecase.SearchContactsUseCase
 import com.jaydippatel.liveweather.contactModule.domain.usecase.SetCallAudioRouteUseCase
+import com.jaydippatel.liveweather.contactModule.domain.usecase.SetCallHeldUseCase
 import com.jaydippatel.liveweather.contactModule.domain.usecase.SetCallMutedUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -31,6 +32,7 @@ class InCallViewModel @Inject constructor(
     private val rejectCallUseCase: RejectCallUseCase,
     private val disconnectCallUseCase: DisconnectCallUseCase,
     private val setCallMutedUseCase: SetCallMutedUseCase,
+    private val setCallHeldUseCase: SetCallHeldUseCase,
     private val setCallAudioRouteUseCase: SetCallAudioRouteUseCase,
     private val searchContactsUseCase: SearchContactsUseCase
 ) : ViewModel() {
@@ -80,6 +82,11 @@ class InCallViewModel @Inject constructor(
         setCallMutedUseCase(!muted)
     }
 
+    fun toggleHold(snapshot: InCallSnapshot) {
+        val isHeld = snapshot.state.equals(STATE_HOLDING, ignoreCase = true)
+        setCallHeldUseCase(snapshot.callId, !isHeld)
+    }
+
     fun setSpeaker(audioRoute: String) {
         val route = if (audioRoute.equals(ROUTE_SPEAKER, ignoreCase = true)) {
             ROUTE_EARPIECE
@@ -99,6 +106,7 @@ class InCallViewModel @Inject constructor(
     }
 
     companion object {
+        const val STATE_HOLDING = "HOLDING"
         const val ROUTE_SPEAKER = "SPEAKER"
         const val ROUTE_BLUETOOTH = "BLUETOOTH"
         const val ROUTE_EARPIECE = "EARPIECE"

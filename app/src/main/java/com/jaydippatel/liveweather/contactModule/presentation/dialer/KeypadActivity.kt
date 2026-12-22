@@ -6,7 +6,13 @@ import android.os.Bundle
 import android.provider.ContactsContract
 import android.view.LayoutInflater
 import android.view.View
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
+import com.jaydippatel.liveweather.contactModule.presentation.call.OutgoingCallLauncher
+import com.jaydippatel.liveweather.contactModule.presentation.call.OutgoingCallViewModel
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
@@ -26,6 +32,20 @@ class KeypadActivity : BaseActivity<ActivityKeypadBinding>() {
         get() = ActivityKeypadBinding::inflate
 
     private val viewModel: KeypadViewModel by viewModels()
+    private val outgoingCallViewModel: OutgoingCallViewModel by viewModels()
+    private var pendingCallNumber: String? = null
+
+    private val callPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        val number = pendingCallNumber
+        pendingCallNumber = null
+        if (grants[Manifest.permission.CALL_PHONE] == true && !number.isNullOrBlank()) {
+            placeOutgoingCallAfterPermission(number)
+        } else {
+            showSnackbar(getString(R.string.contact_call_permission_needed))
+        }
+    }
 
     private val listAdapter = KeypadMatchAdapter(
         onItemClick = { item -> viewModel.placeCall(item.number) },
@@ -108,7 +128,36 @@ class KeypadActivity : BaseActivity<ActivityKeypadBinding>() {
 
     private fun handleEvent(event: KeypadEvent) {
         when (event) {
+            is KeypadEvent.PlaceCall -> placeOutgoingCall(event.number)
             KeypadEvent.PlaceFailed -> showSnackbar(getString(R.string.contact_call_unavailable))
+        }
+    }
+
+    private fun placeOutgoingCall(number: String) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE)
+            != PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            pendingCallNumber = number
+            callPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.CALL_PHONE,
+                    Manifest.permission.READ_PHONE_STATE
+                )
+            )
+            return
+        }
+        placeOutgoingCallAfterPermission(number)
+    }
+
+    private fun placeOutgoingCallAfterPermission(number: String) {
+        OutgoingCallLauncher.place(
+            activity = this,
+            viewModel = outgoingCallViewModel,
+            number = number
+        ) {
+            showSnackbar(getString(R.string.contact_call_unavailable))
         }
     }
 

@@ -44,7 +44,9 @@
                 app:boxCornerRadiusBottomStart="14dp"
                 app:boxCornerRadiusTopEnd="14dp"
                 app:boxCornerRadiusTopStart="14dp"
-                app:boxStrokeColor="@color/sms_primary">
+                app:boxStrokeColor="@color/sms_primary"
+                app:cursorColor="@color/sms_primary"
+                app:hintTextColor="@color/sms_primary">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etQuestion"
@@ -79,7 +81,9 @@
                 app:boxCornerRadiusBottomStart="14dp"
                 app:boxCornerRadiusTopEnd="14dp"
                 app:boxCornerRadiusTopStart="14dp"
-                app:boxStrokeColor="@color/sms_primary">
+                app:boxStrokeColor="@color/sms_primary"
+                app:cursorColor="@color/sms_primary"
+                app:hintTextColor="@color/sms_primary">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etAnswer"

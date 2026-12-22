@@ -7,5 +7,8 @@ sealed interface SearchMessagesUiState {
     data object Loading : SearchMessagesUiState
     data object Empty : SearchMessagesUiState
     data object Error : SearchMessagesUiState
-    data class Content(val messages: List<SmsListedMessageUiModel>) : SearchMessagesUiState
+    data class Content(
+        val messages: List<SmsListedMessageUiModel>,
+        val query: String = ""
+    ) : SearchMessagesUiState
 }

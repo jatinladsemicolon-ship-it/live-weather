@@ -9,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.snackbar.Snackbar
 import com.jaydippatel.common.presentation.base.BaseActivity
+import com.jaydippatel.common.presentation.dialog.NoInternetDialog
 import com.jaydippatel.liveweather.databinding.ActivityWeatherAlertBinding
 import com.jaydippatel.liveweather.presentation.settings.WeatherSettingsPreferences
 import dagger.hilt.android.AndroidEntryPoint
@@ -29,6 +30,14 @@ class WeatherAlertActivity : BaseActivity<ActivityWeatherAlertBinding>() {
         setupViews()
         observeUiState()
         observeDisplaySettings()
+        supportFragmentManager.setFragmentResultListener(
+            NoInternetDialog.REQUEST_KEY,
+            this
+        ) { _, result ->
+            if (result.getString(NoInternetDialog.RESULT_ACTION) == NoInternetDialog.ACTION_REFRESH) {
+                viewModel.retry()
+            }
+        }
         val query = intent.getStringExtra(EXTRA_LOCATION_QUERY)
         viewModel.loadAlerts(query)
     }
@@ -67,12 +76,18 @@ class WeatherAlertActivity : BaseActivity<ActivityWeatherAlertBinding>() {
                     viewModel.uiEvent.collect { event ->
                         when (event) {
                             WeatherAlertUiEvent.ShowLoadError -> {
-                                showSnackbar(
-                                    message = getString(R.string.weather_alerts_load_error),
-                                    duration = Snackbar.LENGTH_LONG,
-                                    actionText = getString(R.string.retry)
+                                NoInternetDialog.showIfOffline(
+                                    context = this@WeatherAlertActivity,
+                                    fragmentManager = supportFragmentManager,
+                                    cancelable = viewModel.uiState.value.alerts.isNotEmpty()
                                 ) {
-                                    viewModel.retry()
+                                    showSnackbar(
+                                        message = getString(R.string.weather_alerts_load_error),
+                                        duration = Snackbar.LENGTH_LONG,
+                                        actionText = getString(R.string.retry)
+                                    ) {
+                                        viewModel.retry()
+                                    }
                                 }
                             }
                         }

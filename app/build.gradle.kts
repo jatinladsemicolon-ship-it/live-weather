@@ -92,6 +92,9 @@ dependencies {
     // Lottie animations
     implementation(libs.lottie.android)
 
+    // Shimmer loading
+    implementation(libs.facebook.shimmer)
+
     // WorkManager & Hilt Worker
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.hilt.work)

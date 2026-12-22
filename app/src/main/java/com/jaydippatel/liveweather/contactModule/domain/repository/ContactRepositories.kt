@@ -4,6 +4,7 @@ import com.jaydippatel.liveweather.contactModule.core.ContactResult
 import com.jaydippatel.liveweather.contactModule.domain.model.AfterCallSummary
 import com.jaydippatel.liveweather.contactModule.domain.model.BlockedCallNumber
 import com.jaydippatel.liveweather.contactModule.domain.model.CallLogEntry
+import com.jaydippatel.liveweather.contactModule.domain.model.CallType
 import com.jaydippatel.liveweather.contactModule.domain.model.Contact
 import com.jaydippatel.liveweather.contactModule.domain.model.DialerSettings
 import com.jaydippatel.liveweather.contactModule.domain.model.InCallSnapshot
@@ -31,6 +32,17 @@ interface CallLogRepository {
     suspend fun deleteCallLog(callLogId: Long): ContactResult<Unit>
     suspend fun clearAllCallLogs(): ContactResult<Unit>
     suspend fun markMissedCallsRead(number: String? = null): ContactResult<Unit>
+    suspend fun insertCallLog(
+        number: String,
+        type: CallType,
+        timestampMillis: Long,
+        durationSeconds: Long
+    ): ContactResult<Unit>
+    suspend fun hasRecentCallLog(
+        number: String,
+        aroundTimestampMillis: Long,
+        windowMillis: Long
+    ): Boolean
 }
 
 interface SpeedDialRepository {
@@ -68,7 +80,7 @@ interface ContactTransferRepository {
 }
 
 interface ContactCallRepository {
-    suspend fun placeCall(number: String): ContactResult<Unit>
+    suspend fun placeCall(number: String, subscriptionId: Int? = null): ContactResult<Unit>
 }
 
 interface InCallStateRepository {
@@ -77,6 +89,7 @@ interface InCallStateRepository {
     fun reject()
     fun disconnect()
     fun setMuted(muted: Boolean)
+    fun setHeld(callId: String, held: Boolean)
     fun setAudioRoute(routeName: String)
 }
 

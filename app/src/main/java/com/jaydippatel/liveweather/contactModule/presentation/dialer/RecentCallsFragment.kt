@@ -61,9 +61,9 @@ class RecentCallsFragment : BaseFragment<FragmentRecentCallsBinding>() {
     private var permissionDeniedOpensSettings = false
 
     private val callLogPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        if (grants[Manifest.permission.READ_CALL_LOG] == true || hasCallLogPermission()) {
             viewModel.load()
         } else {
             permissionDeniedOpensSettings = !shouldShowRequestPermissionRationale(
@@ -102,7 +102,7 @@ class RecentCallsFragment : BaseFragment<FragmentRecentCallsBinding>() {
                 if (permissionDeniedOpensSettings) {
                     openAppSettings()
                 } else {
-                    callLogPermissionLauncher.launch(Manifest.permission.READ_CALL_LOG)
+                    callLogPermissionLauncher.launch(CALL_LOG_PERMISSIONS)
                 }
             }
             btnCloseSelection.setOnClickListener { viewModel.clearSelection() }
@@ -209,8 +209,11 @@ class RecentCallsFragment : BaseFragment<FragmentRecentCallsBinding>() {
     private fun ensureCallLogPermission() {
         if (hasCallLogPermission()) {
             viewModel.load()
+            if (!hasCallLogWritePermission()) {
+                callLogPermissionLauncher.launch(arrayOf(Manifest.permission.WRITE_CALL_LOG))
+            }
         } else {
-            callLogPermissionLauncher.launch(Manifest.permission.READ_CALL_LOG)
+            callLogPermissionLauncher.launch(CALL_LOG_PERMISSIONS)
         }
     }
 
@@ -222,6 +225,10 @@ class RecentCallsFragment : BaseFragment<FragmentRecentCallsBinding>() {
 
     private fun hasCallLogPermission(): Boolean =
         ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.READ_CALL_LOG) ==
+            PackageManager.PERMISSION_GRANTED
+
+    private fun hasCallLogWritePermission(): Boolean =
+        ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.WRITE_CALL_LOG) ==
             PackageManager.PERMISSION_GRANTED
 
     private fun openAppSettings() {
@@ -239,6 +246,10 @@ class RecentCallsFragment : BaseFragment<FragmentRecentCallsBinding>() {
     private companion object {
         const val TAG_DELETE = "tag_recent_delete_selected"
         const val TAG_BLOCK = "tag_recent_block_selected"
+        val CALL_LOG_PERMISSIONS = arrayOf(
+            Manifest.permission.READ_CALL_LOG,
+            Manifest.permission.WRITE_CALL_LOG
+        )
     }
 
     private data class FilterChip(

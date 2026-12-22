@@ -46,6 +46,14 @@ class InCallStateRepositoryAdapter @Inject constructor(
         callStateController.setMuted(muted)
     }
 
+    override fun setHeld(callId: String, held: Boolean) {
+        if (held) {
+            callStateController.holdCall(callId)
+        } else {
+            callStateController.unholdCall(callId)
+        }
+    }
+
     override fun setAudioRoute(routeName: String) {
         val normalized = routeName.trim().substringAfterLast('.').uppercase()
         val route = CallAudioRoute.entries.firstOrNull { it.name == normalized } ?: return

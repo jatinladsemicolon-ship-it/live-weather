@@ -6,16 +6,22 @@ import android.os.Build
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.CallEndpoint
+import android.telecom.DisconnectCause
 import android.telecom.InCallService
 import com.jaydippatel.liveweather.contactModule.core.ContactDispatcherProvider
+import com.jaydippatel.liveweather.contactModule.core.ContactTimeProvider
+import com.jaydippatel.liveweather.contactModule.domain.model.CallType
 import com.jaydippatel.liveweather.contactModule.domain.usecase.ObserveDialerSettingsUseCase
+import com.jaydippatel.liveweather.contactModule.domain.usecase.RecordCompletedCallUseCase
 import com.jaydippatel.liveweather.contactModule.notification.CallNotificationHelper
 import com.jaydippatel.liveweather.contactModule.presentation.aftercall.AfterCallActivity
 import com.jaydippatel.liveweather.contactModule.presentation.incall.InCallActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -27,6 +33,8 @@ class CallService : InCallService() {
     @Inject lateinit var callStateController: CallStateController
     @Inject lateinit var callNotificationHelper: CallNotificationHelper
     @Inject lateinit var observeDialerSettingsUseCase: ObserveDialerSettingsUseCase
+    @Inject lateinit var recordCompletedCallUseCase: RecordCompletedCallUseCase
+    @Inject lateinit var timeProvider: ContactTimeProvider
     @Inject lateinit var dispatchers: ContactDispatcherProvider
 
     private val serviceScope by lazy { CoroutineScope(SupervisorJob() + dispatchers.io) }
@@ -71,11 +79,46 @@ class CallService : InCallService() {
         super.onCallRemoved(call)
         call.unregisterCallback(callCallback)
         val number = call.details?.handle?.schemeSpecificPart.orEmpty()
+        recordCompletedCall(call, number)
         callStateController.onCallRemoved(call)
         if (callStateController.activeCalls.value.isEmpty()) {
             stopForeground(STOP_FOREGROUND_REMOVE)
             callNotificationHelper.cancelCallNotification()
             launchAfterCallIfEnabled(number)
+        }
+    }
+
+    private fun recordCompletedCall(call: Call, number: String) {
+        if (number.isBlank()) return
+        val details = call.details
+        val now = timeProvider.nowMillis()
+        val connectTime = details?.connectTimeMillis ?: 0L
+        val connectedAt = callStateController.connectedAtMillis(call) ?: connectTime.takeIf { it > 0L }
+        val durationSeconds = if (connectedAt != null && connectedAt > 0L) {
+            ((now - connectedAt) / 1000L).coerceAtLeast(0L)
+        } else {
+            0L
+        }
+        val incoming = callStateController.wasIncoming(call) ||
+            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                details?.callDirection == Call.Details.DIRECTION_INCOMING)
+        val cause = details?.disconnectCause?.code
+        val type = when {
+            incoming && cause == DisconnectCause.REJECTED -> CallType.REJECTED
+            incoming && durationSeconds == 0L && (connectedAt == null || connectedAt <= 0L) -> CallType.MISSED
+            incoming -> CallType.INCOMING
+            else -> CallType.OUTGOING
+        }
+        serviceScope.launch {
+            withContext(NonCancellable) {
+                delay(CALL_LOG_WRITE_DELAY_MS)
+                recordCompletedCallUseCase(
+                    number = number,
+                    type = type,
+                    timestampMillis = now,
+                    durationSeconds = durationSeconds
+                )
+            }
         }
     }
 
@@ -179,5 +222,9 @@ class CallService : InCallService() {
         } else {
             startForeground(CallNotificationHelper.ONGOING_NOTIFICATION_ID, notification)
         }
+    }
+
+    private companion object {
+        const val CALL_LOG_WRITE_DELAY_MS = 1_200L
     }
 }

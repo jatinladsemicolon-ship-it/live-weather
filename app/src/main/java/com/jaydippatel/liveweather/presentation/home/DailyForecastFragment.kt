@@ -12,6 +12,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.gson.Gson
 import com.jaydippatel.common.extension.launchActivity
 import com.jaydippatel.common.presentation.base.BaseFragment
+import com.jaydippatel.common.presentation.dialog.NoInternetDialog
 import com.jaydippatel.liveweather.databinding.FragmentDailyForecastBinding
 import com.jaydippatel.liveweather.domain.model.WeatherOverview
 import com.jaydippatel.liveweather.presentation.cities.ManageCitiesActivity
@@ -53,6 +54,14 @@ class DailyForecastFragment : BaseFragment<FragmentDailyForecastBinding>() {
         binding.rvDailyFull.itemAnimator = null
         observeWeather()
         observeDisplaySettings()
+        parentFragmentManager.setFragmentResultListener(
+            NoInternetDialog.REQUEST_KEY,
+            viewLifecycleOwner
+        ) { _, result ->
+            if (result.getString(NoInternetDialog.RESULT_ACTION) == NoInternetDialog.ACTION_REFRESH) {
+                viewModel.retryLoadWeather()
+            }
+        }
     }
 
     private fun observeWeather() {
@@ -70,12 +79,20 @@ class DailyForecastFragment : BaseFragment<FragmentDailyForecastBinding>() {
                 launch {
                     viewModel.uiEvent.collect { event ->
                         when (event) {
-                            HomeUiEvent.ShowLoadError -> showSnackbar(
-                                message = getString(R.string.weather_load_error),
-                                duration = Snackbar.LENGTH_LONG,
-                                actionText = getString(R.string.retry)
-                            ) {
-                                viewModel.retryLoadWeather()
+                            HomeUiEvent.ShowLoadError -> {
+                                NoInternetDialog.showIfOffline(
+                                    context = requireContext(),
+                                    fragmentManager = parentFragmentManager,
+                                    cancelable = viewModel.uiState.value.weather != null
+                                ) {
+                                    showSnackbar(
+                                        message = getString(R.string.weather_load_error),
+                                        duration = Snackbar.LENGTH_LONG,
+                                        actionText = getString(R.string.retry)
+                                    ) {
+                                        viewModel.retryLoadWeather()
+                                    }
+                                }
                             }
                             HomeUiEvent.ShowRefreshCooldown -> Unit
                         }

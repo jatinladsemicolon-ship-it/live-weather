@@ -66,7 +66,7 @@ class InCallActivity : BaseActivity<ActivityInCallBinding>() {
             btnAddCall.setOnClickListener { launchActivity<KeypadActivity>() }
             btnKeypad.setOnClickListener { launchActivity<KeypadActivity>() }
             btnHold.setOnClickListener {
-                showSnackbar(getString(R.string.contact_call_unavailable))
+                currentSnapshot?.let { snapshot -> viewModel.toggleHold(snapshot) }
             }
         }
         observeCalls()
@@ -134,30 +134,32 @@ class InCallActivity : BaseActivity<ActivityInCallBinding>() {
 
             val speakerActive = snapshot.audioRoute.equals(InCallViewModel.ROUTE_SPEAKER, ignoreCase = true)
             val bluetoothActive = snapshot.audioRoute.equals(InCallViewModel.ROUTE_BLUETOOTH, ignoreCase = true)
+            val isHeld = snapshot.state.equals(STATE_HOLDING, ignoreCase = true)
             renderControlToggle(ivMute, snapshot.muted)
             renderControlToggle(ivSpeaker, speakerActive)
             renderControlToggle(ivBluetooth, bluetoothActive)
+            renderControlToggle(ivHold, isHeld)
+            tvHold.setText(if (isHeld) R.string.contact_incall_resume else R.string.contact_incall_hold)
 
-            updateCallStateText(snapshot, ringing)
+            updateCallStateText(snapshot, ringing, isHeld)
         }
     }
 
     private fun renderControlToggle(iconView: ImageView, active: Boolean) {
-        val bgColor = ContextCompat.getColor(
-            this,
-            if (active) R.color.sms_primary else R.color.white
+        iconView.setBackgroundResource(
+            if (active) R.drawable.bg_incall_control_circle_active else R.drawable.bg_incall_control_circle
         )
+        iconView.backgroundTintList = null
         val iconColor = ContextCompat.getColor(
             this,
             if (active) R.color.white else R.color.dark
         )
-        iconView.backgroundTintList = ColorStateList.valueOf(bgColor)
         iconView.imageTintList = ColorStateList.valueOf(iconColor)
     }
 
-    private fun updateCallStateText(snapshot: InCallSnapshot, ringing: Boolean) {
+    private fun updateCallStateText(snapshot: InCallSnapshot, ringing: Boolean, isHeld: Boolean) {
         val startedAt = snapshot.startedAtMillis
-        if (!ringing && startedAt != null && startedAt > 0L) {
+        if (!ringing && !isHeld && startedAt != null && startedAt > 0L) {
             if (timerJob?.isActive != true) {
                 timerJob = lifecycleScope.launch {
                     while (isActive) {
@@ -173,11 +175,21 @@ class InCallActivity : BaseActivity<ActivityInCallBinding>() {
             timerJob?.cancel()
             timerJob = null
             binding.tvState.text = when {
-                ringing -> getString(R.string.contact_incall_calling)
+                ringing || snapshot.state.equals(STATE_SIMULATED_RINGING, ignoreCase = true) ->
+                    getString(R.string.contact_incall_calling)
+                isHeld -> getString(R.string.contact_incall_on_hold)
+                snapshot.state.equals(STATE_ACTIVE, ignoreCase = true) ->
+                    getString(R.string.contact_incall_connected)
+                snapshot.state.equals(STATE_DISCONNECTING, ignoreCase = true) ||
+                    snapshot.state.equals(STATE_DISCONNECTED, ignoreCase = true) ->
+                    getString(R.string.contact_incall_ended)
                 snapshot.state.equals(STATE_DIALING, ignoreCase = true) ||
-                    snapshot.state.equals(STATE_CONNECTING, ignoreCase = true) ->
+                    snapshot.state.equals(STATE_CONNECTING, ignoreCase = true) ||
+                    snapshot.state.equals(STATE_SELECT_PHONE_ACCOUNT, ignoreCase = true) ||
+                    snapshot.state.equals(STATE_NEW, ignoreCase = true) ||
+                    snapshot.state.equals(STATE_PULLING_CALL, ignoreCase = true) ->
                     getString(R.string.contact_incall_dialing)
-                else -> snapshot.state
+                else -> getString(R.string.contact_incall_dialing)
             }
         }
     }
@@ -198,8 +210,16 @@ class InCallActivity : BaseActivity<ActivityInCallBinding>() {
     }
 
     private companion object {
+        const val STATE_NEW = "NEW"
         const val STATE_RINGING = "RINGING"
+        const val STATE_SIMULATED_RINGING = "SIMULATED_RINGING"
         const val STATE_DIALING = "DIALING"
         const val STATE_CONNECTING = "CONNECTING"
+        const val STATE_ACTIVE = "ACTIVE"
+        const val STATE_HOLDING = "HOLDING"
+        const val STATE_DISCONNECTING = "DISCONNECTING"
+        const val STATE_DISCONNECTED = "DISCONNECTED"
+        const val STATE_SELECT_PHONE_ACCOUNT = "SELECT_PHONE_ACCOUNT"
+        const val STATE_PULLING_CALL = "PULLING_CALL"
     }
 }

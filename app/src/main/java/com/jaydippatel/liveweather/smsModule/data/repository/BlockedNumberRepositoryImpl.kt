@@ -10,6 +10,7 @@ import com.jaydippatel.liveweather.smsModule.data.mapper.SmsErrorMapper
 import com.jaydippatel.liveweather.smsModule.domain.model.BlockedContact
 import com.jaydippatel.liveweather.smsModule.domain.model.BlockedKeyword
 import com.jaydippatel.liveweather.smsModule.domain.repository.BlockedNumberRepository
+import com.jaydippatel.liveweather.smsModule.domain.validation.SmsPhoneNormalizer
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -114,8 +115,5 @@ class BlockedNumberRepositoryImpl @Inject constructor(
             }.getOrElse { SmsResult.Error(errorMapper.map(it)) }
         }
 
-    private fun normalizeNumber(raw: String): String {
-        val digits = raw.filter { it.isDigit() }
-        return if (digits.length > 10) digits.takeLast(10) else digits.ifEmpty { raw.trim() }
-    }
+    private fun normalizeNumber(raw: String): String = SmsPhoneNormalizer.normalize(raw)
 }

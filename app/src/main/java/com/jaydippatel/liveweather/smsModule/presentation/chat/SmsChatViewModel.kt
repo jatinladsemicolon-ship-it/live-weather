@@ -13,6 +13,7 @@ import com.jaydippatel.liveweather.smsModule.domain.usecase.CheckCanReplyUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.LoadOlderMessagesUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.MarkConversationReadUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.ObserveMessagesUseCase
+import com.jaydippatel.liveweather.smsModule.domain.usecase.ObservePrivateVaultStatusUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.ObserveScheduledMessagesUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.RetryMessageUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.ScheduleMessageUseCase
@@ -28,10 +29,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -39,6 +43,7 @@ class SmsChatViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val observeMessagesUseCase: ObserveMessagesUseCase,
     private val observeScheduledMessagesUseCase: ObserveScheduledMessagesUseCase,
+    observePrivateVaultStatusUseCase: ObservePrivateVaultStatusUseCase,
     private val cancelScheduledMessageUseCase: CancelScheduledMessageUseCase,
     private val loadOlderMessagesUseCase: LoadOlderMessagesUseCase,
     private val sendMessageUseCase: SendMessageUseCase,
@@ -56,7 +61,16 @@ class SmsChatViewModel @Inject constructor(
     val conversationId: String = savedStateHandle.get<String>(ComposeActivity.EXTRA_CONVERSATION_ID).orEmpty()
     val title: String = savedStateHandle.get<String>(ComposeActivity.EXTRA_TITLE).orEmpty()
     val recipientAddress: String = savedStateHandle.get<String>(ComposeActivity.EXTRA_RECIPIENT_ADDRESS).orEmpty()
+    val isPrivateChat: Boolean = savedStateHandle.get<Boolean>(ComposeActivity.EXTRA_IS_PRIVATE) ?: false
     val canReply: Boolean = checkCanReplyUseCase(recipientAddress)
+
+    val isVaultPinSet: StateFlow<Boolean?> = observePrivateVaultStatusUseCase()
+        .map { it.isPinSet }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000L),
+            initialValue = null
+        )
 
     private val _uiState = MutableStateFlow<SmsChatUiState>(SmsChatUiState.Loading)
     val uiState: StateFlow<SmsChatUiState> = _uiState.asStateFlow()
