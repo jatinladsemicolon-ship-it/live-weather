@@ -16,10 +16,10 @@
   - **SDK:** `minSdk = 24`, `targetSdk = 36`, `compileSdk = 37`.
   - **Persistence:** Jetpack Room (`AppDatabase`, `version = 10`, `exportSchema = false`, KSP compiler) + Jetpack DataStore Preferences (`sms_settings_prefs`).
   - **DI:** Dagger Hilt + KSP (`@Singleton`, `@Binds` in `SmsModule`, `@Provides` in `DatabaseModule`, `@HiltWorker`).
-  - **Background Runtime:** WorkManager (`@HiltWorker` via `SmsWorkScheduler`), `AlarmManager` (`ScheduledSmsAlarmScheduler`, `AfterCallReminderAlarmScheduler`), `BroadcastReceiver`s (`@AndroidEntryPoint` + `goAsync()`), `HeadlessSmsSendService`, `OtpOverlayService`.
+  - **Background Runtime:** WorkManager (`@HiltWorker` via `SmsWorkScheduler`), `AlarmManager` (`ScheduledSmsAlarmScheduler`), `BroadcastReceiver`s (`@AndroidEntryPoint` + `goAsync()`), `HeadlessSmsSendService`, `OtpOverlayService`.
   - **Transport:** Android `ContentResolver` (`Telephony.Sms`, `Telephony.Mms`) + `SmsManager`.
 - **Current Messaging Backend Status:**
-  - **Implemented:** `core/`, `domain/` (models, repository interfaces, validation, use cases), `data/` (14 Room tables, DAOs, mappers, `RoomSmsLocalDataSource`, `AndroidSmsTelephonyDataSource`, 11 repository implementations, DataStore `SmsSettingsRepositoryImpl`), `di/SmsModule.kt`, `worker/SmsWorkers.kt`, `receiver/*`, `service/*`, `notification/SmsNotificationHelper.kt`, and JVM unit tests (`FakeSmsFixtures.kt`, `SmsValidationAndUseCaseTest.kt`, `SmsRepositoryTest.kt`, `ExtendedSmsFeaturesTest.kt`).
+  - **Implemented:** `core/`, `domain/` (models, repository interfaces, validation, use cases), `data/` (13 Room tables, DAOs, mappers, `RoomSmsLocalDataSource`, `AndroidSmsTelephonyDataSource`, 10 repository implementations, DataStore `SmsSettingsRepositoryImpl`), `di/SmsModule.kt`, `worker/SmsWorkers.kt`, `receiver/*`, `service/*`, `notification/SmsNotificationHelper.kt`, and JVM unit tests (`FakeSmsFixtures.kt`, `SmsValidationAndUseCaseTest.kt`, `SmsRepositoryTest.kt`, `ExtendedSmsFeaturesTest.kt`).
   - **Not Present / Deferred:** Remote cloud sync, end-to-end encryption, push notifications, server-side rate limiting, and instrumented Room DAO / migration / receiver tests.
 - **Environments & Deployment:** Standard Android APK builds (`debug` / `release`). `app/build.gradle.kts` currently sets `optimization { enable = false }` for `release`. No server environments, Docker, or CI/CD deployment manifests were observed in this repo (`UNVERIFIED` whether external CI exists).
 
@@ -89,7 +89,7 @@ Clean Architecture dependency direction: `presentation/` -> `domain/` <- `data/`
     - `sms_sync_mms_work` (`MmsSyncWorker`, `ExistingWorkPolicy.KEEP`) — incremental MMS sync.
     - `sms_trash_auto_purge_work` (`TrashAutoPurgeWorker`, periodic every 1 day, `ExistingPeriodicWorkPolicy.KEEP`) — purges trashed conversations older than 30 days.
   - `ScheduledSmsAlarmScheduler` + `ScheduledSmsReceiver` (`ACTION_SEND_SCHEDULED_SMS`) — exact/scheduled dispatch supporting both direct threads and `group_<id>` threads.
-  - `AfterCallPhoneStateReceiver`, `AfterCallReminderAlarmScheduler`, `AfterCallReminderReceiver`, `SmsBootReceiver` (reschedule on reboot).
+  - `SmsBootReceiver` (reschedule on reboot).
 - **Do Not Duplicate:** Never duplicate UI formatting (date strings, avatar colors, snippet labels) in `data/` or `domain/` — that belongs in `presentation/*Mapper.kt`. Never bypass `SmsLocalDataSource` / `SmsRepositories` with raw DAO access from callers.
 
 ---
@@ -101,20 +101,20 @@ All paths relative to `app/src/main/java/com/jaydippatel/liveweather/smsModule/`
 | Area | Files | Responsibility |
 |---|---|---|
 | `core/` | `SmsConstants.kt`, `SmsResult.kt`, `DispatcherProvider.kt`, `ConnectivityObserver.kt`, `TimeAndIdProviders.kt`, `AttachmentFileStore.kt`, `DefaultSmsRoleHelper.kt` | Constants, `SmsResult`/`SmsError`, injected dispatchers/clock/UUID, network & role checks |
-| `domain/model/` | `SmsModels.kt` | `Conversation`, `Message`, `Participant`, `Attachment`, `DeliveryState`, `BlockedContact`, `BlockedKeyword`, `ScheduledMessage`, `QuickMessage`, `SmsGroup`, `SmsGroupMember`, `PrivateVaultStatus`, `SmsSettings`, `SmsSwipeAction`, `AfterCallReminder`, `SyncState`, `SyncSummary` |
-| `domain/repository/` | `SmsRepositories.kt` | 12 repository/port interfaces + `IncomingSmsResult` |
+| `domain/model/` | `SmsModels.kt` | `Conversation`, `Message`, `Participant`, `Attachment`, `DeliveryState`, `BlockedContact`, `BlockedKeyword`, `ScheduledMessage`, `QuickMessage`, `SmsGroup`, `SmsGroupMember`, `PrivateVaultStatus`, `SmsSettings`, `SmsSwipeAction`, `SyncState`, `SyncSummary` |
+| `domain/repository/` | `SmsRepositories.kt` | 11 repository/port interfaces + `IncomingSmsResult` |
 | `domain/usecase/` | `SmsUseCases.kt`, `AdvancedSmsUseCases.kt`, `ExtendedSmsUseCases.kt` | Core, extended, and advanced SMS use cases |
 | `domain/validation/` | `SmsValidation.kt`, `OtpExtractor.kt`, `SmsPhoneNormalizer.kt`, `SenderReplyabilityChecker.kt` | Outgoing validation, retry backoff policy, OTP regex, phone normalization, no-reply sender check |
-| `data/local/entity/` | `SmsEntities.kt` | 14 Room `@Entity` classes + `MessageWithAttachments`, `ConversationWithParticipants`, `GroupWithMembers` |
-| `data/local/dao/` | `SmsDaos.kt` | 10 Room `@Dao` interfaces |
+| `data/local/entity/` | `SmsEntities.kt` | 13 Room `@Entity` classes + `MessageWithAttachments`, `ConversationWithParticipants`, `GroupWithMembers` |
+| `data/local/dao/` | `SmsDaos.kt` | 9 Room `@Dao` interfaces |
 | `data/datasource/` | `SmsLocalDataSource.kt` | `SmsLocalDataSource` contract + `RoomSmsLocalDataSource` |
 | `data/telephony/` | `TelephonyModels.kt`, `AndroidSmsTelephonyDataSource.kt` | System SMS/MMS `ContentResolver` + `SmsManager` transport |
 | `data/mapper/` | `SmsMappers.kt` | Entity/Telephony ↔ Domain mappers + `SmsErrorMapper` |
 | `data/preference/` | `SmsSettingsRepositoryImpl.kt` | DataStore (`sms_settings_prefs`) backing `SmsSettingsRepository` |
-| `data/repository/` | `ConversationRepositoryImpl.kt`, `MessageRepositoryImpl.kt`, `MessageSenderImpl.kt`, `MessageSyncRepositoryImpl.kt`, `ContactLookupRepositoryImpl.kt`, `BlockedNumberRepositoryImpl.kt`, `ScheduledMessageRepositoryImpl.kt`, `QuickMessageRepositoryImpl.kt`, `GroupRepositoryImpl.kt`, `PrivateVaultRepositoryImpl.kt`, `AfterCallReminderRepositoryImpl.kt` | All 11 repository implementations |
+| `data/repository/` | `ConversationRepositoryImpl.kt`, `MessageRepositoryImpl.kt`, `MessageSenderImpl.kt`, `MessageSyncRepositoryImpl.kt`, `ContactLookupRepositoryImpl.kt`, `BlockedNumberRepositoryImpl.kt`, `ScheduledMessageRepositoryImpl.kt`, `QuickMessageRepositoryImpl.kt`, `GroupRepositoryImpl.kt`, `PrivateVaultRepositoryImpl.kt` | All 10 repository implementations |
 | `di/` | `SmsModule.kt` | Hilt `@Binds` in `SingletonComponent` |
 | `worker/` | `SmsWorkers.kt` | 4 `@HiltWorker` classes + `SmsWorkScheduler` |
-| `receiver/` | `SmsReceiver.kt`, `MmsReceiver.kt`, `SmsSentResultReceiver.kt`, `ScheduledSmsReceiver.kt`, `ScheduledSmsAlarmScheduler.kt`, `AfterCallPhoneStateReceiver.kt`, `AfterCallReminderReceiver.kt`, `AfterCallReminderAlarmScheduler.kt`, `NotificationActionReceiver.kt`, `SmsBootReceiver.kt` | Broadcast entry points & alarm schedulers |
+| `receiver/` | `SmsReceiver.kt`, `MmsReceiver.kt`, `SmsSentResultReceiver.kt`, `ScheduledSmsReceiver.kt`, `ScheduledSmsAlarmScheduler.kt`, `NotificationActionReceiver.kt`, `SmsBootReceiver.kt` | Broadcast entry points & alarm schedulers |
 | `service/` | `HeadlessSmsSendService.kt`, `OtpOverlayService.kt` | Quick-response headless send & OTP overlay |
 | `notification/` | `SmsNotificationHelper.kt` | Incoming SMS notification builder |
 | Shared DB (outside `smsModule`) | `data/local/AppDatabase.kt`, `di/DatabaseModule.kt` | Room DB v10 (`live_weather_db`) and DAO providers |
@@ -150,7 +150,6 @@ Hosted inside `AppDatabase` (`live_weather_db`, `version = 10`, `exportSchema = 
 | `sms_groups` | `id` (`String`) | PK only | `name`, `avatarUri`, `createdAtMillis` |
 | `sms_group_members` | `id` (`String`) | `groupId` (FK → `sms_groups.id`, `ON DELETE CASCADE`) | `displayName`, `phoneNumber`, `avatarUri` |
 | `sms_private_vault_config` | `id` (`Int = 0`) | Single-row config | `pinHash`, `isBiometricEnabled`, `securityQuestion`, `securityAnswerHash`, `recoveryEmail` |
-| `sms_after_call_reminders` | `id` (`String`) | `remindAtMillis` | `isTriggered` flag |
 
 ### Soft Delete & Retention
 - Conversations use soft trash (`isTrashed = 1`, `trashedAtMillis = <now>`).
@@ -204,7 +203,6 @@ sealed interface SmsResult<out T> {
 9. `GroupRepository` — observe, get, create, rename, add/remove members, delete, `sendGroupMessage`.
 10. `PrivateVaultRepository` — observe status, set/verify/clear PIN, biometric toggle, security question/answer, recovery email.
 11. `SmsSettingsRepository` — observe `SmsSettings`, toggle each preference, swipe actions, `resetToDefaults()`.
-12. `AfterCallReminderRepository` — observe, create, get by ID, mark triggered, delete.
 
 ### Backward Compatibility
 - Keep existing `UseCase` constructor signatures and `SmsModels` property names stable unless coordinated with the UI agent and approved by the TL.

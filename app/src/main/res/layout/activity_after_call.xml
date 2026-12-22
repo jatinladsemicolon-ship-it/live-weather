@@ -263,7 +263,7 @@
                     android:gravity="center"
                     android:orientation="horizontal"
                     android:paddingHorizontal="6dp"
-                    android:paddingVertical="12dp">
+                    android:paddingVertical="10dp">
 
                     <!-- Call -->
                     <LinearLayout
@@ -275,7 +275,7 @@
                         android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:paddingVertical="4dp">
+                        android:paddingTop="4dp">
 
                         <FrameLayout
                             android:layout_width="50dp"
@@ -291,15 +291,6 @@
                                 android:src="@drawable/ic_sms_call"
                                 app:tint="@color/sms_primary" />
                         </FrameLayout>
-
-                        <TextView
-                            style="@style/MediumDarkSmall"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="@string/contact_after_call_action_call" />
                     </LinearLayout>
 
                     <!-- Message -->
@@ -328,15 +319,6 @@
                                 android:src="@drawable/ic_sms_mark_read"
                                 app:tint="@color/primary" />
                         </FrameLayout>
-
-                        <TextView
-                            style="@style/MediumDarkSmall"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="@string/contact_after_call_message" />
                     </LinearLayout>
 
                     <!-- Save / Edit -->
@@ -367,15 +349,6 @@
                                 app:tint="@color/sms_avatar_purple" />
                         </FrameLayout>
 
-                        <TextView
-                            android:id="@+id/tvActionSaveLabel"
-                            style="@style/MediumDarkSmall"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="@string/contact_after_call_action_save" />
                     </LinearLayout>
 
                     <!-- More -->
@@ -405,14 +378,6 @@
                                 app:tint="@color/dark" />
                         </FrameLayout>
 
-                        <TextView
-                            style="@style/MediumDarkSmall"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="@string/contact_after_call_action_more" />
                     </LinearLayout>
                 </LinearLayout>
 

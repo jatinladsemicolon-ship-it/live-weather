@@ -9,27 +9,35 @@ import android.os.Bundle
 import android.provider.Settings
 import android.speech.RecognizerIntent
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.ScrollView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import androidx.core.widget.NestedScrollView
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewpager2.widget.ViewPager2
+import com.jaydippatel.common.extension.fadeVisible
+import com.jaydippatel.common.extension.popVisible
 import com.jaydippatel.common.presentation.base.BaseFragment
 import com.jaydippatel.liveweather.R
 import com.jaydippatel.liveweather.contactModule.presentation.profile.NumberProfileActivity
+import com.jaydippatel.liveweather.contactModule.presentation.search.DialerSearchActivity
 import com.jaydippatel.liveweather.databinding.FragmentTabContainerBinding
+import com.jaydippatel.liveweather.launcher.adapter.HomePagerAdapter
 import com.jaydippatel.liveweather.smsModule.core.DefaultSmsRoleHelper
 import com.jaydippatel.liveweather.smsModule.presentation.chat.ComposeActivity
 import com.jaydippatel.liveweather.smsModule.presentation.defaultrole.SetDefaultSmsActivity
 import com.jaydippatel.liveweather.smsModule.presentation.group.GroupChatActivity
+import com.jaydippatel.liveweather.smsModule.presentation.search.SearchMessagesActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -38,9 +46,11 @@ class RightDrawerFragment : BaseFragment<FragmentTabContainerBinding>() {
 
     private val viewModel: RightDrawerViewModel by viewModels()
     private var pageChangeCallback: ViewPager2.OnPageChangeCallback? = null
+    private var hasShownResultsCard = false
+    private var resultsHeightRetryCount = 0
 
     private val listAdapter = UnifiedSearchAdapter(
-        onContactClick = { contact ->
+        onContactClick = { contact: UnifiedSearchRow.Contact ->
             hideKeyboard()
             startActivity(
                 NumberProfileActivity.createIntent(
@@ -50,13 +60,23 @@ class RightDrawerFragment : BaseFragment<FragmentTabContainerBinding>() {
                 )
             )
         },
-        onConversationClick = { conversation ->
+        onConversationClick = { conversation: UnifiedSearchRow.Conversation ->
             hideKeyboard()
             openConversation(conversation.id, conversation.title, conversation.address)
         },
-        onMessageClick = { message ->
+        onMessageClick = { message: UnifiedSearchRow.Message ->
             hideKeyboard()
             openConversation(message.conversationId, message.address, message.address)
+        },
+        onShowMoreClick = { section ->
+            hideKeyboard()
+            openFullSearch(section)
+        },
+        onToggleSection = { section ->
+            viewModel.toggleSection(section)
+            binding.searchResultsCard.scrollSearchResults.postDelayed({
+                capResultsHeight()
+            }, 250L)
         }
     )
 
@@ -118,16 +138,29 @@ class RightDrawerFragment : BaseFragment<FragmentTabContainerBinding>() {
                 override fun onPageSelected(position: Int) {
                     tabIndicator.setCurrentPage(position)
                 }
+
+                override fun onPageScrollStateChanged(state: Int) {
+                    if (state == ViewPager2.SCROLL_STATE_DRAGGING && isSearchActive()) {
+                        clearSearch()
+                    }
+                }
             }
             pageChangeCallback = callback
             viewPager.registerOnPageChangeCallback(callback)
             tabIndicator.onTabClicked = { position ->
+                if (isSearchActive()) {
+                    clearSearch()
+                }
                 viewPager.setCurrentItem(position, true)
             }
 
             searchResultsCard.rvSearchResults.adapter = listAdapter
+            searchResultsCard.rvSearchResults.itemAnimator = null
+            searchResultsCard.scrollSearchBar.attach(searchResultsCard.scrollSearchResults)
             etSearch.doOnTextChanged { text, _, _, _ ->
-                viewModel.onQueryChanged(text?.toString().orEmpty())
+                val query = text?.toString().orEmpty()
+                updateSearchActions(query.isNotEmpty())
+                viewModel.onQueryChanged(query)
             }
             etSearch.setOnEditorActionListener { _, actionId, _ ->
                 if (actionId == EditorInfo.IME_ACTION_SEARCH) {
@@ -137,6 +170,7 @@ class RightDrawerFragment : BaseFragment<FragmentTabContainerBinding>() {
                     false
                 }
             }
+            btnSearchClear.setOnClickListener { clearSearch() }
             btnSearchMic.setOnClickListener { onMicClicked() }
             searchResultsCard.btnContactsPermission.setOnClickListener {
                 if (viewModel.uiState.value.contactsOpenSettings) {
@@ -162,11 +196,21 @@ class RightDrawerFragment : BaseFragment<FragmentTabContainerBinding>() {
         syncPermissions()
     }
 
+    override fun onPause() {
+        super.onPause()
+        view?.post {
+            if (shouldResetWhenLeavingDrawer()) {
+                resetDrawerUi()
+            }
+        }
+    }
+
     override fun onDestroyView() {
         pageChangeCallback?.let { binding.viewPager.unregisterOnPageChangeCallback(it) }
         pageChangeCallback = null
         binding.tabIndicator.onTabClicked = null
         binding.searchResultsCard.rvSearchResults.adapter = null
+        hasShownResultsCard = false
         super.onDestroyView()
     }
 
@@ -180,12 +224,13 @@ class RightDrawerFragment : BaseFragment<FragmentTabContainerBinding>() {
 
     private fun renderState(state: RightDrawerUiState) {
         with(binding.searchResultsCard) {
-            layoutSearchResultsCard.isVisible = state.showResultsCard
-            tvSearchLoading.isVisible = state.showResultsCard && state.isSearching
+            val keepPreviousResults = state.isSearching && hasShownResultsCard
+            val showCard = state.showResultsCard && (!state.isSearching || keepPreviousResults)
+            tvSearchLoading.isVisible = false
             layoutContactsPermission.isVisible =
-                state.showResultsCard && !state.hasContactsPermission
+                showCard && !state.isSearching && !state.hasContactsPermission
             layoutSmsPermission.isVisible =
-                state.showResultsCard && !state.hasSmsPermission
+                showCard && !state.isSearching && !state.hasSmsPermission
             btnContactsPermission.setText(
                 if (state.contactsOpenSettings) {
                     R.string.contact_call_log_permission_settings
@@ -200,32 +245,85 @@ class RightDrawerFragment : BaseFragment<FragmentTabContainerBinding>() {
                     R.string.contact_call_log_permission_allow
                 }
             )
-            val showList = state.showResultsCard &&
-                !state.isSearching &&
+            val showList = showCard &&
                 !state.isError &&
-                state.items.isNotEmpty()
+                state.items.isNotEmpty() &&
+                (!state.isSearching || keepPreviousResults)
+            val showEmpty = showCard && !state.isSearching && state.isEmpty
+            val showError = showCard && !state.isSearching && state.isError
             scrollSearchResults.isVisible = showList
-            tvSearchEmpty.isVisible = state.showResultsCard &&
-                !state.isSearching &&
-                state.isEmpty
-            tvSearchError.isVisible = state.showResultsCard &&
-                !state.isSearching &&
-                state.isError
-            listAdapter.submitList(state.items)
-            if (showList) {
-                capResultsHeight()
+            layoutSearchResultsScroll.isVisible = showList
+            if (!showList) {
+                scrollSearchBar.hideImmediately()
             }
+            tvSearchEmpty.isVisible = showEmpty
+            tvSearchError.isVisible = showError
+            if (!state.isSearching) {
+                listAdapter.updateHighlightQuery(state.query)
+                listAdapter.submitList(state.items) {
+                    if (showList) {
+                        capResultsHeight()
+                    }
+                    updateResultsCardVisibility(showCard)
+                }
+            } else {
+                updateResultsCardVisibility(showCard)
+            }
+        }
+    }
+
+    private fun updateResultsCardVisibility(showCard: Boolean) {
+        val card = binding.searchResultsCard.layoutSearchResultsCard
+        if (!showCard) {
+            hasShownResultsCard = false
+            card.animate().cancel()
+            card.fadeVisible(false)
+            card.updateLayoutParams { height = ViewGroup.LayoutParams.WRAP_CONTENT }
+            return
+        }
+
+        val firstShow = !hasShownResultsCard
+        hasShownResultsCard = true
+        card.updateLayoutParams { height = ViewGroup.LayoutParams.WRAP_CONTENT }
+        card.visibility = View.VISIBLE
+        if (firstShow) {
+            card.alpha = 0f
+            card.fadeVisible(true)
+        } else {
+            card.alpha = 1f
         }
     }
 
     private fun capResultsHeight() {
         val scrollView = binding.searchResultsCard.scrollSearchResults
-        scrollView.updateLayoutParams { height = ViewGroup.LayoutParams.WRAP_CONTENT }
-        scrollView.post {
-            val maxHeight = resources.getDimensionPixelSize(R.dimen.drawer_search_results_max_height)
-            if (scrollView.height > maxHeight) {
-                scrollView.updateLayoutParams { height = maxHeight }
+        if (!scrollView.isVisible) return
+        resultsHeightRetryCount = 0
+        scrollView.post { applyResultsHeightCap() }
+    }
+
+    private fun applyResultsHeightCap() {
+        val scrollView = binding.searchResultsCard.scrollSearchResults
+        if (!scrollView.isVisible) return
+        val content = scrollView.getChildAt(0) ?: return
+        val maxHeight = resources.getDimensionPixelSize(R.dimen.drawer_search_results_max_height)
+        val contentHeight = content.height.takeIf { it > 0 } ?: content.measuredHeight
+        if (contentHeight <= 0) {
+            if (resultsHeightRetryCount < RESULTS_HEIGHT_MAX_RETRIES) {
+                resultsHeightRetryCount++
+                scrollView.post { applyResultsHeightCap() }
             }
+            return
+        }
+        resultsHeightRetryCount = 0
+        val overflows = contentHeight > maxHeight
+        scrollView.updateLayoutParams {
+            height = if (overflows) maxHeight else ViewGroup.LayoutParams.WRAP_CONTENT
+        }
+        val scrollBar = binding.searchResultsCard.scrollSearchBar
+        if (overflows) {
+            scrollView.post { scrollBar.showTemporarily() }
+        } else {
+            scrollBar.hideImmediately()
         }
     }
 
@@ -267,6 +365,24 @@ class RightDrawerFragment : BaseFragment<FragmentTabContainerBinding>() {
         }
     }
 
+    private fun openFullSearch(section: UnifiedSearchSection) {
+        val query = viewModel.uiState.value.query
+        if (query.isBlank()) return
+        when (section) {
+            UnifiedSearchSection.CONTACTS -> {
+                startActivity(DialerSearchActivity.createIntent(requireContext(), query))
+            }
+            UnifiedSearchSection.CONVERSATIONS,
+            UnifiedSearchSection.MESSAGES -> {
+                if (!DefaultSmsRoleHelper(requireContext().applicationContext).isDefaultSmsApp()) {
+                    startActivity(Intent(requireContext(), SetDefaultSmsActivity::class.java))
+                    return
+                }
+                startActivity(SearchMessagesActivity.createIntent(requireContext(), query))
+            }
+        }
+    }
+
     private fun openConversation(conversationId: String, title: String, address: String) {
         if (!DefaultSmsRoleHelper(requireContext().applicationContext).isDefaultSmsApp()) {
             startActivity(Intent(requireContext(), SetDefaultSmsActivity::class.java))
@@ -301,6 +417,53 @@ class RightDrawerFragment : BaseFragment<FragmentTabContainerBinding>() {
         )
     }
 
+    private fun isSearchActive(): Boolean {
+        return binding.etSearch.hasFocus() || !binding.etSearch.text.isNullOrBlank()
+    }
+
+    private fun clearSearch() {
+        with(binding) {
+            etSearch.setText("")
+            etSearch.clearFocus()
+            updateSearchActions(hasQuery = false)
+        }
+        hideKeyboard()
+        updateResultsCardVisibility(false)
+    }
+
+    private fun updateSearchActions(hasQuery: Boolean) {
+        with(binding) {
+            btnSearchClear.popVisible(hasQuery)
+            btnSearchMic.popVisible(!hasQuery)
+        }
+    }
+
+    private fun shouldResetWhenLeavingDrawer(): Boolean {
+        val hostActivity = activity ?: return false
+        if (hostActivity.isChangingConfigurations) return false
+        val launcherPager = hostActivity.findViewById<ViewPager2>(R.id.viewPager) ?: return false
+        return launcherPager.currentItem != HomePagerAdapter.PAGE_APP_LIBRARY
+    }
+
+    private fun resetDrawerUi() {
+        if (view == null) return
+        clearSearch()
+        resetScrollPositions(binding.root)
+        binding.searchResultsCard.scrollSearchResults.scrollTo(0, 0)
+    }
+
+    private fun resetScrollPositions(view: View) {
+        when (view) {
+            is ScrollView -> view.scrollTo(0, 0)
+            is NestedScrollView -> view.scrollTo(0, 0)
+        }
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) {
+                resetScrollPositions(view.getChildAt(index))
+            }
+        }
+    }
+
     private fun hideKeyboard() {
         val focused = binding.etSearch
         focused.clearFocus()
@@ -317,5 +480,6 @@ class RightDrawerFragment : BaseFragment<FragmentTabContainerBinding>() {
 
     private companion object {
         const val GROUP_CONVERSATION_PREFIX = "group_"
+        const val RESULTS_HEIGHT_MAX_RETRIES = 5
     }
 }

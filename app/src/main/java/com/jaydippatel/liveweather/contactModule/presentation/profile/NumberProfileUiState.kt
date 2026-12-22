@@ -8,7 +8,8 @@ data class NumberProfileUiState(
     val isSaved: Boolean = false,
     val savedContactId: Long? = null,
     val isFavorite: Boolean = false,
-    val isBlocked: Boolean = false
+    val isBlocked: Boolean = false,
+    val photoUri: String? = null
 )
 
 sealed interface NumberProfileEvent {

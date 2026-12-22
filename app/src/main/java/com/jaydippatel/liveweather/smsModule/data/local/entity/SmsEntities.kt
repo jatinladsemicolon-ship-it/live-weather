@@ -200,19 +200,6 @@ data class PrivateVaultConfigEntity(
     val recoveryEmail: String? = null
 )
 
-@Entity(
-    tableName = "sms_after_call_reminders",
-    indices = [Index(value = ["remindAtMillis"])]
-)
-data class AfterCallReminderEntity(
-    @PrimaryKey val id: String,
-    val phoneNumber: String,
-    val title: String,
-    val remindAtMillis: Long,
-    val createdAtMillis: Long,
-    val isTriggered: Boolean = false
-)
-
 data class MessageWithAttachments(
     @Embedded val message: MessageEntity,
     @Relation(

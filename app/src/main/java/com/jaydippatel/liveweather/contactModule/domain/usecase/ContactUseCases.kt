@@ -156,8 +156,9 @@ class RecordCompletedCallUseCase @Inject constructor(
                 ContactError.ValidationError(ContactValidationFailureReason.EMPTY_PHONE_NUMBER)
             )
         }
+        val matchWindowMillis = RECENT_WINDOW_MILLIS + durationSeconds.coerceAtLeast(0L) * 1_000L
         repeat(SYSTEM_LOG_POLL_COUNT) { attempt ->
-            if (callLogRepository.hasRecentCallLog(trimmed, timestampMillis, RECENT_WINDOW_MILLIS)) {
+            if (callLogRepository.hasRecentCallLog(trimmed, timestampMillis, matchWindowMillis)) {
                 return ContactResult.Success(Unit)
             }
             if (attempt < SYSTEM_LOG_POLL_COUNT - 1) {

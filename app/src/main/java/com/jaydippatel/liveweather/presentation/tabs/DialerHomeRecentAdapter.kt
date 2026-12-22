@@ -49,7 +49,15 @@ class DialerHomeRecentAdapter(
         fun bind(item: RecentListItem.Call, isLast: Boolean) {
             current = item
             with(binding) {
-                tvCallTitle.text = item.title
+                tvCallTitle.text = if (item.callCount > 1) {
+                    root.context.getString(
+                        R.string.contact_search_recent_title_count,
+                        item.title,
+                        item.callCount
+                    )
+                } else {
+                    item.title
+                }
                 ivCallDirection.setImageResource(item.directionIconRes)
                 val context = root.context
                 val subtitle = if (item.detailPrefixRes != null) {

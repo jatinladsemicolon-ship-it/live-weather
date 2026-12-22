@@ -8,6 +8,7 @@ import android.telecom.CallAudioState
 import android.telecom.CallEndpoint
 import android.telecom.DisconnectCause
 import android.telecom.InCallService
+import com.jaydippatel.common.AppLogger
 import com.jaydippatel.liveweather.contactModule.core.ContactDispatcherProvider
 import com.jaydippatel.liveweather.contactModule.core.ContactTimeProvider
 import com.jaydippatel.liveweather.contactModule.domain.model.CallType
@@ -79,12 +80,23 @@ class CallService : InCallService() {
         super.onCallRemoved(call)
         call.unregisterCallback(callCallback)
         val number = call.details?.handle?.schemeSpecificPart.orEmpty()
+        val remainingCalls = callStateController.activeCalls.value.size
+        AppLogger.d(
+            AFTER_CALL_TAG,
+            "CallService.onCallRemoved number=$number remainingCallsBeforeRemove=$remainingCalls"
+        )
         recordCompletedCall(call, number)
         callStateController.onCallRemoved(call)
         if (callStateController.activeCalls.value.isEmpty()) {
+            AppLogger.d(AFTER_CALL_TAG, "CallService last call ended, launching after-call")
             stopForeground(STOP_FOREGROUND_REMOVE)
             callNotificationHelper.cancelCallNotification()
             launchAfterCallIfEnabled(number)
+        } else {
+            AppLogger.d(
+                AFTER_CALL_TAG,
+                "CallService skip after-call, other calls still active=${callStateController.activeCalls.value.size}"
+            )
         }
     }
 
@@ -93,7 +105,11 @@ class CallService : InCallService() {
         val details = call.details
         val now = timeProvider.nowMillis()
         val connectTime = details?.connectTimeMillis ?: 0L
+        val createdAt = details?.creationTimeMillis ?: 0L
         val connectedAt = callStateController.connectedAtMillis(call) ?: connectTime.takeIf { it > 0L }
+        val startedAt = createdAt.takeIf { it > 0L }
+            ?: connectedAt
+            ?: now
         val durationSeconds = if (connectedAt != null && connectedAt > 0L) {
             ((now - connectedAt) / 1000L).coerceAtLeast(0L)
         } else {
@@ -115,7 +131,7 @@ class CallService : InCallService() {
                 recordCompletedCallUseCase(
                     number = number,
                     type = type,
-                    timestampMillis = now,
+                    timestampMillis = startedAt,
                     durationSeconds = durationSeconds
                 )
             }
@@ -136,18 +152,38 @@ class CallService : InCallService() {
 
     private fun launchAfterCallIfEnabled(number: String) {
         serviceScope.launch {
-            val settings = runCatching { observeDialerSettingsUseCase().first() }.getOrNull()
-            if (settings?.afterCallEnabled != true) return@launch
+            val settingsResult = runCatching { observeDialerSettingsUseCase().first() }
+            val settings = settingsResult.getOrNull()
+            AppLogger.d(
+                AFTER_CALL_TAG,
+                "CallService after-call settings loaded=${settings != null} enabled=${settings?.afterCallEnabled} number=$number error=${settingsResult.exceptionOrNull()?.message}"
+            )
+            if (settings?.afterCallEnabled != true) {
+                AppLogger.d(AFTER_CALL_TAG, "CallService after-call skipped, setting disabled or missing")
+                return@launch
+            }
             withContext(dispatchers.main) {
-                runCatching {
-                    val intent = AfterCallActivity.createIntent(this@CallService, number).apply {
+                val launchResult = runCatching {
+                    val endedAt = timeProvider.nowMillis()
+                    val intent = AfterCallActivity.createIntent(
+                        context = this@CallService,
+                        number = number,
+                        endedAtMillis = endedAt
+                    ).apply {
                         addFlags(
                             Intent.FLAG_ACTIVITY_NEW_TASK or
                                 Intent.FLAG_ACTIVITY_CLEAR_TOP or
                                 Intent.FLAG_ACTIVITY_SINGLE_TOP
                         )
                     }
+                    AppLogger.d(
+                        AFTER_CALL_TAG,
+                        "CallService startActivity AfterCallActivity number=$number endedAt=$endedAt"
+                    )
                     startActivity(intent)
+                }
+                launchResult.exceptionOrNull()?.let { error ->
+                    AppLogger.e(AFTER_CALL_TAG, "CallService failed to start AfterCallActivity", error)
                 }
             }
         }
@@ -226,5 +262,6 @@ class CallService : InCallService() {
 
     private companion object {
         const val CALL_LOG_WRITE_DELAY_MS = 1_200L
+        const val AFTER_CALL_TAG = "AfterCall"
     }
 }

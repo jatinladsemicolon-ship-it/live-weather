@@ -19,6 +19,7 @@
     <dimen name="alarm_ring_stop_size">112dp</dimen>
     <dimen name="right_drawer_tools_bg_size">112dp</dimen>
     <dimen name="drawer_search_results_max_height">220dp</dimen>
+    <dimen name="profile_icon_size">40dp</dimen>
     <dimen name="tool_card_height">86dp</dimen>
     <dimen name="tool_card_margin">4dp</dimen>
     <dimen name="tool_icon_size">50dp</dimen>

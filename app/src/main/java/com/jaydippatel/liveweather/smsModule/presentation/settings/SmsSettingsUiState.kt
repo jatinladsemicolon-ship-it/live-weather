@@ -4,8 +4,7 @@ import androidx.annotation.StringRes
 
 data class SmsSettingsUiState(
     val isDefaultSms: Boolean = false,
-    val quickOtpEnabled: Boolean = true,
-    val afterCallEnabled: Boolean = false
+    val quickOtpEnabled: Boolean = true
 )
 
 sealed interface SmsSettingsEvent {

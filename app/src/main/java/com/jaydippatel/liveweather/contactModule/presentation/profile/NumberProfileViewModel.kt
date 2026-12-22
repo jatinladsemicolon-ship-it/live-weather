@@ -71,7 +71,8 @@ class NumberProfileViewModel @Inject constructor(
             val match = when (val result = searchContactsUseCase(number)) {
                 is ContactResult.Success -> result.data.firstOrNull { contact ->
                     PhoneNumberNormalizer.areEqual(contact.phoneNumber, number) ||
-                        contact.phoneNumber2?.let { PhoneNumberNormalizer.areEqual(it, number) } == true
+                        contact.phoneNumber2?.let { PhoneNumberNormalizer.areEqual(it, number) } == true ||
+                        contact.extraNumbers.any { PhoneNumberNormalizer.areEqual(it, number) }
                 }
                 is ContactResult.Error -> null
             }
@@ -80,7 +81,8 @@ class NumberProfileViewModel @Inject constructor(
                 it.copy(
                     isSaved = match != null,
                     savedContactId = match?.id,
-                    isFavorite = match?.isFavorite == true
+                    isFavorite = match?.isFavorite == true,
+                    photoUri = match?.photoUri?.takeIf { it.isNotBlank() }
                 )
             }
         }

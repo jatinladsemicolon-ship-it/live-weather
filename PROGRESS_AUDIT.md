@@ -142,7 +142,7 @@ UI agents can call these now. All live under `smsModule/domain/usecase` or `cont
 | `SyncMmsUseCase` | `(forceFull = false) -> SmsResult<SyncSummary>` | DONE | suspend | `MmsReceiver` worker only | UI must not invent MMS send |
 | `PurgeOldTrashedConversationsUseCase` | `(cutoffMillis) -> SmsResult<Int>` | DONE | suspend | None | Worker may call it. UI bin does not. |
 | `ObserveSmsSettingsUseCase` | `() -> Flow<SmsSettings>` | DONE | Flow | `SmsSettingsActivity` | Ready |
-| `UpdateSmsSettingsUseCase` | setters `setQuickOtpEnabled`, `setColoredAvatarsEnabled`, `setAfterCallEnabled`, `setDeliveryReportsEnabled`, `setAutoDeleteOtpEnabled`, `setSwipeLeftAction`, `setSwipeRightAction`, `resetToDefaults` -> `SmsResult<Unit>` | DONE | suspend | `SmsSettingsActivity` (partial) | Several rows ignore these and show “in progress”. |
+| `UpdateSmsSettingsUseCase` | setters `setQuickOtpEnabled`, `setColoredAvatarsEnabled`, `setDeliveryReportsEnabled`, `setAutoDeleteOtpEnabled`, `setSwipeLeftAction`, `setSwipeRightAction`, `resetToDefaults` -> `SmsResult<Unit>` | DONE | suspend | `SmsSettingsActivity` (partial) | Several rows ignore these and show “in progress”. |
 | `ObserveContactsUseCase` | `() -> Flow<List<Contact>>` | DONE | Flow | `ContactsFragment` | Ready |
 | `ObserveFavoriteContactsUseCase` | `() -> Flow<List<Contact>>` | DONE | Flow | `ContactsFragment` | Ready |
 | `SyncContactsUseCase` | `(force = false) -> ContactResult<List<Contact>>` | DONE | suspend | Dialer | Ready |
@@ -273,7 +273,7 @@ Add-contact from `ContactsFragment` and `NumberProfileActivity` opens the system
 | `BinMsgActivity` | `smsModule/presentation/recycle/RecycleBinActivity` | UNVERIFIED | Own layout `activity_sms_recycle_bin.xml`. Contact bin is a different activity. |
 | `StarredMessagesMsgActivity` | none | No | Star-from-chat exists. |
 | `BlockedConversationsMsgActivity` / `SpamBlockMsgActivity` | none | No | Block use cases exist. |
-| `AfterCallMsgActivity` / `AfterCallActivity` | none | No | Boolean setting only. |
+| `AfterCallMsgActivity` / `AfterCallActivity` | `contactModule/.../AfterCallActivity.kt` | Yes | Contact-module after-call screen. SMS after-call was removed. |
 | `OtpOverlayService` | `OtpExtractor` only | No | No overlay. |
 | `ImportExportContactActivity` | none | No | Not started. |
 | `QrCodeActivity` | none | No | Not started. |

@@ -20,7 +20,6 @@ import com.jaydippatel.liveweather.contactModule.data.local.entity.CachedContact
 import com.jaydippatel.liveweather.contactModule.data.local.entity.QuickCallResponseEntity
 import com.jaydippatel.liveweather.contactModule.data.local.entity.RecycledContactEntity
 import com.jaydippatel.liveweather.contactModule.data.local.entity.SpeedDialEntity
-import com.jaydippatel.liveweather.smsModule.data.local.dao.AfterCallReminderDao
 import com.jaydippatel.liveweather.smsModule.data.local.dao.BlockedKeywordDao
 import com.jaydippatel.liveweather.smsModule.data.local.dao.BlockedNumberDao
 import com.jaydippatel.liveweather.smsModule.data.local.dao.ConversationDao
@@ -30,7 +29,6 @@ import com.jaydippatel.liveweather.smsModule.data.local.dao.PrivateVaultDao
 import com.jaydippatel.liveweather.smsModule.data.local.dao.QuickMessageDao
 import com.jaydippatel.liveweather.smsModule.data.local.dao.ScheduledMessageDao
 import com.jaydippatel.liveweather.smsModule.data.local.dao.SyncCursorDao
-import com.jaydippatel.liveweather.smsModule.data.local.entity.AfterCallReminderEntity
 import com.jaydippatel.liveweather.smsModule.data.local.entity.AttachmentEntity
 import com.jaydippatel.liveweather.smsModule.data.local.entity.BlockedKeywordEntity
 import com.jaydippatel.liveweather.smsModule.data.local.entity.BlockedNumberEntity
@@ -73,8 +71,7 @@ import com.jaydippatel.liveweather.data.local.entity.WeatherForecastCacheEntity
         SpeedDialEntity::class,
         RecycledContactEntity::class,
         BlockedCallNumberEntity::class,
-        QuickCallResponseEntity::class,
-        AfterCallReminderEntity::class
+        QuickCallResponseEntity::class
     ],
     version = 10,
     exportSchema = false
@@ -100,7 +97,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun recycleBinDao(): RecycleBinDao
     abstract fun blockedCallNumberDao(): BlockedCallNumberDao
     abstract fun quickCallResponseDao(): QuickCallResponseDao
-    abstract fun afterCallReminderDao(): AfterCallReminderDao
 
     companion object {
         const val DATABASE_NAME = "live_weather_db"

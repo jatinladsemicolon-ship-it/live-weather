@@ -1,6 +1,7 @@
 package com.jaydippatel.liveweather.contactModule.presentation.dialer
 
 import com.jaydippatel.liveweather.R
+import com.jaydippatel.liveweather.contactModule.core.PhoneNumberNormalizer
 import com.jaydippatel.liveweather.contactModule.domain.model.CallLogEntry
 import com.jaydippatel.liveweather.contactModule.domain.model.CallType
 import java.text.SimpleDateFormat
@@ -40,11 +41,13 @@ object RecentCallMapper {
             val first = dayLogs.first()
             val label = dayLabel(first.timestampMillis, olderHeaderFormat)
             items += RecentListItem.Header(key = key, label = label)
-            dayLogs.forEachIndexed { index, entry ->
+            val groups = groupConsecutive(dayLogs)
+            groups.forEachIndexed { index, group ->
+                val entry = group.first()
                 val edge = when {
-                    dayLogs.size == 1 -> RecentCardEdge.SINGLE
+                    groups.size == 1 -> RecentCardEdge.SINGLE
                     index == 0 -> RecentCardEdge.TOP
-                    index == dayLogs.lastIndex -> RecentCardEdge.BOTTOM
+                    index == groups.lastIndex -> RecentCardEdge.BOTTOM
                     else -> RecentCardEdge.MIDDLE
                 }
                 val isToday = label is DayLabel.Today
@@ -67,11 +70,31 @@ object RecentCallMapper {
                     avatarLetter = avatarLetter(seed),
                     avatarColorRes = avatarColors[abs(seed.hashCode()) % avatarColors.size],
                     isBlocked = entry.type == CallType.BLOCKED,
-                    cardEdge = edge
+                    cardEdge = edge,
+                    callCount = group.size,
+                    groupedIds = group.map { it.id }
                 )
             }
         }
         return items
+    }
+
+    private fun groupConsecutive(logs: List<CallLogEntry>): List<List<CallLogEntry>> {
+        if (logs.isEmpty()) return emptyList()
+        val groups = mutableListOf<MutableList<CallLogEntry>>()
+        for (entry in logs) {
+            val current = groups.lastOrNull()
+            val previous = current?.lastOrNull()
+            if (previous != null &&
+                previous.type == entry.type &&
+                PhoneNumberNormalizer.areEqual(previous.number, entry.number)
+            ) {
+                current.add(entry)
+            } else {
+                groups += mutableListOf(entry)
+            }
+        }
+        return groups
     }
 
     private fun detailPrefix(type: CallType): Int? = when (type) {

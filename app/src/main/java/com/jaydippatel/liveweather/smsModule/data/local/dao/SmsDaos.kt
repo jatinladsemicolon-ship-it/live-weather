@@ -5,7 +5,6 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
-import com.jaydippatel.liveweather.smsModule.data.local.entity.AfterCallReminderEntity
 import com.jaydippatel.liveweather.smsModule.data.local.entity.AttachmentEntity
 import com.jaydippatel.liveweather.smsModule.data.local.entity.BlockedKeywordEntity
 import com.jaydippatel.liveweather.smsModule.data.local.entity.BlockedNumberEntity
@@ -388,22 +387,4 @@ interface PrivateVaultDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertConfig(config: PrivateVaultConfigEntity)
-}
-
-@Dao
-interface AfterCallReminderDao {
-    @Query("SELECT * FROM sms_after_call_reminders WHERE isTriggered = 0 ORDER BY remindAtMillis ASC")
-    fun observeReminders(): Flow<List<AfterCallReminderEntity>>
-
-    @Query("SELECT * FROM sms_after_call_reminders WHERE id = :id LIMIT 1")
-    suspend fun getById(id: String): AfterCallReminderEntity?
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsert(entity: AfterCallReminderEntity)
-
-    @Query("UPDATE sms_after_call_reminders SET isTriggered = 1 WHERE id = :id")
-    suspend fun markTriggered(id: String)
-
-    @Query("DELETE FROM sms_after_call_reminders WHERE id = :id")
-    suspend fun delete(id: String)
 }

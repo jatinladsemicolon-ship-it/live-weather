@@ -13,15 +13,8 @@ enum class UnifiedSearchPermission {
     SMS
 }
 
-sealed interface UnifiedSearchListItem {
+sealed interface UnifiedSearchRow {
     val stableId: String
-
-    data class Header(
-        val section: UnifiedSearchSection,
-        val count: Int
-    ) : UnifiedSearchListItem {
-        override val stableId: String = "header_${section.name}"
-    }
 
     data class Contact(
         val id: Long,
@@ -30,7 +23,7 @@ sealed interface UnifiedSearchListItem {
         val photoUri: String?,
         val avatarLetter: String,
         @ColorRes val avatarColorRes: Int
-    ) : UnifiedSearchListItem {
+    ) : UnifiedSearchRow {
         override val stableId: String = "contact_$id"
     }
 
@@ -43,7 +36,7 @@ sealed interface UnifiedSearchListItem {
         val photoUri: String?,
         val avatarLetter: String,
         @ColorRes val avatarColorRes: Int
-    ) : UnifiedSearchListItem {
+    ) : UnifiedSearchRow {
         override val stableId: String = "conversation_$id"
     }
 
@@ -55,9 +48,19 @@ sealed interface UnifiedSearchListItem {
         val timeText: String,
         val avatarLetter: String,
         @ColorRes val avatarColorRes: Int
-    ) : UnifiedSearchListItem {
+    ) : UnifiedSearchRow {
         override val stableId: String = "message_$id"
     }
+}
+
+data class UnifiedSearchSectionItem(
+    val section: UnifiedSearchSection,
+    val count: Int,
+    val showMore: Boolean,
+    val isExpanded: Boolean,
+    val rows: List<UnifiedSearchRow>
+) {
+    val stableId: String = "section_${section.name}"
 }
 
 data class RightDrawerUiState(
@@ -67,7 +70,7 @@ data class RightDrawerUiState(
     val contactsOpenSettings: Boolean = false,
     val hasSmsPermission: Boolean = false,
     val smsOpenSettings: Boolean = false,
-    val items: List<UnifiedSearchListItem> = emptyList(),
+    val items: List<UnifiedSearchSectionItem> = emptyList(),
     val isEmpty: Boolean = false,
     val isError: Boolean = false
 ) {

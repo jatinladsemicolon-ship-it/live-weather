@@ -1,7 +1,6 @@
 package com.jaydippatel.liveweather.smsModule.domain.repository
 
 import com.jaydippatel.liveweather.smsModule.core.SmsResult
-import com.jaydippatel.liveweather.smsModule.domain.model.AfterCallReminder
 import com.jaydippatel.liveweather.smsModule.domain.model.Attachment
 import com.jaydippatel.liveweather.smsModule.domain.model.BlockedContact
 import com.jaydippatel.liveweather.smsModule.domain.model.BlockedKeyword
@@ -161,22 +160,9 @@ interface SmsSettingsRepository {
     fun observeSettings(): Flow<SmsSettings>
     suspend fun setQuickOtpEnabled(enabled: Boolean): SmsResult<Unit>
     suspend fun setColoredAvatarsEnabled(enabled: Boolean): SmsResult<Unit>
-    suspend fun setAfterCallEnabled(enabled: Boolean): SmsResult<Unit>
     suspend fun setDeliveryReportsEnabled(enabled: Boolean): SmsResult<Unit>
     suspend fun setAutoDeleteOtpEnabled(enabled: Boolean): SmsResult<Unit>
     suspend fun setSwipeLeftAction(action: SmsSwipeAction): SmsResult<Unit>
     suspend fun setSwipeRightAction(action: SmsSwipeAction): SmsResult<Unit>
     suspend fun resetToDefaults(): SmsResult<Unit>
-}
-
-interface AfterCallReminderRepository {
-    fun observeReminders(): Flow<List<AfterCallReminder>>
-    suspend fun createReminder(
-        phoneNumber: String,
-        title: String,
-        remindAtMillis: Long
-    ): SmsResult<AfterCallReminder>
-    suspend fun getReminderById(id: String): AfterCallReminder?
-    suspend fun markTriggered(id: String)
-    suspend fun deleteReminder(id: String): SmsResult<Unit>
 }

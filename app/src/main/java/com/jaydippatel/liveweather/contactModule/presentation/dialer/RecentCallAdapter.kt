@@ -60,7 +60,7 @@ class RecentCallAdapter(
                 item,
                 item.id == expandedCallId && !selectionMode,
                 selectionMode,
-                item.id in selectedIds
+                item.groupedIds.all { it in selectedIds }
             )
         }
     }
@@ -89,7 +89,7 @@ class RecentCallAdapter(
         if (payloads.contains(PAYLOAD_SELECTION) && holder is CallViewHolder) {
             val item = getItem(position)
             if (item is RecentListItem.Call) {
-                holder.bindSelection(selectionMode, item.id in selectedIds)
+                holder.bindSelection(selectionMode, item.groupedIds.all { it in selectedIds })
                 return
             }
         }
@@ -160,6 +160,15 @@ class RecentCallAdapter(
                 current?.let(onStartSelection)
                 true
             }
+            binding.layoutAvatar.setOnClickListener {
+                current?.let { call ->
+                    if (isSelectionMode()) onToggleSelection(call) else onOpenProfile(call)
+                }
+            }
+            binding.layoutAvatar.setOnLongClickListener {
+                current?.let(onStartSelection)
+                true
+            }
             binding.actionHistory.setOnClickListener {
                 current?.let(onOpenHistory)
             }
@@ -203,7 +212,15 @@ class RecentCallAdapter(
                         RecentCardEdge.BOTTOM -> R.drawable.bg_contact_recent_bottom
                     }
                 )
-                tvCallTitle.text = item.title
+                tvCallTitle.text = if (item.callCount > 1) {
+                    root.context.getString(
+                        R.string.contact_search_recent_title_count,
+                        item.title,
+                        item.callCount
+                    )
+                } else {
+                    item.title
+                }
                 ivCallDirection.setImageResource(item.directionIconRes)
                 val context = root.context
                 val subtitle = if (item.detailPrefixRes != null) {

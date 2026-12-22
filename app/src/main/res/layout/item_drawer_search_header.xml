@@ -1,11 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/tvHeaderTitle"
-    style="@style/SemiBoldTextMediumX"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingHorizontal="16dp"
-    android:paddingTop="12dp"
-    android:paddingBottom="6dp"
-    tools:text="Contacts (3)" />
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:layout_marginTop="2dp">
+
+    <TextView
+        android:id="@+id/tvHeaderTitle"
+        style="@style/MediumTextMediumX"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        tools:text="Contacts (5)" />
+
+    <TextView
+        android:id="@+id/tvShowMore"
+        style="@style/MediumPrimaryMedium"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:minHeight="40dp"
+        android:paddingStart="12dp"
+        android:text="@string/drawer_search_show_more"
+        android:textColor="@color/primary"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
+    <ImageView
+        android:id="@+id/btnToggleSection"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:clickable="true"
+        android:contentDescription="@string/drawer_search_toggle_section"
+        android:focusable="true"
+        android:padding="10dp"
+        android:src="@drawable/ic_chevron_down"
+        app:tint="@color/icon_secondary" />
+
+</LinearLayout>

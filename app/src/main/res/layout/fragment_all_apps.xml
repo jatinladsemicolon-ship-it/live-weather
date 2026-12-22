@@ -57,6 +57,7 @@
             android:contentDescription="@null"
             android:focusable="true"
             android:padding="@dimen/_5sdp"
+            android:visibility="gone"
             tools:visibility="visible"
             app:srcCompat="@drawable/ic_clear_search"
             app:tint="#94A3B8"

@@ -22,6 +22,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.jaydippatel.common.extension.popVisible
 import com.jaydippatel.liveweather.R
 import com.jaydippatel.liveweather.launcher.adapter.IconGridAdapter
 import com.jaydippatel.liveweather.launcher.config.launcherConfig
@@ -429,7 +430,7 @@ class AppDrawerFragment : Fragment() {
         val isSearchEmpty = trimmedQuery.isEmpty()
         val isSearchFocused = b.etSearchApps.hasFocus()
 
-        b.btnClearSearch.isVisible = isSearchFocused || !isSearchEmpty
+        b.btnClearSearch.popVisible(isSearchFocused || !isSearchEmpty)
 
         when {
             isSearchEmpty && !isSearchFocused -> {

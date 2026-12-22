@@ -27,36 +27,43 @@ class UnifiedSearchMapper @Inject constructor() {
         result: UnifiedSearchResult,
         includeContacts: Boolean,
         includeSms: Boolean,
+        collapsedSections: Set<UnifiedSearchSection> = emptySet(),
         nowMillis: Long = System.currentTimeMillis()
-    ): List<UnifiedSearchListItem> {
-        val items = mutableListOf<UnifiedSearchListItem>()
+    ): List<UnifiedSearchSectionItem> {
+        val items = mutableListOf<UnifiedSearchSectionItem>()
         if (includeContacts && result.contacts.isNotEmpty()) {
-            items += UnifiedSearchListItem.Header(
+            items += UnifiedSearchSectionItem(
                 section = UnifiedSearchSection.CONTACTS,
-                count = result.contacts.size
+                count = result.contacts.size,
+                showMore = result.contacts.size > MAX_PREVIEW_RESULTS,
+                isExpanded = UnifiedSearchSection.CONTACTS !in collapsedSections,
+                rows = result.contacts.take(MAX_PREVIEW_RESULTS).map(::mapContact)
             )
-            items += result.contacts.map(::mapContact)
         }
         if (includeSms && result.conversations.isNotEmpty()) {
-            items += UnifiedSearchListItem.Header(
+            items += UnifiedSearchSectionItem(
                 section = UnifiedSearchSection.CONVERSATIONS,
-                count = result.conversations.size
+                count = result.conversations.size,
+                showMore = result.conversations.size > MAX_PREVIEW_RESULTS,
+                isExpanded = UnifiedSearchSection.CONVERSATIONS !in collapsedSections,
+                rows = result.conversations.take(MAX_PREVIEW_RESULTS).map { mapConversation(it, nowMillis) }
             )
-            items += result.conversations.map { mapConversation(it, nowMillis) }
         }
         if (includeSms && result.messages.isNotEmpty()) {
-            items += UnifiedSearchListItem.Header(
+            items += UnifiedSearchSectionItem(
                 section = UnifiedSearchSection.MESSAGES,
-                count = result.messages.size
+                count = result.messages.size,
+                showMore = result.messages.size > MAX_PREVIEW_RESULTS,
+                isExpanded = UnifiedSearchSection.MESSAGES !in collapsedSections,
+                rows = result.messages.take(MAX_PREVIEW_RESULTS).map { mapMessage(it, nowMillis) }
             )
-            items += result.messages.map { mapMessage(it, nowMillis) }
         }
         return items
     }
 
-    private fun mapContact(contact: SearchContact): UnifiedSearchListItem.Contact {
+    private fun mapContact(contact: SearchContact): UnifiedSearchRow.Contact {
         val name = contact.name.ifBlank { contact.phoneNumber }
-        return UnifiedSearchListItem.Contact(
+        return UnifiedSearchRow.Contact(
             id = contact.id,
             name = name,
             number = contact.phoneNumber,
@@ -69,9 +76,9 @@ class UnifiedSearchMapper @Inject constructor() {
     private fun mapConversation(
         conversation: SearchConversation,
         nowMillis: Long
-    ): UnifiedSearchListItem.Conversation {
+    ): UnifiedSearchRow.Conversation {
         val title = conversation.title.ifBlank { conversation.address }
-        return UnifiedSearchListItem.Conversation(
+        return UnifiedSearchRow.Conversation(
             id = conversation.id,
             title = title,
             address = conversation.address,
@@ -86,9 +93,9 @@ class UnifiedSearchMapper @Inject constructor() {
     private fun mapMessage(
         message: SearchMessage,
         nowMillis: Long
-    ): UnifiedSearchListItem.Message {
+    ): UnifiedSearchRow.Message {
         val title = message.address.ifBlank { message.body }
-        return UnifiedSearchListItem.Message(
+        return UnifiedSearchRow.Message(
             id = message.id,
             conversationId = message.conversationId,
             address = message.address,
@@ -97,6 +104,10 @@ class UnifiedSearchMapper @Inject constructor() {
             avatarLetter = avatarLetter(title),
             avatarColorRes = avatarColor(message.conversationId.ifBlank { title })
         )
+    }
+
+    companion object {
+        const val MAX_PREVIEW_RESULTS = 3
     }
 
     private fun avatarLetter(value: String): String {

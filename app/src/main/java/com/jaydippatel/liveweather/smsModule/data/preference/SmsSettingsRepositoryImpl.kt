@@ -44,7 +44,6 @@ class SmsSettingsRepositoryImpl @Inject constructor(
                 SmsSettings(
                     quickOtpEnabled = prefs[KEY_QUICK_OTP] ?: true,
                     coloredAvatarsEnabled = prefs[KEY_COLORED_AVATARS] ?: true,
-                    afterCallEnabled = prefs[KEY_AFTER_CALL] ?: false,
                     deliveryReportsEnabled = prefs[KEY_DELIVERY_REPORTS] ?: false,
                     autoDeleteOtpEnabled = prefs[KEY_AUTO_DELETE_OTP] ?: false,
                     swipeLeftAction = parseSwipeAction(prefs[KEY_SWIPE_LEFT], SmsSwipeAction.DELETE),
@@ -59,9 +58,6 @@ class SmsSettingsRepositoryImpl @Inject constructor(
 
     override suspend fun setColoredAvatarsEnabled(enabled: Boolean): SmsResult<Unit> =
         updatePref { it[KEY_COLORED_AVATARS] = enabled }
-
-    override suspend fun setAfterCallEnabled(enabled: Boolean): SmsResult<Unit> =
-        updatePref { it[KEY_AFTER_CALL] = enabled }
 
     override suspend fun setDeliveryReportsEnabled(enabled: Boolean): SmsResult<Unit> =
         updatePref { it[KEY_DELIVERY_REPORTS] = enabled }
@@ -93,7 +89,6 @@ class SmsSettingsRepositoryImpl @Inject constructor(
     private companion object {
         val KEY_QUICK_OTP = booleanPreferencesKey("pref_quick_otp_enabled")
         val KEY_COLORED_AVATARS = booleanPreferencesKey("pref_colored_avatars_enabled")
-        val KEY_AFTER_CALL = booleanPreferencesKey("pref_after_call_enabled")
         val KEY_DELIVERY_REPORTS = booleanPreferencesKey("pref_delivery_reports_enabled")
         val KEY_AUTO_DELETE_OTP = booleanPreferencesKey("pref_auto_delete_otp_enabled")
         val KEY_SWIPE_LEFT = stringPreferencesKey("pref_swipe_left_action")

@@ -3,6 +3,7 @@ package com.jaydippatel.liveweather.presentation.tabs
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jaydippatel.liveweather.searchModule.core.SearchOutcome
+import com.jaydippatel.liveweather.searchModule.domain.model.UnifiedSearchResult
 import com.jaydippatel.liveweather.searchModule.domain.usecase.UnifiedSearchUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -24,11 +25,15 @@ class RightDrawerViewModel @Inject constructor(
     val uiState: StateFlow<RightDrawerUiState> = _uiState.asStateFlow()
 
     private var searchJob: Job? = null
+    private var lastResult: UnifiedSearchResult? = null
+    private val collapsedSections = mutableSetOf<UnifiedSearchSection>()
 
     fun onQueryChanged(rawQuery: String) {
         val query = rawQuery.trim()
         searchJob?.cancel()
         if (query.isEmpty()) {
+            lastResult = null
+            collapsedSections.clear()
             _uiState.update {
                 it.copy(
                     query = "",
@@ -39,6 +44,10 @@ class RightDrawerViewModel @Inject constructor(
                 )
             }
             return
+        }
+
+        if (query != _uiState.value.query) {
+            collapsedSections.clear()
         }
 
         _uiState.update {
@@ -76,27 +85,21 @@ class RightDrawerViewModel @Inject constructor(
         }
     }
 
+    fun toggleSection(section: UnifiedSearchSection) {
+        if (!collapsedSections.add(section)) {
+            collapsedSections.remove(section)
+        }
+        publishMappedResults()
+    }
+
     private suspend fun runSearch(query: String) {
         when (val outcome = unifiedSearchUseCase(query)) {
             is SearchOutcome.Success -> {
-                val state = _uiState.value
-                val items = mapper.map(
-                    result = outcome.data,
-                    includeContacts = state.hasContactsPermission,
-                    includeSms = state.hasSmsPermission
-                )
-                _uiState.update {
-                    it.copy(
-                        isSearching = false,
-                        items = items,
-                        isEmpty = items.isEmpty() &&
-                            it.hasContactsPermission &&
-                            it.hasSmsPermission,
-                        isError = false
-                    )
-                }
+                lastResult = outcome.data
+                publishMappedResults(isSearching = false, isError = false)
             }
             is SearchOutcome.Error -> {
+                lastResult = null
                 _uiState.update {
                     it.copy(
                         isSearching = false,
@@ -106,6 +109,30 @@ class RightDrawerViewModel @Inject constructor(
                     )
                 }
             }
+        }
+    }
+
+    private fun publishMappedResults(
+        isSearching: Boolean = _uiState.value.isSearching,
+        isError: Boolean = _uiState.value.isError
+    ) {
+        val result = lastResult ?: return
+        val state = _uiState.value
+        val items = mapper.map(
+            result = result,
+            includeContacts = state.hasContactsPermission,
+            includeSms = state.hasSmsPermission,
+            collapsedSections = collapsedSections
+        )
+        _uiState.update {
+            it.copy(
+                isSearching = isSearching,
+                items = items,
+                isEmpty = items.isEmpty() &&
+                    it.hasContactsPermission &&
+                    it.hasSmsPermission,
+                isError = isError
+            )
         }
     }
 

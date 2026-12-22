@@ -28,6 +28,7 @@ import com.jaydippatel.common.extension.areUiAnimatorsEnabled
 import com.jaydippatel.common.extension.hideDialogCard
 import com.jaydippatel.common.extension.prepareDialogCardEnter
 import com.jaydippatel.common.extension.showDialogCard
+import com.jaydippatel.common.AppLogger
 import com.jaydippatel.common.presentation.base.BaseActivity
 import com.jaydippatel.common.presentation.dialog.GenericDialog
 import com.jaydippatel.liveweather.R
@@ -77,6 +78,10 @@ class AfterCallActivity : BaseActivity<ActivityAfterCallBinding>() {
     override fun isLightNavigationBar(): Boolean = false
 
     override fun onCreated(savedInstanceState: Bundle?) {
+        AppLogger.d(
+            AFTER_CALL_TAG,
+            "AfterCallActivity.onCreated number=${intent.getStringExtra(EXTRA_NUMBER)} endedAt=${intent.getLongExtra(EXTRA_ENDED_AT, 0L)} restored=${savedInstanceState != null}"
+        )
         setupViews()
         observeViewModel()
         hideUntilReady()
@@ -114,6 +119,7 @@ class AfterCallActivity : BaseActivity<ActivityAfterCallBinding>() {
     }
 
     private fun renderState(state: AfterCallUiState) {
+        AppLogger.d(AFTER_CALL_TAG, "AfterCallActivity.renderState state=${state::class.java.simpleName}")
         with(binding) {
             layoutLoading.isVisible = false
             layoutEmpty.isVisible = false
@@ -137,9 +143,6 @@ class AfterCallActivity : BaseActivity<ActivityAfterCallBinding>() {
             bindAvatar(content)
 
             val isSaved = content.savedContactId != null && content.savedContactId > 0L
-            tvActionSaveLabel.setText(
-                if (isSaved) R.string.contact_after_call_action_edit else R.string.contact_after_call_action_save
-            )
             ivActionSave.setImageResource(
                 if (isSaved) R.drawable.ic_contact_person else R.drawable.ic_sms_user_add
             )
@@ -155,7 +158,10 @@ class AfterCallActivity : BaseActivity<ActivityAfterCallBinding>() {
         when (event) {
             is AfterCallEvent.ShowMessage -> showSnackbar(getString(event.messageRes))
             is AfterCallEvent.PlaceCall -> placeOutgoingCall(event.number)
-            AfterCallEvent.Close -> finish()
+            AfterCallEvent.Close -> {
+                AppLogger.d(AFTER_CALL_TAG, "AfterCallActivity received Close, finishing without showing card")
+                finish()
+            }
         }
     }
 
@@ -370,6 +376,7 @@ class AfterCallActivity : BaseActivity<ActivityAfterCallBinding>() {
     }
 
     private fun hideUntilReady() {
+        AppLogger.d(AFTER_CALL_TAG, "AfterCallActivity hideUntilReady, card kept invisible until content")
         with(binding) {
             rootAfterCall.alpha = 0f
             cardAfterCall.prepareDialogCardEnter()
@@ -380,6 +387,7 @@ class AfterCallActivity : BaseActivity<ActivityAfterCallBinding>() {
     private fun playEnterAnimation() {
         if (hasPlayedEnter) return
         hasPlayedEnter = true
+        AppLogger.d(AFTER_CALL_TAG, "AfterCallActivity playEnterAnimation, showing after-call card")
         with(binding) {
             if (!cardAfterCall.areUiAnimatorsEnabled()) {
                 rootAfterCall.alpha = 1f
@@ -399,6 +407,7 @@ class AfterCallActivity : BaseActivity<ActivityAfterCallBinding>() {
     private fun dismissAfterCall() {
         if (isClosing) return
         isClosing = true
+        AppLogger.d(AFTER_CALL_TAG, "AfterCallActivity dismissAfterCall")
         with(binding) {
             if (!cardAfterCall.areUiAnimatorsEnabled()) {
                 finish()
@@ -416,12 +425,21 @@ class AfterCallActivity : BaseActivity<ActivityAfterCallBinding>() {
 
     companion object {
         const val EXTRA_NUMBER = "extra_after_call_number"
+        const val EXTRA_ENDED_AT = "extra_after_call_ended_at"
         private const val TAG_BLOCK_DIALOG = "tag_after_call_block"
+        private const val AFTER_CALL_TAG = "AfterCall"
 
-        fun createIntent(context: Context, number: String? = null): Intent {
+        fun createIntent(
+            context: Context,
+            number: String? = null,
+            endedAtMillis: Long = 0L
+        ): Intent {
             return Intent(context, AfterCallActivity::class.java).apply {
                 if (!number.isNullOrBlank()) {
                     putExtra(EXTRA_NUMBER, number)
+                }
+                if (endedAtMillis > 0L) {
+                    putExtra(EXTRA_ENDED_AT, endedAtMillis)
                 }
             }
         }

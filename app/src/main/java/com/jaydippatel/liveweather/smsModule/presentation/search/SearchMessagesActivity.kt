@@ -1,5 +1,7 @@
 package com.jaydippatel.liveweather.smsModule.presentation.search
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.inputmethod.EditorInfo
@@ -34,6 +36,14 @@ class SearchMessagesActivity : BaseActivity<ActivitySmsSearchBinding>() {
         setupToolbar()
         setupQuery()
         observeViewModel()
+        applyInitialQuery()
+    }
+
+    private fun applyInitialQuery() {
+        val query = intent.getStringExtra(EXTRA_QUERY).orEmpty()
+        if (query.isBlank()) return
+        binding.etQuery.setText(query)
+        binding.etQuery.setSelection(query.length)
     }
 
     private fun setupList() {
@@ -121,7 +131,14 @@ class SearchMessagesActivity : BaseActivity<ActivitySmsSearchBinding>() {
         }
     }
 
-    private companion object {
-        const val GROUP_CONVERSATION_PREFIX = "group_"
+    companion object {
+        const val EXTRA_QUERY = "extra_query"
+        private const val GROUP_CONVERSATION_PREFIX = "group_"
+
+        fun createIntent(context: Context, query: String): Intent {
+            return Intent(context, SearchMessagesActivity::class.java).apply {
+                putExtra(EXTRA_QUERY, query)
+            }
+        }
     }
 }

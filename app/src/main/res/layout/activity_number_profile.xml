@@ -40,19 +40,34 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/btnBack" />
 
-    <ImageView
-        android:id="@+id/ivAvatar"
+    <FrameLayout
+        android:id="@+id/layoutAvatar"
         android:layout_width="72dp"
         android:layout_height="72dp"
         android:layout_marginTop="12dp"
-        android:background="@drawable/bg_contact_profile_avatar"
-        android:contentDescription="@string/contact_avatar_cd"
-        android:padding="16dp"
-        android:src="@drawable/ic_sms_avatar_person"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnBack"
-        app:tint="@color/white" />
+        app:layout_constraintTop_toBottomOf="@id/btnBack">
+
+        <TextView
+            android:id="@+id/tvAvatarLetter"
+            style="@style/SemiBoldWhiteLarge"
+            android:textSize="32sp"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_contact_profile_avatar"
+            android:gravity="center"
+            tools:text="A" />
+
+        <ImageView
+            android:id="@+id/ivAvatar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/contact_avatar_cd"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            tools:visibility="gone" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tvNumberTitle"
@@ -64,7 +79,7 @@
         android:gravity="center"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/ivAvatar"
+        app:layout_constraintTop_toBottomOf="@id/layoutAvatar"
         tools:text="Emma Wilson" />
 
     <TextView

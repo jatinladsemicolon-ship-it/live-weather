@@ -121,7 +121,7 @@ class AndroidCallLogDataSource @Inject constructor(
         aroundTimestampMillis: Long,
         windowMillis: Long
     ): Boolean = withContext(dispatchers.io) {
-        if (!hasPermission(Manifest.permission.READ_CALL_LOG)) return@withContext false
+        if (!hasPermission(Manifest.permission.READ_CALL_LOG)) return@withContext true
         val recent = queryCallLogs(selection = null, selectionArgs = null, limit = 40)
         recent.any { entry ->
             PhoneNumberNormalizer.areEqual(entry.number, number) &&

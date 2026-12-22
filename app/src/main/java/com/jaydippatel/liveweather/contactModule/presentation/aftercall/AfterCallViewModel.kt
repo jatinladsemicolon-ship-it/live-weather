@@ -3,6 +3,7 @@ package com.jaydippatel.liveweather.contactModule.presentation.aftercall
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jaydippatel.common.AppLogger
 import com.jaydippatel.liveweather.R
 import com.jaydippatel.liveweather.contactModule.core.ContactResult
 import com.jaydippatel.liveweather.contactModule.domain.model.AfterCallSummary
@@ -41,6 +42,8 @@ class AfterCallViewModel @Inject constructor(
 
     private val requestedNumber: String? =
         savedStateHandle.get<String>(AfterCallActivity.EXTRA_NUMBER)
+    private val requestedEndedAt: Long =
+        savedStateHandle.get<Long>(AfterCallActivity.EXTRA_ENDED_AT) ?: 0L
 
     private val _uiState = MutableStateFlow<AfterCallUiState>(AfterCallUiState.Loading)
     val uiState: StateFlow<AfterCallUiState> = _uiState.asStateFlow()
@@ -51,6 +54,10 @@ class AfterCallViewModel @Inject constructor(
     private var loadJob: Job? = null
 
     init {
+        AppLogger.d(
+            AFTER_CALL_TAG,
+            "AfterCallViewModel init number=$requestedNumber endedAt=$requestedEndedAt"
+        )
         load()
     }
 
@@ -108,10 +115,18 @@ class AfterCallViewModel @Inject constructor(
             }
             val summary = loadSummaryWithRetry()
             if (summary == null) {
-                if (_uiState.value is AfterCallUiState.Content) return@launch
+                if (_uiState.value is AfterCallUiState.Content) {
+                    AppLogger.d(AFTER_CALL_TAG, "AfterCallViewModel no fresh summary, keeping existing content")
+                    return@launch
+                }
+                AppLogger.d(AFTER_CALL_TAG, "AfterCallViewModel no fresh summary after retries, closing")
                 _events.emit(AfterCallEvent.Close)
                 return@launch
             }
+            AppLogger.d(
+                AFTER_CALL_TAG,
+                "AfterCallViewModel fresh summary number=${summary.number} type=${summary.type} duration=${summary.durationSeconds} timestamp=${summary.timestampMillis}"
+            )
             val normalizedKey = normalizeKey(summary.number)
             val savedContact = if (normalizedKey.isNotEmpty()) {
                 observeContactsUseCase().firstOrNull()?.firstOrNull { contact ->
@@ -134,10 +149,7 @@ class AfterCallViewModel @Inject constructor(
                 false
             }
             val recentLogs = if (summary.number.isNotBlank()) {
-                when (val history = getContactCallHistoryUseCase(summary.number, limit = MAX_RECENT_LOGS)) {
-                    is ContactResult.Success -> history.data.take(MAX_RECENT_LOGS).map { it.toHistoryRow() }
-                    is ContactResult.Error -> emptyList()
-                }
+                loadFreshHistory(summary)
             } else {
                 emptyList()
             }
@@ -153,16 +165,51 @@ class AfterCallViewModel @Inject constructor(
 
     private suspend fun loadSummaryWithRetry(): AfterCallSummary? {
         repeat(CALL_LOG_RETRY_COUNT) { attempt ->
-            val summary = when (val result = loadAfterCallUseCase(requestedNumber)) {
+            val result = loadAfterCallUseCase(requestedNumber)
+            val summary = when (result) {
                 is ContactResult.Success -> result.data
-                is ContactResult.Error -> null
+                is ContactResult.Error -> {
+                    AppLogger.d(AFTER_CALL_TAG, "AfterCallViewModel summary read error=${result.error}")
+                    null
+                }
             }
-            if (summary != null) return summary
+            val fresh = summary != null && isFreshCall(summary.timestampMillis, summary.durationSeconds)
+            AppLogger.d(
+                AFTER_CALL_TAG,
+                "AfterCallViewModel summary attempt=${attempt + 1}/$CALL_LOG_RETRY_COUNT found=${summary != null} fresh=$fresh timestamp=${summary?.timestampMillis} duration=${summary?.durationSeconds}"
+            )
+            if (fresh) {
+                return summary
+            }
             if (attempt < CALL_LOG_RETRY_COUNT - 1) {
                 delay(CALL_LOG_RETRY_DELAY_MS)
             }
         }
         return null
+    }
+
+    private suspend fun loadFreshHistory(summary: AfterCallSummary): List<AfterCallHistoryRow> {
+        repeat(CALL_LOG_RETRY_COUNT) { attempt ->
+            val logs = when (val history = getContactCallHistoryUseCase(summary.number, limit = MAX_RECENT_LOGS)) {
+                is ContactResult.Success -> history.data
+                is ContactResult.Error -> emptyList()
+            }
+            val newest = logs.firstOrNull()
+            if (newest != null && isFreshCall(newest.timestampMillis, newest.durationSeconds)) {
+                return logs.take(MAX_RECENT_LOGS).map { it.toHistoryRow() }
+            }
+            if (attempt < CALL_LOG_RETRY_COUNT - 1) {
+                delay(CALL_LOG_RETRY_DELAY_MS)
+            }
+        }
+        return emptyList()
+    }
+
+    private fun isFreshCall(timestampMillis: Long, durationSeconds: Long): Boolean {
+        if (requestedEndedAt <= 0L) return true
+        val callEndApprox = timestampMillis + durationSeconds.coerceAtLeast(0L) * 1000L
+        return kotlin.math.abs(callEndApprox - requestedEndedAt) <= FRESH_CALL_WINDOW_MS ||
+            kotlin.math.abs(timestampMillis - requestedEndedAt) <= FRESH_CALL_WINDOW_MS
     }
 
     private fun AfterCallSummary.toContent(
@@ -215,7 +262,9 @@ class AfterCallViewModel @Inject constructor(
 
     private companion object {
         const val MAX_RECENT_LOGS = 2
-        const val CALL_LOG_RETRY_COUNT = 8
-        const val CALL_LOG_RETRY_DELAY_MS = 250L
+        const val CALL_LOG_RETRY_COUNT = 16
+        const val CALL_LOG_RETRY_DELAY_MS = 400L
+        const val FRESH_CALL_WINDOW_MS = 120_000L
+        const val AFTER_CALL_TAG = "AfterCall"
     }
 }

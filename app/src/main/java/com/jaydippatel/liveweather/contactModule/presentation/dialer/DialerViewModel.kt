@@ -84,13 +84,19 @@ class DialerViewModel @Inject constructor(
         }
     }
 
-    fun startSelection(id: Long) {
-        if (selectedIds.isEmpty()) selectedIds += id else toggleSelection(id)
+    fun startSelection(ids: List<Long>) {
+        if (ids.isEmpty()) return
+        if (selectedIds.isEmpty()) selectedIds.addAll(ids) else toggleSelection(ids)
         publish()
     }
 
-    fun toggleSelection(id: Long) {
-        if (!selectedIds.add(id)) selectedIds.remove(id)
+    fun toggleSelection(ids: List<Long>) {
+        if (ids.isEmpty()) return
+        if (ids.all { it in selectedIds }) {
+            selectedIds.removeAll(ids.toSet())
+        } else {
+            selectedIds.addAll(ids)
+        }
         publish()
     }
 
@@ -137,7 +143,9 @@ class DialerViewModel @Inject constructor(
     fun isSelecting(): Boolean = selectedIds.isNotEmpty()
 
     private fun visibleCallIds(): List<Long> =
-        RecentCallMapper.map(rawLogs, filter).mapNotNull { (it as? RecentListItem.Call)?.id }
+        RecentCallMapper.map(rawLogs, filter)
+            .filterIsInstance<RecentListItem.Call>()
+            .flatMap { it.groupedIds }
 
     private fun publish() {
         selectedIds.retainAll(rawLogs.map { it.id }.toSet())

@@ -150,32 +150,6 @@
                         android:contentDescription="@string/sms_settings_quick_otp"
                         tools:ignore="UseSwitchCompatOrMaterialXml" />
                 </LinearLayout>
-
-                <View style="@style/DialerSettingsDivider" />
-
-                <LinearLayout
-                    android:id="@+id/rowAfterCall"
-                    style="@style/DialerSettingsRow">
-
-                    <ImageView
-                        style="@style/DialerSettingsRowIcon"
-                        android:src="@drawable/ic_sms_call" />
-
-                    <LinearLayout style="@style/DialerSettingsRowTextGroup">
-
-                        <TextView
-                            style="@style/DialerSettingsRowTitle"
-                            android:text="@string/sms_settings_after_call" />
-                    </LinearLayout>
-
-                    <Switch
-                        android:id="@+id/switchAfterCall"
-                        style="@style/Widget.App.Switch"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:contentDescription="@string/sms_settings_after_call"
-                        tools:ignore="UseSwitchCompatOrMaterialXml" />
-                </LinearLayout>
             </LinearLayout>
 
             <!-- Section 2: Messages -->

@@ -307,13 +307,6 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.LiveWeather.Transparent" />
         <activity
-            android:name=".smsModule.presentation.aftercall.SmsAfterCallActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
             android:name=".smsModule.presentation.recycle.RecycleBinActivity"
             android:exported="false"
             android:screenOrientation="portrait"
@@ -453,6 +446,16 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".launcher.ui.WebBrowseActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".newsModule.presentation.list.NewsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".newsModule.presentation.article.NewsArticleActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
@@ -611,19 +614,6 @@
         <receiver
             android:name=".smsModule.receiver.ScheduledSmsReceiver"
             android:exported="false" />
-
-        <receiver
-            android:name=".smsModule.receiver.AfterCallReminderReceiver"
-            android:exported="false" />
-
-        <receiver
-            android:name=".smsModule.receiver.AfterCallPhoneStateReceiver"
-            android:exported="true"
-            android:permission="android.permission.READ_PHONE_STATE">
-            <intent-filter>
-                <action android:name="android.intent.action.PHONE_STATE" />
-            </intent-filter>
-        </receiver>
 
         <receiver
             android:name=".smsModule.receiver.SmsBootReceiver"

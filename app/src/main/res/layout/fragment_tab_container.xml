@@ -18,7 +18,7 @@
         android:layout_height="44dp"
         android:layout_marginHorizontal="16dp"
         android:layout_marginBottom="8dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="4dp"
         android:background="@drawable/bg_drawer_search"
         android:elevation="1dp"
         android:gravity="center_vertical"
@@ -51,15 +51,35 @@
             android:textColor="@color/text"
             android:textColorHint="@color/icon_secondary" />
 
-        <ImageView
-            android:id="@+id/btnSearchMic"
+        <FrameLayout
             android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:clickable="true"
-            android:contentDescription="@string/drawer_search_voice"
-            android:focusable="true"
-            android:padding="12dp"
-            android:src="@drawable/ic_drawer_search_mic" />
+            android:layout_height="44dp">
+
+            <ImageView
+                android:id="@+id/btnSearchClear"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_saved_city_marker"
+                android:clickable="true"
+                android:contentDescription="@string/drawer_search_clear"
+                android:focusable="true"
+                android:padding="10dp"
+                android:src="@drawable/ic_clear_search"
+                android:visibility="gone"
+                app:tint="@color/icon_secondary" />
+
+            <ImageView
+                android:id="@+id/btnSearchMic"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center"
+                android:clickable="true"
+                android:contentDescription="@string/drawer_search_voice"
+                android:focusable="true"
+                android:padding="12dp"
+                android:src="@drawable/ic_drawer_search_mic" />
+        </FrameLayout>
     </LinearLayout>
 
     <include

@@ -201,6 +201,41 @@ fun View.popVisible(visible: Boolean, gone: Boolean = true) {
     if (visible) showScaled() else hideScaled(gone)
 }
 
+fun View.fadeVisible(
+    visible: Boolean,
+    gone: Boolean = true,
+    durationMs: Long = DEFAULT_ANIM_MS
+) {
+    animate().cancel()
+    scaleX = 1f
+    scaleY = 1f
+
+    if (visible) {
+        if (isVisible && alpha == 1f) return
+        if (!isVisible) {
+            alpha = 0f
+            visibility = View.VISIBLE
+        }
+        animate()
+            .alpha(1f)
+            .setDuration(durationMs)
+            .setInterpolator(DecelerateInterpolator())
+            .start()
+        return
+    }
+
+    if (!isVisible) return
+    animate()
+        .alpha(0f)
+        .setDuration(durationMs)
+        .setInterpolator(AccelerateInterpolator())
+        .withEndAction {
+            visibility = if (gone) View.GONE else View.INVISIBLE
+            alpha = 1f
+        }
+        .start()
+}
+
 fun View.areUiAnimatorsEnabled(): Boolean {
     val durationScale = Settings.Global.getFloat(
         context.contentResolver,

@@ -10,9 +10,13 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
+import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import coil.dispose
+import coil.load
+import coil.transform.CircleCropTransformation
 import com.jaydippatel.liveweather.contactModule.presentation.call.OutgoingCallLauncher
 import com.jaydippatel.liveweather.contactModule.presentation.call.OutgoingCallViewModel
 import androidx.core.content.ContextCompat
@@ -76,6 +80,7 @@ class NumberProfileActivity : BaseActivity<ActivityNumberProfileBinding>() {
             val showNumber = viewModel.title != viewModel.number
             tvProfileNumber.isVisible = showNumber
             tvProfileNumber.text = viewModel.number
+            bindAvatar(photoUri = null)
             btnBack.setOnClickListener { finish() }
             btnStar.setOnClickListener { viewModel.toggleFavorite() }
             btnMore.setOnClickListener { showMenu(it) }
@@ -114,7 +119,55 @@ class NumberProfileActivity : BaseActivity<ActivityNumberProfileBinding>() {
             tvBlock.setText(
                 if (state.isBlocked) R.string.contact_profile_unblock else R.string.contact_profile_block_action
             )
+            bindAvatar(state.photoUri)
         }
+    }
+
+    private fun bindAvatar(photoUri: String?) {
+        with(binding) {
+            val seed = viewModel.title.ifBlank { viewModel.number }
+            tvAvatarLetter.text = avatarLetter(seed)
+            tvAvatarLetter.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(ContextCompat.getColor(this@NumberProfileActivity, avatarColor(seed)))
+            }
+            ivAvatar.dispose()
+            ivAvatar.setImageDrawable(null)
+            if (photoUri.isNullOrBlank()) {
+                ivAvatar.isVisible = false
+                tvAvatarLetter.isVisible = true
+                return
+            }
+            tvAvatarLetter.isVisible = true
+            ivAvatar.isVisible = true
+            ivAvatar.load(photoUri) {
+                transformations(CircleCropTransformation())
+                listener(
+                    onSuccess = { _, _ -> tvAvatarLetter.isVisible = false },
+                    onError = { _, _ ->
+                        ivAvatar.isVisible = false
+                        tvAvatarLetter.isVisible = true
+                    }
+                )
+            }
+        }
+    }
+
+    private fun avatarLetter(seed: String): String {
+        val letter = seed.firstOrNull { it.isLetter() }
+        return letter?.uppercaseChar()?.toString() ?: "#"
+    }
+
+    private fun avatarColor(seed: String): Int {
+        val colors = intArrayOf(
+            R.color.sms_avatar_purple,
+            R.color.sms_avatar_pink,
+            R.color.sms_avatar_blue,
+            R.color.sms_avatar_orange,
+            R.color.sms_avatar_red,
+            R.color.sms_avatar_cyan
+        )
+        return colors[kotlin.math.abs(seed.hashCode()) % colors.size]
     }
 
     private fun showMenu(anchor: android.view.View) {

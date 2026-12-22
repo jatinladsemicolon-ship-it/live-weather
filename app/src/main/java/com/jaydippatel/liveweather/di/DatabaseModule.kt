@@ -13,7 +13,6 @@ import com.jaydippatel.liveweather.contactModule.data.local.dao.ContactDao
 import com.jaydippatel.liveweather.contactModule.data.local.dao.QuickCallResponseDao
 import com.jaydippatel.liveweather.contactModule.data.local.dao.RecycleBinDao
 import com.jaydippatel.liveweather.contactModule.data.local.dao.SpeedDialDao
-import com.jaydippatel.liveweather.smsModule.data.local.dao.AfterCallReminderDao
 import com.jaydippatel.liveweather.smsModule.data.local.dao.BlockedKeywordDao
 import com.jaydippatel.liveweather.smsModule.data.local.dao.BlockedNumberDao
 import com.jaydippatel.liveweather.smsModule.data.local.dao.ConversationDao
@@ -161,11 +160,5 @@ object DatabaseModule {
     @Singleton
     fun provideQuickCallResponseDao(database: AppDatabase): QuickCallResponseDao {
         return database.quickCallResponseDao()
-    }
-
-    @Provides
-    @Singleton
-    fun provideAfterCallReminderDao(database: AppDatabase): AfterCallReminderDao {
-        return database.afterCallReminderDao()
     }
 }

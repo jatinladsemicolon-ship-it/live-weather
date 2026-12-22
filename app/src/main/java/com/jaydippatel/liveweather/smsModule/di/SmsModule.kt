@@ -13,7 +13,6 @@ import com.jaydippatel.liveweather.smsModule.core.UuidIdGenerator
 import com.jaydippatel.liveweather.smsModule.data.datasource.SmsLocalDataSource
 import com.jaydippatel.liveweather.smsModule.data.datasource.RoomSmsLocalDataSource
 import com.jaydippatel.liveweather.smsModule.data.preference.SmsSettingsRepositoryImpl
-import com.jaydippatel.liveweather.smsModule.data.repository.AfterCallReminderRepositoryImpl
 import com.jaydippatel.liveweather.smsModule.data.repository.BlockedNumberRepositoryImpl
 import com.jaydippatel.liveweather.smsModule.data.repository.ContactLookupRepositoryImpl
 import com.jaydippatel.liveweather.smsModule.data.repository.ConversationRepositoryImpl
@@ -26,7 +25,6 @@ import com.jaydippatel.liveweather.smsModule.data.repository.QuickMessageReposit
 import com.jaydippatel.liveweather.smsModule.data.repository.ScheduledMessageRepositoryImpl
 import com.jaydippatel.liveweather.smsModule.data.telephony.AndroidSmsTelephonyDataSource
 import com.jaydippatel.liveweather.smsModule.data.telephony.SmsTelephonyDataSource
-import com.jaydippatel.liveweather.smsModule.domain.repository.AfterCallReminderRepository
 import com.jaydippatel.liveweather.smsModule.domain.repository.BlockedNumberRepository
 import com.jaydippatel.liveweather.smsModule.domain.repository.ContactLookupRepository
 import com.jaydippatel.liveweather.smsModule.domain.repository.ConversationRepository
@@ -147,10 +145,4 @@ abstract class SmsModule {
     abstract fun bindSmsSettingsRepository(
         impl: SmsSettingsRepositoryImpl
     ): SmsSettingsRepository
-
-    @Binds
-    @Singleton
-    abstract fun bindAfterCallReminderRepository(
-        impl: AfterCallReminderRepositoryImpl
-    ): AfterCallReminderRepository
 }

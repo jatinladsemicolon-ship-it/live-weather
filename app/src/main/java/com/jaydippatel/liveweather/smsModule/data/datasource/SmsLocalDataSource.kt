@@ -1,6 +1,5 @@
 package com.jaydippatel.liveweather.smsModule.data.datasource
 
-import com.jaydippatel.liveweather.smsModule.data.local.dao.AfterCallReminderDao
 import com.jaydippatel.liveweather.smsModule.data.local.dao.BlockedKeywordDao
 import com.jaydippatel.liveweather.smsModule.data.local.dao.BlockedNumberDao
 import com.jaydippatel.liveweather.smsModule.data.local.dao.ConversationDao
@@ -10,7 +9,6 @@ import com.jaydippatel.liveweather.smsModule.data.local.dao.PrivateVaultDao
 import com.jaydippatel.liveweather.smsModule.data.local.dao.QuickMessageDao
 import com.jaydippatel.liveweather.smsModule.data.local.dao.ScheduledMessageDao
 import com.jaydippatel.liveweather.smsModule.data.local.dao.SyncCursorDao
-import com.jaydippatel.liveweather.smsModule.data.local.entity.AfterCallReminderEntity
 import com.jaydippatel.liveweather.smsModule.data.local.entity.AttachmentEntity
 import com.jaydippatel.liveweather.smsModule.data.local.entity.BlockedKeywordEntity
 import com.jaydippatel.liveweather.smsModule.data.local.entity.BlockedNumberEntity
@@ -117,12 +115,6 @@ interface SmsLocalDataSource {
     fun observeVaultConfig(): Flow<PrivateVaultConfigEntity?>
     suspend fun getVaultConfig(): PrivateVaultConfigEntity?
     suspend fun upsertVaultConfig(config: PrivateVaultConfigEntity)
-
-    fun observeReminders(): Flow<List<AfterCallReminderEntity>>
-    suspend fun getReminderById(id: String): AfterCallReminderEntity?
-    suspend fun upsertReminder(entity: AfterCallReminderEntity)
-    suspend fun markReminderTriggered(id: String)
-    suspend fun deleteReminder(id: String)
 }
 
 @Singleton
@@ -135,8 +127,7 @@ class RoomSmsLocalDataSource @Inject constructor(
     private val quickMessageDao: QuickMessageDao,
     private val blockedKeywordDao: BlockedKeywordDao,
     private val groupDao: GroupDao,
-    private val privateVaultDao: PrivateVaultDao,
-    private val afterCallReminderDao: AfterCallReminderDao
+    private val privateVaultDao: PrivateVaultDao
 ) : SmsLocalDataSource {
 
     override fun observeConversations(): Flow<List<ConversationWithParticipants>> =
@@ -356,19 +347,4 @@ class RoomSmsLocalDataSource @Inject constructor(
 
     override suspend fun upsertVaultConfig(config: PrivateVaultConfigEntity) =
         privateVaultDao.upsertConfig(config)
-
-    override fun observeReminders(): Flow<List<AfterCallReminderEntity>> =
-        afterCallReminderDao.observeReminders()
-
-    override suspend fun getReminderById(id: String): AfterCallReminderEntity? =
-        afterCallReminderDao.getById(id)
-
-    override suspend fun upsertReminder(entity: AfterCallReminderEntity) =
-        afterCallReminderDao.upsert(entity)
-
-    override suspend fun markReminderTriggered(id: String) =
-        afterCallReminderDao.markTriggered(id)
-
-    override suspend fun deleteReminder(id: String) =
-        afterCallReminderDao.delete(id)
 }

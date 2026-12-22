@@ -159,20 +159,10 @@ enum class SmsSwipeAction {
 data class SmsSettings(
     val quickOtpEnabled: Boolean = true,
     val coloredAvatarsEnabled: Boolean = true,
-    val afterCallEnabled: Boolean = false,
     val deliveryReportsEnabled: Boolean = false,
     val autoDeleteOtpEnabled: Boolean = false,
     val swipeLeftAction: SmsSwipeAction = SmsSwipeAction.DELETE,
     val swipeRightAction: SmsSwipeAction = SmsSwipeAction.ARCHIVE
-)
-
-data class AfterCallReminder(
-    val id: String,
-    val phoneNumber: String,
-    val title: String,
-    val remindAtMillis: Long,
-    val createdAtMillis: Long,
-    val isTriggered: Boolean = false
 )
 
 sealed interface SyncState {

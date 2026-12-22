@@ -39,8 +39,7 @@ class SmsSettingsViewModel @Inject constructor(
             observeSmsSettingsUseCase().collect { settings ->
                 _uiState.update {
                     it.copy(
-                        quickOtpEnabled = settings.quickOtpEnabled,
-                        afterCallEnabled = settings.afterCallEnabled
+                        quickOtpEnabled = settings.quickOtpEnabled
                     )
                 }
             }
@@ -71,12 +70,6 @@ class SmsSettingsViewModel @Inject constructor(
     fun setQuickOtpEnabled(enabled: Boolean) {
         viewModelScope.launch {
             updateSmsSettingsUseCase.setQuickOtpEnabled(enabled)
-        }
-    }
-
-    fun setAfterCallEnabled(enabled: Boolean) {
-        viewModelScope.launch {
-            updateSmsSettingsUseCase.setAfterCallEnabled(enabled)
         }
     }
 

@@ -3,15 +3,20 @@ package com.jaydippatel.liveweather.presentation.tabs
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.database.ContentObserver
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.CallLog
 import android.provider.ContactsContract
 import android.provider.MediaStore
 import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
@@ -27,6 +32,13 @@ import com.jaydippatel.liveweather.contactModule.presentation.navigation.DialerE
 import com.jaydippatel.liveweather.contactModule.presentation.profile.NumberProfileActivity
 import com.jaydippatel.liveweather.databinding.FragmentDialerBinding
 import com.jaydippatel.liveweather.launcher.util.AppManager
+import com.jaydippatel.liveweather.newsModule.presentation.article.NewsArticleActivity
+import com.jaydippatel.liveweather.newsModule.presentation.common.NewsArticleMapper
+import com.jaydippatel.liveweather.newsModule.presentation.common.NewsArticleUiModel
+import com.jaydippatel.liveweather.newsModule.presentation.list.NewsActivity
+import com.jaydippatel.liveweather.newsModule.presentation.preview.NewsPreviewUiState
+import com.jaydippatel.liveweather.newsModule.presentation.preview.NewsPreviewViewModel
+import com.jaydippatel.liveweather.newsModule.presentation.preview.NewsVerticalPreviewAdapter
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -37,7 +49,16 @@ class DialerFragment : BaseFragment<FragmentDialerBinding>() {
         get() = FragmentDialerBinding::inflate
 
     private val viewModel: DialerTabViewModel by viewModels()
+    private val newsViewModel: NewsPreviewViewModel by viewModels()
+    private lateinit var newsListAdapter: NewsVerticalPreviewAdapter
     private var writeCallLogPermissionRequested = false
+    private val callLogObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) {
+            if (isAdded && hasPermission(Manifest.permission.READ_CALL_LOG)) {
+                viewModel.loadRecentCalls()
+            }
+        }
+    }
     private val outgoingCallViewModel: OutgoingCallViewModel by viewModels()
     private var pendingCallNumber: String? = null
 
@@ -99,9 +120,20 @@ class DialerFragment : BaseFragment<FragmentDialerBinding>() {
         bindDynamicAppIcons()
         rvRecentCalls.adapter = recentAdapter
         rvFavorites.adapter = favoriteAdapter
+        rvFavorites.itemAnimator = null
+        rvFavorites.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+
+        newsListAdapter = NewsVerticalPreviewAdapter(::openNewsArticle)
+        rvNewsFeed.layoutManager = LinearLayoutManager(requireContext())
+        rvNewsFeed.adapter = newsListAdapter
+        rvNewsFeed.isNestedScrollingEnabled = false
+        rvNewsFeed.itemAnimator = null
 
         btnRecentSeeAll.setOnClickListener { DialerEntryLauncher.openDialer(requireContext()) }
         btnFavoritesMore.setOnClickListener { DialerEntryLauncher.openDialer(requireContext()) }
+        btnNewsSeeAll.setOnClickListener {
+            startActivity(NewsActivity.createIntent(requireContext()))
+        }
 
         btnRecentPermission.setOnClickListener {
             if (viewModel.uiState.value.callLogOpenSettings) {
@@ -173,6 +205,23 @@ class DialerFragment : BaseFragment<FragmentDialerBinding>() {
     override fun onResume() {
         super.onResume()
         syncDataWithPermissions()
+        resetFavoritesScroll()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (hasPermission(Manifest.permission.READ_CALL_LOG)) {
+            requireContext().contentResolver.registerContentObserver(
+                CallLog.Calls.CONTENT_URI,
+                true,
+                callLogObserver
+            )
+        }
+    }
+
+    override fun onStop() {
+        requireContext().contentResolver.unregisterContentObserver(callLogObserver)
+        super.onStop()
     }
 
     private fun syncDataWithPermissions() {
@@ -212,8 +261,29 @@ class DialerFragment : BaseFragment<FragmentDialerBinding>() {
                         }
                     }
                 }
+                launch {
+                    newsViewModel.uiState.collect { state ->
+                        when (state) {
+                            NewsPreviewUiState.Loading -> Unit
+                            NewsPreviewUiState.Hidden -> {
+                                binding.layoutNewsSection.isVisible = false
+                            }
+                            is NewsPreviewUiState.Content -> {
+                                binding.layoutNewsSection.isVisible = state.articles.isNotEmpty()
+                                newsListAdapter.submitList(state.articles)
+                            }
+                        }
+                    }
+                }
             }
         }
+    }
+
+    private fun openNewsArticle(item: NewsArticleUiModel) {
+        val context = context ?: return
+        val validated = newsViewModel.validateArticleForOpen(item) ?: return
+        val mapped = NewsArticleMapper.toUiModel(context, validated)
+        startActivity(NewsArticleActivity.createIntent(context, mapped))
     }
 
     private fun renderState(state: DialerTabUiState) {
@@ -240,7 +310,17 @@ class DialerFragment : BaseFragment<FragmentDialerBinding>() {
                 }
             )
             rvFavorites.isVisible = state.hasContactsPermission
-            favoriteAdapter.submitList(state.favoriteItems)
+            favoriteAdapter.submitList(state.favoriteItems) {
+                resetFavoritesScroll()
+            }
+        }
+    }
+
+    private fun resetFavoritesScroll() {
+        val recyclerView = binding.rvFavorites
+        recyclerView.post {
+            (recyclerView.layoutManager as? LinearLayoutManager)
+                ?.scrollToPositionWithOffset(0, 0)
         }
     }
 

@@ -4,7 +4,11 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.database.ContentObserver
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.CallLog
 import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -54,16 +58,22 @@ class RecentCallsFragment : BaseFragment<FragmentRecentCallsBinding>() {
                 )
             )
         },
-        onStartSelection = { call -> viewModel.startSelection(call.id) },
-        onToggleSelection = { call -> viewModel.toggleSelection(call.id) }
+        onStartSelection = { call -> viewModel.startSelection(call.groupedIds) },
+        onToggleSelection = { call -> viewModel.toggleSelection(call.groupedIds) }
     )
 
     private var permissionDeniedOpensSettings = false
+    private val callLogObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) {
+            if (isAdded) reloadIfVisible()
+        }
+    }
 
     private val callLogPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grants ->
         if (grants[Manifest.permission.READ_CALL_LOG] == true || hasCallLogPermission()) {
+            registerCallLogObserver()
             viewModel.load()
         } else {
             permissionDeniedOpensSettings = !shouldShowRequestPermissionRationale(
@@ -82,6 +92,16 @@ class RecentCallsFragment : BaseFragment<FragmentRecentCallsBinding>() {
     override fun onResume() {
         super.onResume()
         reloadIfVisible()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        registerCallLogObserver()
+    }
+
+    override fun onStop() {
+        requireContext().contentResolver.unregisterContentObserver(callLogObserver)
+        super.onStop()
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
@@ -134,7 +154,10 @@ class RecentCallsFragment : BaseFragment<FragmentRecentCallsBinding>() {
             }
             selectionBar.isVisible = selectedIds.isNotEmpty()
             tvSelectedCount.text = getString(R.string.contact_recent_selected, selectedIds.size)
-            val visibleIds = ready?.items?.mapNotNull { (it as? RecentListItem.Call)?.id }.orEmpty()
+            val visibleIds = ready?.items
+                ?.filterIsInstance<RecentListItem.Call>()
+                ?.flatMap { it.groupedIds }
+                .orEmpty()
             val allSelected = visibleIds.isNotEmpty() && visibleIds.all { it in selectedIds }
             btnSelectAll.imageTintList = ColorStateList.valueOf(
                 ContextCompat.getColor(
@@ -221,6 +244,16 @@ class RecentCallsFragment : BaseFragment<FragmentRecentCallsBinding>() {
         if (!isHidden && hasCallLogPermission()) {
             viewModel.load()
         }
+    }
+
+    private fun registerCallLogObserver() {
+        if (!hasCallLogPermission()) return
+        requireContext().contentResolver.unregisterContentObserver(callLogObserver)
+        requireContext().contentResolver.registerContentObserver(
+            CallLog.Calls.CONTENT_URI,
+            true,
+            callLogObserver
+        )
     }
 
     private fun hasCallLogPermission(): Boolean =

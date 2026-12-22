@@ -57,6 +57,16 @@ class DialerSearchActivity : BaseActivity<ActivityDialerSearchBinding>() {
     override fun onCreated(savedInstanceState: Bundle?) {
         setupViews()
         observeViewModel()
+        applyInitialQuery()
+    }
+
+    private fun applyInitialQuery() {
+        val query = intent.getStringExtra(EXTRA_QUERY).orEmpty()
+        if (query.isBlank()) return
+        with(binding) {
+            etSearch.setText(query)
+            etSearch.setSelection(query.length)
+        }
     }
 
     override fun onResume() {
@@ -140,4 +150,14 @@ class DialerSearchActivity : BaseActivity<ActivityDialerSearchBinding>() {
 
     private fun hasPermission(permission: String): Boolean =
         ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+
+    companion object {
+        const val EXTRA_QUERY = "extra_query"
+
+        fun createIntent(context: android.content.Context, query: String): Intent {
+            return Intent(context, DialerSearchActivity::class.java).apply {
+                putExtra(EXTRA_QUERY, query)
+            }
+        }
+    }
 }

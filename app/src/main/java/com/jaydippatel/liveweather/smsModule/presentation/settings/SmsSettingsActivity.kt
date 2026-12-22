@@ -1,14 +1,11 @@
 package com.jaydippatel.liveweather.smsModule.presentation.settings
 
-import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.Settings
 import android.view.LayoutInflater
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
@@ -57,20 +54,6 @@ class SmsSettingsActivity : BaseActivity<ActivitySmsSettingsBinding>() {
         }
     }
 
-    private val afterCallPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { grants ->
-        val granted = grants[Manifest.permission.READ_PHONE_STATE] == true ||
-            hasAfterCallPermissions()
-        if (granted) {
-            viewModel.setAfterCallEnabled(true)
-        } else {
-            viewModel.setAfterCallEnabled(false)
-            bindAfterCallSwitch(enabled = false)
-            showSnackbar(getString(R.string.sms_after_call_permission_denied))
-        }
-    }
-
     override fun onCreated(savedInstanceState: Bundle?) {
         setupToolbar()
         setupRows()
@@ -99,7 +82,6 @@ class SmsSettingsActivity : BaseActivity<ActivitySmsSettingsBinding>() {
                 }
             }
             rowQuickOtp.setOnClickListener { switchQuickOtp.toggle() }
-            rowAfterCall.setOnClickListener { switchAfterCall.toggle() }
             rowSpam.setOnClickListener { launchActivity<SpamBlockActivity>() }
             rowBin.setOnClickListener { launchActivity<RecycleBinActivity>() }
             rowStarred.setOnClickListener { launchActivity<StarredMessagesActivity>() }
@@ -166,37 +148,6 @@ class SmsSettingsActivity : BaseActivity<ActivitySmsSettingsBinding>() {
         }
     }
 
-    private fun bindAfterCallSwitch(enabled: Boolean) {
-        val effectiveEnabled = enabled && hasAfterCallPermissions()
-        with(binding.switchAfterCall) {
-            setOnCheckedChangeListener(null)
-            isChecked = effectiveEnabled
-            setOnCheckedChangeListener { _, isChecked ->
-                if (!isChecked) {
-                    viewModel.setAfterCallEnabled(false)
-                    return@setOnCheckedChangeListener
-                }
-                if (hasAfterCallPermissions()) {
-                    viewModel.setAfterCallEnabled(true)
-                } else {
-                    binding.switchAfterCall.isChecked = false
-                    afterCallPermissionLauncher.launch(
-                        arrayOf(
-                            Manifest.permission.READ_PHONE_STATE,
-                            Manifest.permission.READ_CALL_LOG
-                        )
-                    )
-                }
-            }
-        }
-    }
-
-    private fun hasAfterCallPermissions(): Boolean =
-        ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.READ_PHONE_STATE
-        ) == PackageManager.PERMISSION_GRANTED
-
     private fun observeViewModel() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -205,7 +156,6 @@ class SmsSettingsActivity : BaseActivity<ActivitySmsSettingsBinding>() {
                         binding.rowDefaultSms.isVisible = !state.isDefaultSms
                         binding.dividerDefaultSms.isVisible = !state.isDefaultSms
                         bindQuickOtpSwitch(state.quickOtpEnabled)
-                        bindAfterCallSwitch(state.afterCallEnabled)
                         binding.tvDefaultSmsStatus.setText(
                             if (state.isDefaultSms) {
                                 R.string.sms_settings_default_on

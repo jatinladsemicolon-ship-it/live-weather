@@ -42,7 +42,9 @@ sealed interface RecentListItem {
         val avatarLetter: String,
         @param:ColorRes val avatarColorRes: Int,
         val isBlocked: Boolean,
-        val cardEdge: RecentCardEdge
+        val cardEdge: RecentCardEdge,
+        val callCount: Int = 1,
+        val groupedIds: List<Long> = listOf(id)
     ) : RecentListItem
 }
 

@@ -3,7 +3,6 @@ package com.jaydippatel.liveweather.smsModule.domain.usecase
 import com.jaydippatel.liveweather.smsModule.core.SmsError
 import com.jaydippatel.liveweather.smsModule.core.SmsResult
 import com.jaydippatel.liveweather.smsModule.core.ValidationFailureReason
-import com.jaydippatel.liveweather.smsModule.domain.model.AfterCallReminder
 import com.jaydippatel.liveweather.smsModule.domain.model.BlockedKeyword
 import com.jaydippatel.liveweather.smsModule.domain.model.Conversation
 import com.jaydippatel.liveweather.smsModule.domain.model.Message
@@ -13,7 +12,6 @@ import com.jaydippatel.liveweather.smsModule.domain.model.SmsGroupMember
 import com.jaydippatel.liveweather.smsModule.domain.model.SmsSettings
 import com.jaydippatel.liveweather.smsModule.domain.model.SmsSwipeAction
 import com.jaydippatel.liveweather.smsModule.domain.model.SyncSummary
-import com.jaydippatel.liveweather.smsModule.domain.repository.AfterCallReminderRepository
 import com.jaydippatel.liveweather.smsModule.domain.repository.BlockedNumberRepository
 import com.jaydippatel.liveweather.smsModule.domain.repository.ConversationRepository
 import com.jaydippatel.liveweather.smsModule.domain.repository.GroupRepository
@@ -278,9 +276,6 @@ class UpdateSmsSettingsUseCase @Inject constructor(
     suspend fun setColoredAvatarsEnabled(enabled: Boolean): SmsResult<Unit> =
         settingsRepository.setColoredAvatarsEnabled(enabled)
 
-    suspend fun setAfterCallEnabled(enabled: Boolean): SmsResult<Unit> =
-        settingsRepository.setAfterCallEnabled(enabled)
-
     suspend fun setDeliveryReportsEnabled(enabled: Boolean): SmsResult<Unit> =
         settingsRepository.setDeliveryReportsEnabled(enabled)
 
@@ -295,38 +290,4 @@ class UpdateSmsSettingsUseCase @Inject constructor(
 
     suspend fun resetToDefaults(): SmsResult<Unit> =
         settingsRepository.resetToDefaults()
-}
-
-// ── After-Call Reminders ─────────────────────────────────────────────────────
-
-class ObserveAfterCallRemindersUseCase @Inject constructor(
-    private val reminderRepository: AfterCallReminderRepository
-) {
-    operator fun invoke(): Flow<List<AfterCallReminder>> = reminderRepository.observeReminders()
-}
-
-class CreateAfterCallReminderUseCase @Inject constructor(
-    private val reminderRepository: AfterCallReminderRepository
-) {
-    suspend operator fun invoke(
-        phoneNumber: String,
-        title: String,
-        remindAtMillis: Long
-    ): SmsResult<AfterCallReminder> {
-        if (title.isBlank()) {
-            return SmsResult.Error(SmsError.ValidationError(ValidationFailureReason.EMPTY_CONTENT))
-        }
-        return reminderRepository.createReminder(phoneNumber.trim(), title.trim(), remindAtMillis)
-    }
-}
-
-class DeleteAfterCallReminderUseCase @Inject constructor(
-    private val reminderRepository: AfterCallReminderRepository
-) {
-    suspend operator fun invoke(id: String): SmsResult<Unit> {
-        if (id.isBlank()) {
-            return SmsResult.Error(SmsError.ValidationError(ValidationFailureReason.INVALID_CONVERSATION_ID))
-        }
-        return reminderRepository.deleteReminder(id)
-    }
 }
