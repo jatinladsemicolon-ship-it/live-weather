@@ -26,6 +26,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -40,11 +41,20 @@ class CallService : InCallService() {
 
     private val serviceScope by lazy { CoroutineScope(SupervisorJob() + dispatchers.io) }
     private val availableEndpoints = mutableListOf<CallEndpoint>()
+    private val recordedCallKeys = ConcurrentHashMap.newKeySet<String>()
 
     private val callCallback = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
             callStateController.onCallStateChanged(call, state)
             updateForegroundNotification(call, state)
+        }
+
+        override fun onChildrenChanged(call: Call, children: MutableList<Call>) {
+            callStateController.onCallHierarchyChanged()
+        }
+
+        override fun onParentChanged(call: Call, parent: Call?) {
+            callStateController.onCallHierarchyChanged()
         }
     }
 
@@ -102,6 +112,8 @@ class CallService : InCallService() {
 
     private fun recordCompletedCall(call: Call, number: String) {
         if (number.isBlank()) return
+        val recordKey = "${System.identityHashCode(call)}:$number:${call.details?.creationTimeMillis ?: 0L}"
+        if (!recordedCallKeys.add(recordKey)) return
         val details = call.details
         val now = timeProvider.nowMillis()
         val connectTime = details?.connectTimeMillis ?: 0L

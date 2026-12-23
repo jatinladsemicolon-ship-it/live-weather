@@ -114,8 +114,14 @@
     <color name="sms_snippet_read">#B3565C76</color>
 
 
-    <!-- SMS Module -->
+    <!-- Contact / In-Call -->
     <color name="contact_chip_text">#3B3F42</color>
     <color name="contact_item_text">#141414</color>
     <color name="contact_item_sub_text">#45464F</color>
+    <color name="contact_incall_ring_1_top">#C9F0DF</color>
+    <color name="contact_incall_ring_1_mid">#E9F9F2</color>
+    <color name="contact_incall_ring_2_top">#CCE3FB</color>
+    <color name="contact_incall_ring_2_mid">#EBF4FE</color>
+    <color name="contact_incall_ring_3_top">#C7EEEA</color>
+    <color name="contact_incall_ring_3_mid">#E8F8F6</color>
 </resources>

@@ -239,6 +239,16 @@ class ConversationRepositoryImpl @Inject constructor(
             }.getOrElse { SmsResult.Error(errorMapper.map(it)) }
         }
 
+    override suspend fun setDraft(conversationId: String, draftText: String?): SmsResult<Unit> =
+        withContext(dispatchers.io) {
+            runCatching {
+                val cleanDraft = draftText?.trim()?.takeIf { it.isNotEmpty() }
+                val updatedAt = if (cleanDraft != null) timeProvider.nowMillis() else null
+                localDataSource.setDraft(conversationId, cleanDraft, updatedAt)
+                SmsResult.Success(Unit)
+            }.getOrElse { SmsResult.Error(errorMapper.map(it)) }
+        }
+
     override suspend fun purgeTrashedOlderThan(cutoffMillis: Long): SmsResult<Int> =
         withContext(dispatchers.io) {
             runCatching {

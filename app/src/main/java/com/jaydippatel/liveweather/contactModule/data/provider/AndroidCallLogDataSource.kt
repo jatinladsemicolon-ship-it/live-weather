@@ -1,6 +1,7 @@
 package com.jaydippatel.liveweather.contactModule.data.provider
 
 import android.Manifest
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
@@ -12,6 +13,7 @@ import com.jaydippatel.liveweather.contactModule.core.ContactDispatcherProvider
 import com.jaydippatel.liveweather.contactModule.core.PhoneNumberNormalizer
 import com.jaydippatel.liveweather.contactModule.domain.model.CallLogEntry
 import com.jaydippatel.liveweather.contactModule.domain.model.CallType
+import com.jaydippatel.liveweather.contactModule.domain.validation.CallLogMatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -28,12 +30,12 @@ interface CallLogProviderDataSource {
         type: CallType,
         timestampMillis: Long,
         durationSeconds: Long
-    )
-    suspend fun hasRecentCallLog(
+    ): Long
+    suspend fun findMatchingCallLogs(
         number: String,
-        aroundTimestampMillis: Long,
-        windowMillis: Long
-    ): Boolean
+        timestampMillis: Long,
+        durationSeconds: Long
+    ): List<CallLogEntry>
 }
 
 @Singleton
@@ -98,8 +100,8 @@ class AndroidCallLogDataSource @Inject constructor(
         type: CallType,
         timestampMillis: Long,
         durationSeconds: Long
-    ) {
-        withContext(dispatchers.io) {
+    ): Long {
+        return withContext(dispatchers.io) {
             ensureWriteCallLogPermission()
             val values = ContentValues().apply {
                 put(CallLog.Calls.NUMBER, number)
@@ -110,22 +112,19 @@ class AndroidCallLogDataSource @Inject constructor(
                 put(CallLog.Calls.IS_READ, if (type == CallType.MISSED) 0 else 1)
             }
             val uri = context.contentResolver.insert(CallLog.Calls.CONTENT_URI, values)
-            if (uri == null) {
-                throw IllegalStateException("Call log insert returned null")
-            }
+                ?: throw IllegalStateException("Call log insert returned null")
+            ContentUris.parseId(uri)
         }
     }
 
-    override suspend fun hasRecentCallLog(
+    override suspend fun findMatchingCallLogs(
         number: String,
-        aroundTimestampMillis: Long,
-        windowMillis: Long
-    ): Boolean = withContext(dispatchers.io) {
-        if (!hasPermission(Manifest.permission.READ_CALL_LOG)) return@withContext true
-        val recent = queryCallLogs(selection = null, selectionArgs = null, limit = 40)
-        recent.any { entry ->
-            PhoneNumberNormalizer.areEqual(entry.number, number) &&
-                kotlin.math.abs(entry.timestampMillis - aroundTimestampMillis) <= windowMillis
+        timestampMillis: Long,
+        durationSeconds: Long
+    ): List<CallLogEntry> = withContext(dispatchers.io) {
+        if (!hasPermission(Manifest.permission.READ_CALL_LOG)) return@withContext emptyList()
+        queryCallLogs(selection = null, selectionArgs = null, limit = 40).filter { entry ->
+            CallLogMatcher.matches(entry, number, timestampMillis, durationSeconds)
         }
     }
 

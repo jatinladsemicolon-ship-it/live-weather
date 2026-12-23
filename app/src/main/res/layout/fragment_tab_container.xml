@@ -78,7 +78,7 @@
                 android:contentDescription="@string/drawer_search_voice"
                 android:focusable="true"
                 android:padding="12dp"
-                android:src="@drawable/ic_drawer_search_mic" />
+                android:src="@drawable/ic_google_mic" />
         </FrameLayout>
     </LinearLayout>
 

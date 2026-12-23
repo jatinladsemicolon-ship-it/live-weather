@@ -30,6 +30,28 @@ class ArchiveConversationUseCase @Inject constructor(
     }
 }
 
+class SaveDraftUseCase @Inject constructor(
+    private val conversationRepository: ConversationRepository
+) {
+    suspend operator fun invoke(conversationId: String, draftText: String?): SmsResult<Unit> {
+        if (conversationId.isBlank()) {
+            return SmsResult.Error(SmsError.ValidationError(ValidationFailureReason.INVALID_CONVERSATION_ID))
+        }
+        return conversationRepository.setDraft(conversationId, draftText)
+    }
+}
+
+class GetConversationUseCase @Inject constructor(
+    private val conversationRepository: ConversationRepository
+) {
+    suspend operator fun invoke(conversationId: String): SmsResult<com.jaydippatel.liveweather.smsModule.domain.model.Conversation> {
+        if (conversationId.isBlank()) {
+            return SmsResult.Error(SmsError.ValidationError(ValidationFailureReason.INVALID_CONVERSATION_ID))
+        }
+        return conversationRepository.getConversation(conversationId)
+    }
+}
+
 class PinConversationUseCase @Inject constructor(
     private val conversationRepository: ConversationRepository
 ) {
@@ -94,6 +116,18 @@ class StarMessageUseCase @Inject constructor(
             return SmsResult.Error(SmsError.ValidationError(ValidationFailureReason.INVALID_CONVERSATION_ID))
         }
         return messageRepository.setStarred(messageId, starred)
+    }
+}
+
+class DeleteMessagesUseCase @Inject constructor(
+    private val messageRepository: MessageRepository
+) {
+    suspend operator fun invoke(messageIds: List<String>): SmsResult<Unit> {
+        val cleanIds = messageIds.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        if (cleanIds.isEmpty()) {
+            return SmsResult.Error(SmsError.ValidationError(ValidationFailureReason.INVALID_CONVERSATION_ID))
+        }
+        return messageRepository.deleteMessages(cleanIds)
     }
 }
 

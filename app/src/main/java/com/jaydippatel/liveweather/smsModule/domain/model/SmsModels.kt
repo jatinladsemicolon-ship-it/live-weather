@@ -89,7 +89,9 @@ data class Conversation(
     val isTrashed: Boolean = false,
     val trashedAtMillis: Long? = null,
     val isPrivate: Boolean = false,
-    val canReply: Boolean = true
+    val canReply: Boolean = true,
+    val draftText: String? = null,
+    val draftUpdatedAtMillis: Long? = null
 )
 
 data class BlockedContact(

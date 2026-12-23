@@ -4,8 +4,22 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:paddingHorizontal="14dp"
     android:paddingTop="@dimen/sms_message_item_padding_top"
     android:paddingBottom="@dimen/sms_message_item_padding_bottom">
+
+    <ImageView
+        android:id="@+id/ivStar"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginEnd="8dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_city_star_selected"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@+id/barrierBubbleContent"
+        app:layout_constraintEnd_toStartOf="@+id/barrierBubbleStart"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible" />
 
     <TextView
         android:id="@+id/tvMessageBody"
@@ -22,22 +36,36 @@
         app:layout_constrainedWidth="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/ivStar"
         app:layout_constraintTop_toTopOf="parent"
+        app:layout_goneMarginStart="0dp"
         tools:text="That sounds great. Let's do it!" />
 
-    <ImageView
-        android:id="@+id/ivStar"
+    <LinearLayout
+        android:id="@+id/layoutContactCards"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/_16sdp"
-        android:contentDescription="@null"
-        android:src="@drawable/ic_city_star_selected"
+        android:layout_marginTop="6dp"
+        android:orientation="vertical"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@+id/tvMessageBody"
-        app:layout_constraintStart_toStartOf="@+id/tvMessageBody"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tvMessageBody"
+        app:layout_goneMarginTop="0dp"
         tools:visibility="visible" />
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrierBubbleContent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="tvMessageBody,layoutContactCards" />
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrierBubbleStart"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="start"
+        app:constraint_referenced_ids="tvMessageBody,layoutContactCards" />
 
     <TextView
         android:id="@+id/tvTimestamp"
@@ -48,8 +76,8 @@
         android:layout_marginEnd="2dp"
         android:textAllCaps="true"
         android:textColor="@color/sms_timestamp"
-        app:layout_constraintEnd_toEndOf="@+id/tvMessageBody"
-        app:layout_constraintTop_toBottomOf="@+id/tvMessageBody"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/barrierBubbleContent"
         tools:text="8:46 PM" />
 
     <LinearLayout
@@ -62,7 +90,7 @@
         android:paddingVertical="4dp"
         android:paddingHorizontal="4dp"
         android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="@+id/tvMessageBody"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tvTimestamp"
         tools:visibility="visible">
 

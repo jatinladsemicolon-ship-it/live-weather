@@ -75,7 +75,10 @@ data class InCallSnapshot(
     val state: String,
     val muted: Boolean,
     val audioRoute: String,
-    val startedAtMillis: Long?
+    val startedAtMillis: Long?,
+    val isConference: Boolean = false,
+    val participantCount: Int = 1,
+    val canMerge: Boolean = false
 )
 
 /** The call a post-call screen should show. Null from the use case means there is no recent call. */

@@ -70,6 +70,16 @@ class MessageRepositoryImpl @Inject constructor(
             }.getOrElse { SmsResult.Error(errorMapper.map(it)) }
         }
 
+    override suspend fun deleteMessages(messageIds: List<String>): SmsResult<Unit> =
+        withContext(dispatchers.io) {
+            val cleanIds = messageIds.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+            if (cleanIds.isEmpty()) return@withContext SmsResult.Success(Unit)
+            runCatching {
+                localDataSource.deleteMessages(cleanIds)
+                SmsResult.Success(Unit)
+            }.getOrElse { SmsResult.Error(errorMapper.map(it)) }
+        }
+
     override suspend fun loadOlderMessages(
         conversationId: String,
         beforeTimestampMillis: Long,
@@ -155,7 +165,9 @@ class MessageRepositoryImpl @Inject constructor(
             val conversationEntity = existingConv?.copy(
                 title = convTitle,
                 lastMessageId = localId,
-                updatedAtMillis = now
+                updatedAtMillis = now,
+                draftText = null,
+                draftUpdatedAtMillis = null
             ) ?: ConversationEntity(
                 id = conversationId,
                 type = ConversationType.DIRECT.name,
@@ -238,7 +250,12 @@ class MessageRepositoryImpl @Inject constructor(
                 updatedAtMillis = maxOf(existingConv?.updatedAtMillis ?: 0L, timestampMillis),
                 isArchived = false,
                 isPinned = existingConv?.isPinned ?: false,
-                isMuted = existingConv?.isMuted ?: false
+                isMuted = existingConv?.isMuted ?: false,
+                isTrashed = existingConv?.isTrashed ?: false,
+                trashedAtMillis = existingConv?.trashedAtMillis,
+                isPrivate = existingConv?.isPrivate ?: false,
+                draftText = existingConv?.draftText,
+                draftUpdatedAtMillis = existingConv?.draftUpdatedAtMillis
             )
             localDataSource.upsertConversations(
                 conversations = listOf(convEntity),

@@ -21,14 +21,31 @@ import com.jaydippatel.liveweather.smsModule.domain.model.MessageStatus
 class SmsChatAdapter(
     private val onRetryClick: (SmsChatItem.MessageItem) -> Unit,
     private val onScheduledStatusClick: (SmsChatItem.MessageItem) -> Unit,
-    private val onMessageLongClick: (View, SmsChatItem.MessageItem) -> Unit
+    private val onMessageClick: (SmsChatItem.MessageItem) -> Unit,
+    private val onMessageLongClick: (View, SmsChatItem.MessageItem) -> Unit,
+    private val onCopyOtpClick: (String) -> Unit,
+    private val onDeleteOtpClick: (SmsChatItem.MessageItem) -> Unit,
+    private val onContactCall: (SmsSharedContact) -> Unit,
+    private val onContactMessage: (SmsSharedContact) -> Unit,
+    private val onContactSave: (SmsSharedContact) -> Unit
 ) : ListAdapter<SmsChatItem, RecyclerView.ViewHolder>(DiffCallback) {
 
     private var searchQuery: String = ""
+    private var isSelectionMode: Boolean = false
+    private var selectedIds: Set<String> = emptySet()
 
     fun setSearchQuery(query: String) {
         if (searchQuery == query) return
         searchQuery = query
+        if (itemCount > 0) {
+            notifyItemRangeChanged(0, itemCount)
+        }
+    }
+
+    fun updateSelection(selectionMode: Boolean, ids: Set<String>) {
+        if (isSelectionMode == selectionMode && selectedIds == ids) return
+        isSelectionMode = selectionMode
+        selectedIds = ids
         if (itemCount > 0) {
             notifyItemRangeChanged(0, itemCount)
         }
@@ -81,14 +98,56 @@ class SmsChatAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: SmsChatItem.MessageItem) {
             with(binding) {
-                tvMessageBody.text = highlightSearchQuery(formatContactCards(item.body))
+                val isSelected = isSelectionMode && item.id in selectedIds
+                root.setBackgroundResource(
+                    if (isSelected) R.drawable.bg_sms_message_selected else 0
+                )
+                bindContactOrText(
+                    bodyView = tvMessageBody,
+                    cardsContainer = layoutContactCards,
+                    item = item
+                )
+                tvMessageBody.linksClickable = !isSelectionMode
                 ivStar.isVisible = item.isStarred
+                val otpCode = item.otpCode
+                cardOtp.isVisible = otpCode != null
+                if (otpCode != null) {
+                    tvOtpCode.text = otpCode
+                    btnCopyOtp.setOnClickListener {
+                        if (isSelectionMode) {
+                            onMessageClick(item)
+                        } else {
+                            onCopyOtpClick(otpCode)
+                        }
+                    }
+                    btnDeleteOtp.setOnClickListener {
+                        if (isSelectionMode) {
+                            onMessageClick(item)
+                        } else {
+                            onDeleteOtpClick(item)
+                        }
+                    }
+                } else {
+                    btnCopyOtp.setOnClickListener(null)
+                    btnDeleteOtp.setOnClickListener(null)
+                }
                 tvTimestamp.isVisible = item.showTimestamp
                 tvTimestamp.text = item.formattedTime
-                tvMessageBody.setOnLongClickListener {
+                val onTap = View.OnClickListener {
+                    if (isSelectionMode) onMessageClick(item)
+                }
+                val onLongTap = View.OnLongClickListener {
                     onMessageLongClick(it, item)
                     true
                 }
+                root.setOnClickListener(onTap)
+                root.setOnLongClickListener(onLongTap)
+                tvMessageBody.setOnClickListener(onTap)
+                tvMessageBody.setOnLongClickListener(onLongTap)
+                cardOtp.setOnClickListener(onTap)
+                cardOtp.setOnLongClickListener(onLongTap)
+                layoutContactCards.setOnClickListener(onTap)
+                layoutContactCards.setOnLongClickListener(onLongTap)
             }
         }
     }
@@ -98,7 +157,16 @@ class SmsChatAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: SmsChatItem.MessageItem) {
             with(binding) {
-                tvMessageBody.text = highlightSearchQuery(formatContactCards(item.body))
+                val isSelected = isSelectionMode && item.id in selectedIds
+                root.setBackgroundResource(
+                    if (isSelected) R.drawable.bg_sms_message_selected else 0
+                )
+                bindContactOrText(
+                    bodyView = tvMessageBody,
+                    cardsContainer = layoutContactCards,
+                    item = item
+                )
+                tvMessageBody.linksClickable = !isSelectionMode
                 ivStar.isVisible = item.isStarred
                 tvTimestamp.isVisible = item.showTimestamp
                 tvTimestamp.text = item.formattedTime
@@ -114,7 +182,9 @@ class SmsChatAdapter(
                         item.scheduledTimeLabel.orEmpty()
                     )
                     tvStatus.setTextColor(ContextCompat.getColor(root.context, R.color.sms_primary))
-                    layoutStatus.setOnClickListener { onScheduledStatusClick(item) }
+                    layoutStatus.setOnClickListener {
+                        if (isSelectionMode) onMessageClick(item) else onScheduledStatusClick(item)
+                    }
                 } else {
                     when (item.status) {
                         MessageStatus.QUEUED -> {
@@ -139,7 +209,9 @@ class SmsChatAdapter(
                             )
                             tvStatus.setText(R.string.sms_chat_status_failed)
                             tvStatus.setTextColor(ContextCompat.getColor(root.context, R.color.city_remove))
-                            layoutStatus.setOnClickListener { onRetryClick(item) }
+                            layoutStatus.setOnClickListener {
+                                if (isSelectionMode) onMessageClick(item) else onRetryClick(item)
+                            }
                         }
                         MessageStatus.SENT,
                         MessageStatus.DELIVERED,
@@ -150,12 +222,41 @@ class SmsChatAdapter(
                     }
                 }
 
-                tvMessageBody.setOnLongClickListener {
+                val onTap = View.OnClickListener {
+                    if (isSelectionMode) onMessageClick(item)
+                }
+                val onLongTap = View.OnLongClickListener {
                     onMessageLongClick(it, item)
                     true
                 }
+                root.setOnClickListener(onTap)
+                root.setOnLongClickListener(onLongTap)
+                tvMessageBody.setOnClickListener(onTap)
+                tvMessageBody.setOnLongClickListener(onLongTap)
+                layoutContactCards.setOnClickListener(onTap)
+                layoutContactCards.setOnLongClickListener(onLongTap)
             }
         }
+    }
+
+    private fun bindContactOrText(
+        bodyView: android.widget.TextView,
+        cardsContainer: android.widget.LinearLayout,
+        item: SmsChatItem.MessageItem
+    ) {
+        SmsContactCardBinder.bind(
+            bodyView = bodyView,
+            cardsContainer = cardsContainer,
+            body = item.body,
+            isIncoming = item.isIncoming,
+            highlight = ::highlightSearchQuery,
+            selectionMode = isSelectionMode,
+            onMessageTap = { onMessageClick(item) },
+            onMessageLongTap = { onMessageLongClick(bodyView, item) },
+            onCall = onContactCall,
+            onMessage = onContactMessage,
+            onSave = onContactSave
+        )
     }
 
     private fun highlightSearchQuery(text: String): CharSequence {
@@ -178,15 +279,6 @@ class SmsChatAdapter(
         return spannable
     }
 
-    private fun formatContactCards(body: String): String {
-        if (!body.contains("[Contact Card:")) return body
-        return CONTACT_CARD_PATTERN.replace(body) { match ->
-            val name = match.groupValues[1].trim()
-            val number = match.groupValues.getOrNull(2).orEmpty().trim()
-            if (number.isEmpty()) name else "$name\n$number"
-        }
-    }
-
     private object DiffCallback : DiffUtil.ItemCallback<SmsChatItem>() {
         override fun areItemsTheSame(oldItem: SmsChatItem, newItem: SmsChatItem): Boolean =
             oldItem.id == newItem.id
@@ -199,7 +291,5 @@ class SmsChatAdapter(
         const val VIEW_TYPE_DATE_HEADER = 0
         const val VIEW_TYPE_INCOMING = 1
         const val VIEW_TYPE_OUTGOING = 2
-        val CONTACT_CARD_PATTERN =
-            Regex("\\[Contact Card:\\s*([^(\\]]+?)(?:\\s*\\(([^)]*)\\))?\\]")
     }
 }

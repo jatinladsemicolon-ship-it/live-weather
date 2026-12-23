@@ -37,12 +37,12 @@ interface CallLogRepository {
         type: CallType,
         timestampMillis: Long,
         durationSeconds: Long
-    ): ContactResult<Unit>
-    suspend fun hasRecentCallLog(
+    ): ContactResult<Long>
+    suspend fun findMatchingCallLogs(
         number: String,
-        aroundTimestampMillis: Long,
-        windowMillis: Long
-    ): Boolean
+        timestampMillis: Long,
+        durationSeconds: Long
+    ): List<CallLogEntry>
 }
 
 interface SpeedDialRepository {
@@ -90,6 +90,8 @@ interface InCallStateRepository {
     fun disconnect()
     fun setMuted(muted: Boolean)
     fun setHeld(callId: String, held: Boolean)
+    fun swapCalls(): Boolean
+    fun mergeCalls(): Boolean
     fun setAudioRoute(routeName: String)
 }
 

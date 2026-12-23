@@ -28,19 +28,27 @@ class SmsConversationMapper @Inject constructor() {
         }
         val avatarKey = conversation.id.ifBlank { displayTitle }
         val colorRes = avatarColors[abs(avatarKey.hashCode()) % avatarColors.size]
-        val timestampMillis = conversation.lastMessage?.createdAtMillis ?: conversation.updatedAtMillis
+        val draft = conversation.draftText?.trim()?.takeIf { it.isNotEmpty() }
+        val hasDraft = draft != null
+        val lastMsgTime = conversation.lastMessage?.createdAtMillis ?: conversation.updatedAtMillis
+        val timestampMillis = if (hasDraft) {
+            maxOf(lastMsgTime, conversation.draftUpdatedAtMillis ?: 0L)
+        } else {
+            lastMsgTime
+        }
 
         return SmsConversationUiModel(
             id = conversation.id,
             title = displayTitle,
             recipientAddress = primaryParticipant?.address.orEmpty().ifBlank { displayTitle },
-            snippet = conversation.lastMessage?.body.orEmpty(),
+            snippet = draft ?: conversation.lastMessage?.body.orEmpty(),
             formattedTime = formatTimestamp(timestampMillis, nowMillis),
             avatarUri = primaryParticipant?.avatarUri,
             avatarColorRes = colorRes,
             isUnread = conversation.unreadCount > 0,
             isPinned = conversation.isPinned,
-            isMuted = conversation.isMuted
+            isMuted = conversation.isMuted,
+            hasDraft = hasDraft
         )
     }
 

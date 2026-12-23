@@ -5,18 +5,23 @@ import androidx.lifecycle.viewModelScope
 import com.jaydippatel.liveweather.smsModule.core.SmsResult
 import com.jaydippatel.liveweather.smsModule.core.TimeProvider
 import com.jaydippatel.liveweather.smsModule.domain.model.Message
+import com.jaydippatel.liveweather.smsModule.domain.usecase.ObservePrivateVaultStatusUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.ResolveParticipantUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.SearchMessagesUseCase
 import com.jaydippatel.liveweather.smsModule.presentation.common.SmsListedMessageMapper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -25,6 +30,7 @@ import kotlinx.coroutines.launch
 class SearchMessagesViewModel @Inject constructor(
     private val searchMessagesUseCase: SearchMessagesUseCase,
     private val resolveParticipantUseCase: ResolveParticipantUseCase,
+    private val observePrivateVaultStatusUseCase: ObservePrivateVaultStatusUseCase,
     private val timeProvider: TimeProvider
 ) : ViewModel() {
 
@@ -32,6 +38,9 @@ class SearchMessagesViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow<SearchMessagesUiState>(SearchMessagesUiState.Prompt)
     val uiState: StateFlow<SearchMessagesUiState> = _uiState.asStateFlow()
+
+    private val _events = MutableSharedFlow<SearchMessagesEvent>()
+    val events: SharedFlow<SearchMessagesEvent> = _events.asSharedFlow()
 
     init {
         viewModelScope.launch {
@@ -64,6 +73,13 @@ class SearchMessagesViewModel @Inject constructor(
 
     fun onQueryChanged(value: String) {
         query.value = value
+    }
+
+    fun onPrivateVaultClicked() {
+        viewModelScope.launch {
+            val isPinSet = observePrivateVaultStatusUseCase().firstOrNull()?.isPinSet ?: false
+            _events.emit(SearchMessagesEvent.OpenPrivateVault(isPinSet))
+        }
     }
 
     private suspend fun mapMessage(message: Message) =

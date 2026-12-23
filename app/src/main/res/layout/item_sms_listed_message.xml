@@ -7,8 +7,7 @@
     android:layout_height="wrap_content"
     android:background="@color/white"
     android:minHeight="72dp"
-    android:paddingHorizontal="16dp"
-    android:paddingVertical="10dp">
+    android:paddingHorizontal="16dp">
 
     <FrameLayout
         android:id="@+id/layoutAvatar"
@@ -42,12 +41,15 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="14dp"
-        android:layout_marginEnd="8dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="10dp"
         android:ellipsize="end"
         android:maxLines="1"
+        app:layout_constraintBottom_toTopOf="@+id/tvBody"
         app:layout_constraintEnd_toStartOf="@+id/tvTime"
         app:layout_constraintStart_toEndOf="@+id/layoutAvatar"
-        app:layout_constraintTop_toTopOf="@+id/layoutAvatar"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed"
         tools:text="Emma Watson" />
 
     <TextView
@@ -55,25 +57,27 @@
         style="@style/RegularTextSmall"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginEnd="4dp"
+        android:includeFontPadding="false"
+        android:maxLines="1"
         android:textColor="@color/sms_timestamp"
         app:layout_constraintBottom_toBottomOf="@+id/tvTitle"
         app:layout_constraintEnd_toStartOf="@+id/btnStar"
         app:layout_constraintTop_toTopOf="@+id/tvTitle"
+        app:layout_goneMarginEnd="0dp"
         tools:text="10:31 AM" />
 
     <ImageView
         android:id="@+id/btnStar"
         android:layout_width="32dp"
         android:layout_height="32dp"
-        android:layout_marginStart="4dp"
         android:contentDescription="@string/sms_starred_unstar_cd"
         android:padding="6dp"
-        android:src="@drawable/ic_sms_star"
+        android:src="@drawable/ic_city_star_selected"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@+id/tvTitle"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@+id/tvTitle"
-        app:tint="@color/sms_primary"
         tools:visibility="visible" />
 
     <TextView
@@ -81,13 +85,29 @@
         style="@style/RegularDarkMedium"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="2dp"
         android:ellipsize="end"
+        android:includeFontPadding="false"
+        android:lineSpacingExtra="2dp"
         android:maxLines="2"
         android:textColor="@color/sms_snippet_read"
+        android:textSize="13sp"
+        app:layout_constraintBottom_toTopOf="@+id/viewDivider"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/tvTitle"
         app:layout_constraintTop_toBottomOf="@+id/tvTitle"
         tools:text="Happy Birthday!" />
+
+    <View
+        android:id="@+id/viewDivider"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:layout_marginTop="12dp"
+        android:background="@color/sms_divider"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@+id/layoutAvatar"
+        app:layout_constraintTop_toBottomOf="@+id/tvBody"
+        app:layout_constraintVertical_bias="1.0" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

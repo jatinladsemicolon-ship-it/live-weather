@@ -92,7 +92,24 @@ class SmsConversationAdapter(
                         com.jaydippatel.liveweather.R.style.RegularDarkMediumX
                     }
                 )
-                tvSnippet.text = item.snippet
+                if (item.hasDraft) {
+                    val prefix = root.context.getString(com.jaydippatel.liveweather.R.string.sms_inbox_draft_prefix)
+                    val full = android.text.SpannableStringBuilder()
+                        .append(prefix)
+                        .append(" ")
+                        .append(item.snippet)
+                    full.setSpan(
+                        android.text.style.ForegroundColorSpan(
+                            ContextCompat.getColor(root.context, com.jaydippatel.liveweather.R.color.sms_red)
+                        ),
+                        0,
+                        prefix.length,
+                        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                    )
+                    tvSnippet.text = full
+                } else {
+                    tvSnippet.text = item.snippet
+                }
                 tvTimestamp.text = item.formattedTime
                 val secondaryTextColor = ContextCompat.getColor(
                     root.context,
@@ -125,9 +142,9 @@ class SmsConversationAdapter(
                     ivAvatarFallback.isVisible = true
                 }
 
-                viewUnreadDot.popVisible(item.isUnread)
+                viewUnreadDot.isVisible = item.isUnread
                 viewUnreadDot.backgroundTintList = ColorStateList.valueOf(accentColor)
-                ivPinned.popVisible(item.isPinned)
+                ivPinned.isVisible = item.isPinned
                 bindSelection(item)
             }
         }

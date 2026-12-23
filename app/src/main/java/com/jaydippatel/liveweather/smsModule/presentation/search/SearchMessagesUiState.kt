@@ -12,3 +12,7 @@ sealed interface SearchMessagesUiState {
         val query: String = ""
     ) : SearchMessagesUiState
 }
+
+sealed interface SearchMessagesEvent {
+    data class OpenPrivateVault(val isPinSet: Boolean) : SearchMessagesEvent
+}

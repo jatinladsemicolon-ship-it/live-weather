@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:paddingHorizontal="14dp"
     android:paddingTop="@dimen/sms_message_item_padding_top"
     android:paddingBottom="@dimen/sms_message_item_padding_bottom">
 
@@ -20,24 +21,177 @@
         android:paddingVertical="10dp"
         android:textColorLink="@color/sms_link"
         app:layout_constrainedWidth="true"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/ivStar"
         app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintHorizontal_chainStyle="packed"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
+        app:layout_goneMarginEnd="0dp"
         tools:text="Hey, how are you ?" />
+
+    <LinearLayout
+        android:id="@+id/layoutContactCards"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="vertical"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvMessageBody"
+        app:layout_goneMarginTop="0dp"
+        tools:visibility="visible" />
 
     <ImageView
         android:id="@+id/ivStar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/_16sdp"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginStart="8dp"
         android:contentDescription="@null"
         android:src="@drawable/ic_city_star_selected"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@+id/tvMessageBody"
-        app:layout_constraintEnd_toEndOf="@+id/tvMessageBody"
-        app:layout_constraintTop_toBottomOf="@+id/tvMessageBody"
+        app:layout_constraintBottom_toBottomOf="@+id/barrierBubbleContent"
+        app:layout_constraintStart_toEndOf="@+id/barrierBubbleEnd"
+        app:layout_constraintTop_toTopOf="parent"
         tools:visibility="visible" />
+
+    <LinearLayout
+        android:id="@+id/cardOtp"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_sms_otp_card"
+        android:orientation="vertical"
+        android:padding="14dp"
+        android:visibility="gone"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/barrierBubbleContent"
+        app:layout_constraintWidth_max="280dp"
+        tools:visibility="visible">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:background="@drawable/bg_sms_avatar_circle"
+                android:backgroundTint="#1A10A96E">
+
+                <ImageView
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_sms_lock"
+                    app:tint="@color/sms_primary" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/SemiBoldDarkSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/sms_otp_overlay_badge"
+                android:textColor="@color/dark" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvOtpCode"
+            style="@style/SemiBoldDarkLargeX"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="12dp"
+            android:gravity="center"
+            android:letterSpacing="0.16"
+            android:textColor="@color/dark"
+            tools:text="375139" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginBottom="12dp"
+            android:background="@color/sms_divider" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnDeleteOtp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_sms_compose_pill"
+                android:backgroundTint="#1AEB2E2E"
+                android:contentDescription="@string/sms_inbox_action_delete"
+                android:padding="10dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_sms_delete_outline"
+                app:tint="@color/sms_red" />
+
+            <LinearLayout
+                android:id="@+id/btnCopyOtp"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_sms_compose_pill"
+                android:backgroundTint="#1A10A96E"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp">
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_popup_copy"
+                    app:tint="@color/sms_primary" />
+
+                <TextView
+                    style="@style/SemiBoldPrimarySmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/sms_otp_overlay_copy_cta"
+                    android:textColor="@color/sms_primary" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrierBubbleContent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="tvMessageBody,layoutContactCards" />
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrierBubbleEnd"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="end"
+        app:constraint_referenced_ids="tvMessageBody,layoutContactCards" />
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrierBubbleBottom"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="tvMessageBody,layoutContactCards,cardOtp" />
 
     <TextView
         android:id="@+id/tvTimestamp"
@@ -49,7 +203,7 @@
         android:textAllCaps="true"
         android:textColor="@color/sms_timestamp"
         app:layout_constraintStart_toStartOf="@+id/tvMessageBody"
-        app:layout_constraintTop_toBottomOf="@+id/tvMessageBody"
+        app:layout_constraintTop_toBottomOf="@+id/barrierBubbleBottom"
         tools:text="8:41 PM" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

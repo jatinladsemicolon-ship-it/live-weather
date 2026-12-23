@@ -20,8 +20,17 @@ sealed interface SmsChatItem {
         val status: MessageStatus,
         val isStarred: Boolean,
         val isScheduled: Boolean = false,
-        val scheduledTimeLabel: String? = null
+        val scheduledTimeLabel: String? = null,
+        val createdAtMillis: Long = 0L,
+        val otpCode: String? = null
     ) : SmsChatItem
+}
+
+data class SmsChatSelectionState(
+    val isActive: Boolean = false,
+    val selectedIds: Set<String> = emptySet()
+) {
+    val selectedCount: Int get() = selectedIds.size
 }
 
 data class ScheduledDraftUiModel(

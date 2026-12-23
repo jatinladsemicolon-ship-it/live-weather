@@ -27,7 +27,9 @@ data class ConversationEntity(
     val isMuted: Boolean = false,
     val isTrashed: Boolean = false,
     val trashedAtMillis: Long? = null,
-    val isPrivate: Boolean = false
+    val isPrivate: Boolean = false,
+    val draftText: String? = null,
+    val draftUpdatedAtMillis: Long? = null
 )
 
 @Entity(

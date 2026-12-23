@@ -8,17 +8,25 @@ import com.jaydippatel.liveweather.contactModule.presentation.dialer.DialerActiv
 
 object DialerEntryLauncher {
 
-    fun createLaunchIntent(context: Context): Intent {
+    fun createLaunchIntent(context: Context, startTab: String? = null): Intent {
         val isDefaultDialer = DefaultDialerRoleHelper(context.applicationContext).isDefaultDialer()
         val destination = if (isDefaultDialer) {
             DialerActivity::class.java
         } else {
             SetDefaultDialerActivity::class.java
         }
-        return Intent(context, destination)
+        return Intent(context, destination).apply {
+            if (!startTab.isNullOrBlank()) {
+                putExtra(DialerActivity.EXTRA_START_TAB, startTab)
+            }
+        }
     }
 
     fun openDialer(context: Context) {
         context.startActivity(createLaunchIntent(context))
+    }
+
+    fun openContacts(context: Context) {
+        context.startActivity(createLaunchIntent(context, DialerActivity.TAB_CONTACTS))
     }
 }

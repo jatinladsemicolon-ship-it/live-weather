@@ -61,6 +61,7 @@ class DialerFragment : BaseFragment<FragmentDialerBinding>() {
     }
     private val outgoingCallViewModel: OutgoingCallViewModel by viewModels()
     private var pendingCallNumber: String? = null
+    private var pendingOpenContacts = false
 
     private val callPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -110,9 +111,19 @@ class DialerFragment : BaseFragment<FragmentDialerBinding>() {
     ) { granted ->
         if (granted) {
             viewModel.loadFavorites()
+            if (pendingOpenContacts) {
+                pendingOpenContacts = false
+                DialerEntryLauncher.openContacts(requireContext())
+            }
         } else {
             val openSettings = !shouldShowRequestPermissionRationale(Manifest.permission.READ_CONTACTS)
             viewModel.onContactsPermissionDenied(openSettings)
+            if (pendingOpenContacts && openSettings) {
+                pendingOpenContacts = false
+                openAppSettings()
+            } else {
+                pendingOpenContacts = false
+            }
         }
     }
 
@@ -154,7 +165,7 @@ class DialerFragment : BaseFragment<FragmentDialerBinding>() {
             DialerEntryLauncher.openDialer(requireContext())
         }
         layoutQuickContact.setOnClickListener {
-            launchSystemIntent(Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI))
+            openOurContacts()
         }
         layoutQuickAddContact.setOnClickListener {
             openAddContact()
@@ -363,6 +374,20 @@ class DialerFragment : BaseFragment<FragmentDialerBinding>() {
             Uri.fromParts("package", requireContext().packageName, null)
         )
         launchSystemIntent(intent)
+    }
+
+    private fun openOurContacts() {
+        if (hasPermission(Manifest.permission.READ_CONTACTS)) {
+            DialerEntryLauncher.openContacts(requireContext())
+            return
+        }
+        pendingOpenContacts = true
+        if (viewModel.uiState.value.contactsOpenSettings) {
+            pendingOpenContacts = false
+            openAppSettings()
+        } else {
+            contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+        }
     }
 
     private fun openAddContact() {

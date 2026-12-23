@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.Flow
 interface ConversationDao {
 
     @Transaction
-    @Query("SELECT * FROM sms_conversations WHERE isArchived = 0 AND isTrashed = 0 AND isPrivate = 0 ORDER BY isPinned DESC, updatedAtMillis DESC")
+    @Query("SELECT * FROM sms_conversations WHERE isArchived = 0 AND isTrashed = 0 AND isPrivate = 0 ORDER BY isPinned DESC, MAX(updatedAtMillis, COALESCE(draftUpdatedAtMillis, 0)) DESC")
     fun observeConversations(): Flow<List<ConversationWithParticipants>>
 
     @Transaction
@@ -75,6 +75,9 @@ interface ConversationDao {
 
     @Query("UPDATE sms_conversations SET isPrivate = :isPrivate WHERE id = :conversationId")
     suspend fun setPrivate(conversationId: String, isPrivate: Boolean)
+
+    @Query("UPDATE sms_conversations SET draftText = :draftText, draftUpdatedAtMillis = :draftUpdatedAtMillis WHERE id = :conversationId")
+    suspend fun setDraft(conversationId: String, draftText: String?, draftUpdatedAtMillis: Long?)
 
     @Query("SELECT id FROM sms_conversations WHERE isTrashed = 1 AND trashedAtMillis IS NOT NULL AND trashedAtMillis < :cutoffMillis")
     suspend fun getTrashedIdsOlderThan(cutoffMillis: Long): List<String>
@@ -268,6 +271,9 @@ interface MessageDao {
 
     @Query("DELETE FROM sms_messages WHERE conversationId = :conversationId")
     suspend fun deleteByConversationId(conversationId: String)
+
+    @Query("DELETE FROM sms_messages WHERE id IN (:messageIds) OR localId IN (:messageIds)")
+    suspend fun deleteByIds(messageIds: List<String>)
 }
 
 @Dao

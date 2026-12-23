@@ -739,4 +739,33 @@
         <item name="android:layout_height">@dimen/shimmer_circle_size</item>
         <item name="android:background">@drawable/bg_shimmer_circle</item>
     </style>
+
+    <!-- In-Call Screen Styles -->
+    <style name="InCallControlIcon">
+        <item name="android:layout_width">@dimen/contact_incall_control_size</item>
+        <item name="android:layout_height">@dimen/contact_incall_control_size</item>
+        <item name="android:background">@drawable/bg_incall_control_circle</item>
+        <item name="android:duplicateParentState">true</item>
+        <item name="android:padding">@dimen/contact_incall_control_padding</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="tint">@color/dark</item>
+    </style>
+    <style name="InCallControlLabel" parent="RegularDarkSmall">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/contact_incall_control_label_margin_top</item>
+        <item name="android:textColor">@color/contact_item_text</item>
+    </style>
+    <style name="InCallIncomingCircle">
+        <item name="android:layout_width">@dimen/contact_incall_incoming_button_size</item>
+        <item name="android:layout_height">@dimen/contact_incall_incoming_button_size</item>
+        <item name="android:duplicateParentState">true</item>
+    </style>
+    <style name="InCallActionCallIcon">
+        <item name="android:layout_width">@dimen/contact_incall_action_icon_size</item>
+        <item name="android:layout_height">@dimen/contact_incall_action_icon_size</item>
+        <item name="android:layout_gravity">center</item>
+        <item name="android:src">@drawable/ic_sms_call</item>
+        <item name="tint">@color/white</item>
+    </style>
 </resources>

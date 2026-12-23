@@ -47,6 +47,7 @@ interface SmsLocalDataSource {
     suspend fun setMuted(conversationId: String, muted: Boolean)
     suspend fun setTrashed(conversationId: String, trashed: Boolean, trashedAtMillis: Long?)
     suspend fun setPrivate(conversationId: String, isPrivate: Boolean)
+    suspend fun setDraft(conversationId: String, draftText: String?, draftUpdatedAtMillis: Long?)
     suspend fun getTrashedIdsOlderThan(cutoffMillis: Long): List<String>
     suspend fun deleteConversation(conversationId: String)
 
@@ -54,6 +55,7 @@ interface SmsLocalDataSource {
     fun observeStarredMessages(): Flow<List<MessageWithAttachments>>
     suspend fun searchMessages(query: String, limit: Int): List<MessageWithAttachments>
     suspend fun setStarred(messageId: String, starred: Boolean)
+    suspend fun deleteMessages(messageIds: List<String>)
     suspend fun loadOlderMessages(
         conversationId: String,
         beforeTimestampMillis: Long,
@@ -180,6 +182,12 @@ class RoomSmsLocalDataSource @Inject constructor(
     override suspend fun setPrivate(conversationId: String, isPrivate: Boolean) =
         conversationDao.setPrivate(conversationId, isPrivate)
 
+    override suspend fun setDraft(
+        conversationId: String,
+        draftText: String?,
+        draftUpdatedAtMillis: Long?
+    ) = conversationDao.setDraft(conversationId, draftText, draftUpdatedAtMillis)
+
     override suspend fun getTrashedIdsOlderThan(cutoffMillis: Long): List<String> =
         conversationDao.getTrashedIdsOlderThan(cutoffMillis)
 
@@ -200,6 +208,9 @@ class RoomSmsLocalDataSource @Inject constructor(
 
     override suspend fun setStarred(messageId: String, starred: Boolean) =
         messageDao.setStarred(messageId, starred)
+
+    override suspend fun deleteMessages(messageIds: List<String>) =
+        messageDao.deleteByIds(messageIds)
 
     override suspend fun loadOlderMessages(
         conversationId: String,

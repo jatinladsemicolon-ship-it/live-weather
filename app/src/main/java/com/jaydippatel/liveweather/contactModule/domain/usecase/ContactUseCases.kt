@@ -3,6 +3,7 @@ package com.jaydippatel.liveweather.contactModule.domain.usecase
 import com.jaydippatel.liveweather.contactModule.core.ContactConstants
 import com.jaydippatel.liveweather.contactModule.core.ContactError
 import com.jaydippatel.liveweather.contactModule.core.ContactResult
+import com.jaydippatel.liveweather.contactModule.core.map
 import com.jaydippatel.liveweather.contactModule.core.ContactValidationFailureReason
 import com.jaydippatel.liveweather.contactModule.domain.model.AfterCallSummary
 import com.jaydippatel.liveweather.contactModule.domain.model.BlockedCallNumber
@@ -30,7 +31,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
+import javax.inject.Singleton
 
 // ── Contacts ─────────────────────────────────────────────────────────────────
 
@@ -141,41 +145,87 @@ class ClearCallLogsUseCase @Inject constructor(
         callLogRepository.clearAllCallLogs()
 }
 
+@Singleton
 class RecordCompletedCallUseCase @Inject constructor(
     private val callLogRepository: CallLogRepository
 ) {
+    private val writeLock = Mutex()
+
     suspend operator fun invoke(
         number: String,
         type: CallType,
         timestampMillis: Long,
         durationSeconds: Long
-    ): ContactResult<Unit> {
+    ): ContactResult<Unit> = writeLock.withLock {
         val trimmed = number.trim()
         if (trimmed.isEmpty()) {
-            return ContactResult.Error(
+            return@withLock ContactResult.Error(
                 ContactError.ValidationError(ContactValidationFailureReason.EMPTY_PHONE_NUMBER)
             )
         }
-        val matchWindowMillis = RECENT_WINDOW_MILLIS + durationSeconds.coerceAtLeast(0L) * 1_000L
+        val safeDuration = durationSeconds.coerceAtLeast(0L)
+        if (hasSystemCallLog(trimmed, timestampMillis, safeDuration)) {
+            return@withLock ContactResult.Success(Unit)
+        }
         repeat(SYSTEM_LOG_POLL_COUNT) { attempt ->
-            if (callLogRepository.hasRecentCallLog(trimmed, timestampMillis, matchWindowMillis)) {
-                return ContactResult.Success(Unit)
+            delay(SYSTEM_LOG_POLL_DELAY_MS)
+            if (hasSystemCallLog(trimmed, timestampMillis, safeDuration)) {
+                return@withLock ContactResult.Success(Unit)
             }
-            if (attempt < SYSTEM_LOG_POLL_COUNT - 1) {
-                delay(SYSTEM_LOG_POLL_DELAY_MS)
+            if (attempt == SYSTEM_LOG_POLL_COUNT - 1) {
+                return@withLock insertFallbackAndDropDuplicate(
+                    number = trimmed,
+                    type = type,
+                    timestampMillis = timestampMillis,
+                    durationSeconds = safeDuration
+                )
             }
         }
-        return callLogRepository.insertCallLog(
-            number = trimmed,
+        ContactResult.Success(Unit)
+    }
+
+    private suspend fun hasSystemCallLog(
+        number: String,
+        timestampMillis: Long,
+        durationSeconds: Long
+    ): Boolean = callLogRepository.findMatchingCallLogs(
+        number = number,
+        timestampMillis = timestampMillis,
+        durationSeconds = durationSeconds
+    ).isNotEmpty()
+
+    private suspend fun insertFallbackAndDropDuplicate(
+        number: String,
+        type: CallType,
+        timestampMillis: Long,
+        durationSeconds: Long
+    ): ContactResult<Unit> {
+        val inserted = callLogRepository.insertCallLog(
+            number = number,
             type = type,
             timestampMillis = timestampMillis,
-            durationSeconds = durationSeconds.coerceAtLeast(0L)
+            durationSeconds = durationSeconds
         )
+        val insertedId = (inserted as? ContactResult.Success)?.data
+            ?: return inserted.map { }
+        repeat(POST_INSERT_POLL_COUNT) {
+            delay(SYSTEM_LOG_POLL_DELAY_MS)
+            val matches = callLogRepository.findMatchingCallLogs(
+                number = number,
+                timestampMillis = timestampMillis,
+                durationSeconds = durationSeconds
+            )
+            if (matches.any { it.id != insertedId }) {
+                callLogRepository.deleteCallLog(insertedId)
+                return ContactResult.Success(Unit)
+            }
+        }
+        return ContactResult.Success(Unit)
     }
 
     private companion object {
-        const val RECENT_WINDOW_MILLIS = 60_000L
-        const val SYSTEM_LOG_POLL_COUNT = 10
+        const val SYSTEM_LOG_POLL_COUNT = 20
+        const val POST_INSERT_POLL_COUNT = 15
         const val SYSTEM_LOG_POLL_DELAY_MS = 400L
     }
 }
@@ -441,6 +491,18 @@ class SetCallHeldUseCase @Inject constructor(
     private val inCallStateRepository: InCallStateRepository
 ) {
     operator fun invoke(callId: String, held: Boolean) = inCallStateRepository.setHeld(callId, held)
+}
+
+class SwapCallsUseCase @Inject constructor(
+    private val inCallStateRepository: InCallStateRepository
+) {
+    operator fun invoke(): Boolean = inCallStateRepository.swapCalls()
+}
+
+class MergeCallsUseCase @Inject constructor(
+    private val inCallStateRepository: InCallStateRepository
+) {
+    operator fun invoke(): Boolean = inCallStateRepository.mergeCalls()
 }
 
 class SetCallAudioRouteUseCase @Inject constructor(

@@ -54,6 +54,10 @@ class InCallStateRepositoryAdapter @Inject constructor(
         }
     }
 
+    override fun swapCalls(): Boolean = callStateController.swapCalls()
+
+    override fun mergeCalls(): Boolean = callStateController.mergeCalls()
+
     override fun setAudioRoute(routeName: String) {
         val normalized = routeName.trim().substringAfterLast('.').uppercase()
         val route = CallAudioRoute.entries.firstOrNull { it.name == normalized } ?: return
@@ -66,7 +70,10 @@ class InCallStateRepositoryAdapter @Inject constructor(
         state = stateName(state),
         muted = isMuted,
         audioRoute = audioRoute.name,
-        startedAtMillis = startedAtMillis
+        startedAtMillis = startedAtMillis,
+        isConference = isConference,
+        participantCount = participantCount,
+        canMerge = canMerge
     )
 
     private fun stateName(state: Int): String = when (state) {

@@ -94,7 +94,9 @@ object SmsMappers {
         isMuted = conversation.isMuted,
         isTrashed = conversation.isTrashed,
         trashedAtMillis = conversation.trashedAtMillis,
-        isPrivate = conversation.isPrivate
+        isPrivate = conversation.isPrivate,
+        draftText = conversation.draftText,
+        draftUpdatedAtMillis = conversation.draftUpdatedAtMillis
     )
 
     fun TelephonySmsRecord.toEntity(): MessageEntity {

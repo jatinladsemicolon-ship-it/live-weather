@@ -24,6 +24,8 @@ data class ActiveCallSnapshot(
     val number: String,
     val state: Int,
     val isConference: Boolean,
+    val participantCount: Int,
+    val canMerge: Boolean,
     val isMuted: Boolean,
     val audioRoute: CallAudioRoute,
     val startedAtMillis: Long?
@@ -91,6 +93,10 @@ class CallStateController @Inject constructor() {
         publishSnapshot()
     }
 
+    fun onCallHierarchyChanged() {
+        publishSnapshot()
+    }
+
     fun wasIncoming(call: Call): Boolean = incomingCalls[callIdFor(call)] == true
 
     fun connectedAtMillis(call: Call): Long? = startTimes[callIdFor(call)]
@@ -119,6 +125,54 @@ class CallStateController @Inject constructor() {
 
     fun unholdCall(callId: String) {
         callsById[callId]?.unhold()
+    }
+
+    fun swapCalls(): Boolean {
+        val topCalls = topLevelCalls()
+        val active = topCalls.firstOrNull { callState(it) == Call.STATE_ACTIVE }
+        val held = topCalls.firstOrNull { callState(it) == Call.STATE_HOLDING }
+        return try {
+            when {
+                active != null && held != null -> {
+                    active.hold()
+                    held.unhold()
+                    true
+                }
+                held != null -> {
+                    held.unhold()
+                    true
+                }
+                else -> false
+            }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun mergeCalls(): Boolean {
+        val topCalls = topLevelCalls()
+        val active = topCalls.firstOrNull { callState(it) == Call.STATE_ACTIVE }
+        val held = topCalls.firstOrNull { callState(it) == Call.STATE_HOLDING }
+        if (active == null || held == null) return false
+        return try {
+            val conference = when {
+                isConferenceCall(active) -> active
+                isConferenceCall(held) -> held
+                else -> null
+            }
+            if (conference != null) {
+                val other = if (conference === active) held else active
+                conference.conference(other)
+                conference.unhold()
+            } else {
+                active.conference(held)
+                active.unhold()
+            }
+            publishSnapshot()
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
     fun playDtmf(digit: Char) {
@@ -150,25 +204,58 @@ class CallStateController @Inject constructor() {
         else -> CallAudioRoute.EARPIECE
     }
 
-    private fun primaryCall(): Call? =
-        callsById.values.firstOrNull { callState(it) == Call.STATE_RINGING }
-            ?: callsById.values.firstOrNull { callState(it) == Call.STATE_ACTIVE }
-            ?: callsById.values.firstOrNull()
+    private fun primaryCall(): Call? {
+        val topCalls = topLevelCalls()
+        return topCalls.firstOrNull { callState(it) == Call.STATE_RINGING }
+            ?: topCalls.firstOrNull { callState(it) == Call.STATE_ACTIVE }
+            ?: topCalls.firstOrNull {
+                val state = callState(it)
+                state == Call.STATE_DIALING || state == Call.STATE_CONNECTING
+            }
+            ?: topCalls.firstOrNull { callState(it) == Call.STATE_HOLDING }
+            ?: topCalls.firstOrNull()
+    }
+
+    private fun topLevelCalls(): List<Call> =
+        callsById.values.filter { it.parent == null }
+
+    private fun isConferenceCall(call: Call): Boolean =
+        call.children.isNotEmpty() ||
+            call.details?.hasProperty(Call.Details.PROPERTY_CONFERENCE) == true
+
+    private fun statePriority(state: Int): Int = when (state) {
+        Call.STATE_RINGING, Call.STATE_SIMULATED_RINGING -> 0
+        Call.STATE_ACTIVE -> 1
+        Call.STATE_DIALING, Call.STATE_CONNECTING, Call.STATE_NEW, Call.STATE_SELECT_PHONE_ACCOUNT -> 2
+        Call.STATE_HOLDING -> 3
+        else -> 4
+    }
 
     private fun publishSnapshot() {
         val muted = _isMuted.value
         val route = _audioRoute.value
-        _activeCalls.value = callsById.entries.map { (id, call) ->
-            ActiveCallSnapshot(
-                callId = id,
-                number = call.details?.handle?.schemeSpecificPart.orEmpty(),
-                state = callState(call),
-                isConference = call.children.isNotEmpty() || call.parent != null,
-                isMuted = muted,
-                audioRoute = route,
-                startedAtMillis = startTimes[id]
-            )
-        }
+        val topCalls = topLevelCalls()
+        val hasActive = topCalls.any { callState(it) == Call.STATE_ACTIVE }
+        val hasHeld = topCalls.any { callState(it) == Call.STATE_HOLDING }
+        val canMerge = hasActive && hasHeld
+
+        _activeCalls.value = topCalls
+            .sortedBy { statePriority(callState(it)) }
+            .map { call ->
+                val id = callIdFor(call)
+                val isConf = isConferenceCall(call)
+                ActiveCallSnapshot(
+                    callId = id,
+                    number = call.details?.handle?.schemeSpecificPart.orEmpty(),
+                    state = callState(call),
+                    isConference = isConf,
+                    participantCount = if (isConf) call.children.size.coerceAtLeast(2) else 1,
+                    canMerge = canMerge,
+                    isMuted = muted,
+                    audioRoute = route,
+                    startedAtMillis = startTimes[id]
+                )
+            }
     }
 
     private fun callIdFor(call: Call): String =

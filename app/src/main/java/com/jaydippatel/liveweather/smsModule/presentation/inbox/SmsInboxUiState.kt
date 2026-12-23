@@ -14,7 +14,8 @@ data class SmsConversationUiModel(
     val isUnread: Boolean,
     val isPinned: Boolean,
     val isMuted: Boolean,
-    val useColoredAvatar: Boolean = true
+    val useColoredAvatar: Boolean = true,
+    val hasDraft: Boolean = false
 )
 
 sealed interface SmsInboxUiState {

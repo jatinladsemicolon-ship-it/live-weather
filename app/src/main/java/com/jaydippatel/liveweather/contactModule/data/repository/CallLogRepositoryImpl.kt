@@ -63,20 +63,21 @@ class CallLogRepositoryImpl @Inject constructor(
         type: CallType,
         timestampMillis: Long,
         durationSeconds: Long
-    ): ContactResult<Unit> = withContext(dispatchers.io) {
+    ): ContactResult<Long> = withContext(dispatchers.io) {
         runCatching {
-            callLogProvider.insertCallLog(number, type, timestampMillis, durationSeconds)
-            ContactResult.Success(Unit)
+            ContactResult.Success(
+                callLogProvider.insertCallLog(number, type, timestampMillis, durationSeconds)
+            )
         }.getOrElse { ContactResult.Error(errorMapper.map(it)) }
     }
 
-    override suspend fun hasRecentCallLog(
+    override suspend fun findMatchingCallLogs(
         number: String,
-        aroundTimestampMillis: Long,
-        windowMillis: Long
-    ): Boolean = withContext(dispatchers.io) {
+        timestampMillis: Long,
+        durationSeconds: Long
+    ): List<CallLogEntry> = withContext(dispatchers.io) {
         runCatching {
-            callLogProvider.hasRecentCallLog(number, aroundTimestampMillis, windowMillis)
-        }.getOrDefault(false)
+            callLogProvider.findMatchingCallLogs(number, timestampMillis, durationSeconds)
+        }.getOrDefault(emptyList())
     }
 }

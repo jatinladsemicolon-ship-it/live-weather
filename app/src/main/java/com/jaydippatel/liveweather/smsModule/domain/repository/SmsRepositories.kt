@@ -34,6 +34,7 @@ interface ConversationRepository {
     suspend fun setPinned(conversationId: String, pinned: Boolean): SmsResult<Unit>
     suspend fun setMuted(conversationId: String, muted: Boolean): SmsResult<Unit>
     suspend fun setPrivate(conversationId: String, isPrivate: Boolean): SmsResult<Unit>
+    suspend fun setDraft(conversationId: String, draftText: String?): SmsResult<Unit>
     suspend fun moveToTrash(conversationId: String): SmsResult<Unit>
     suspend fun restoreFromTrash(conversationId: String): SmsResult<Unit>
     suspend fun purgeTrashedOlderThan(cutoffMillis: Long): SmsResult<Int>
@@ -45,6 +46,7 @@ interface MessageRepository {
     fun observeStarredMessages(): Flow<List<Message>>
     suspend fun searchMessages(query: String, limit: Int = 50): SmsResult<List<Message>>
     suspend fun setStarred(messageId: String, starred: Boolean): SmsResult<Unit>
+    suspend fun deleteMessages(messageIds: List<String>): SmsResult<Unit>
     suspend fun loadOlderMessages(
         conversationId: String,
         beforeTimestampMillis: Long,

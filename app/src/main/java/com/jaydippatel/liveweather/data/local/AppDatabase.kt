@@ -73,7 +73,7 @@ import com.jaydippatel.liveweather.data.local.entity.WeatherForecastCacheEntity
         BlockedCallNumberEntity::class,
         QuickCallResponseEntity::class
     ],
-    version = 10,
+    version = 11,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

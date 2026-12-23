@@ -78,6 +78,7 @@ class AfterCallActivity : BaseActivity<ActivityAfterCallBinding>() {
     override fun isLightNavigationBar(): Boolean = false
 
     override fun onCreated(savedInstanceState: Bundle?) {
+        setFinishOnTouchOutside(false)
         AppLogger.d(
             AFTER_CALL_TAG,
             "AfterCallActivity.onCreated number=${intent.getStringExtra(EXTRA_NUMBER)} endedAt=${intent.getLongExtra(EXTRA_ENDED_AT, 0L)} restored=${savedInstanceState != null}"
@@ -95,7 +96,6 @@ class AfterCallActivity : BaseActivity<ActivityAfterCallBinding>() {
     private fun setupViews() {
         with(binding) {
             rvCallHistory.adapter = listAdapter
-            rootAfterCall.setOnClickListener { dismissAfterCall() }
             cardAfterCall.setOnClickListener { }
             btnClose.setOnClickListener { dismissAfterCall() }
             btnEmptyClose.setOnClickListener { dismissAfterCall() }

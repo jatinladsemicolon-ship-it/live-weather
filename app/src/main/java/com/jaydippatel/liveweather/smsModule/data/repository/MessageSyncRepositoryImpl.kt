@@ -113,7 +113,12 @@ class MessageSyncRepositoryImpl @Inject constructor(
                                 ),
                                 isArchived = existingConv?.isArchived ?: false,
                                 isPinned = existingConv?.isPinned ?: false,
-                                isMuted = existingConv?.isMuted ?: false
+                                isMuted = existingConv?.isMuted ?: false,
+                                isTrashed = existingConv?.isTrashed ?: false,
+                                trashedAtMillis = existingConv?.trashedAtMillis,
+                                isPrivate = existingConv?.isPrivate ?: false,
+                                draftText = existingConv?.draftText,
+                                draftUpdatedAtMillis = existingConv?.draftUpdatedAtMillis
                             )
                         }
 

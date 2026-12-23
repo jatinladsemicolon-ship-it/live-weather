@@ -3,13 +3,16 @@ package com.jaydippatel.liveweather.smsModule.presentation.chat
 import com.jaydippatel.liveweather.smsModule.domain.model.Message
 import com.jaydippatel.liveweather.smsModule.domain.model.MessageStatus
 import com.jaydippatel.liveweather.smsModule.domain.model.ScheduledMessage
+import com.jaydippatel.liveweather.smsModule.domain.validation.OtpExtractor
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
 
-class SmsChatMapper @Inject constructor() {
+class SmsChatMapper @Inject constructor(
+    private val otpExtractor: OtpExtractor
+) {
 
     fun map(
         messages: List<Message>,
@@ -62,7 +65,9 @@ class SmsChatMapper @Inject constructor() {
                     showTimestamp = !isSameBurstAsNext,
                     isIncoming = message.isIncoming,
                     status = message.status,
-                    isStarred = message.isStarred
+                    isStarred = message.isStarred,
+                    createdAtMillis = message.createdAtMillis,
+                    otpCode = if (message.isIncoming) otpExtractor.extractOtp(message.body) else null
                 )
             )
         }
@@ -81,7 +86,8 @@ class SmsChatMapper @Inject constructor() {
                         status = MessageStatus.QUEUED,
                         isStarred = false,
                         isScheduled = true,
-                        scheduledTimeLabel = scheduleFormat.format(Date(scheduled.scheduledAtMillis))
+                        scheduledTimeLabel = scheduleFormat.format(Date(scheduled.scheduledAtMillis)),
+                        createdAtMillis = scheduled.scheduledAtMillis
                     )
                 )
             }

@@ -97,7 +97,12 @@ class SetDefaultDialerActivity : BaseActivity<ActivitySetDefaultDialerBinding>()
             }
 
             SetDefaultDialerEvent.OpenDialerHome -> {
-                launchActivity<DialerActivity>(finishCurrent = true)
+                val startTab = intent.getStringExtra(DialerActivity.EXTRA_START_TAB)
+                launchActivity<DialerActivity>(finishCurrent = true) {
+                    if (!startTab.isNullOrBlank()) {
+                        putString(DialerActivity.EXTRA_START_TAB, startTab)
+                    }
+                }
             }
 
             SetDefaultDialerEvent.OpenDefaultAppsSettings -> {

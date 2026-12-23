@@ -10,16 +10,22 @@ import com.jaydippatel.liveweather.smsModule.domain.usecase.ArchiveConversationU
 import com.jaydippatel.liveweather.smsModule.domain.usecase.BlockNumberUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.CancelScheduledMessageUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.CheckCanReplyUseCase
+import com.jaydippatel.liveweather.smsModule.domain.usecase.DeleteMessagesUseCase
+import com.jaydippatel.liveweather.smsModule.domain.usecase.GetConversationUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.LoadOlderMessagesUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.MarkConversationReadUseCase
+import com.jaydippatel.liveweather.smsModule.domain.usecase.ObserveBlockedNumbersUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.ObserveMessagesUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.ObservePrivateVaultStatusUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.ObserveScheduledMessagesUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.RetryMessageUseCase
+import com.jaydippatel.liveweather.smsModule.domain.usecase.SaveDraftUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.ScheduleMessageUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.SendMessageUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.StarMessageUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.TrashConversationUseCase
+import com.jaydippatel.liveweather.smsModule.domain.usecase.UnblockNumberUseCase
+import com.jaydippatel.liveweather.smsModule.domain.validation.SmsPhoneNormalizer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -53,7 +59,12 @@ class SmsChatViewModel @Inject constructor(
     private val starMessageUseCase: StarMessageUseCase,
     private val archiveConversationUseCase: ArchiveConversationUseCase,
     private val trashConversationUseCase: TrashConversationUseCase,
+    private val deleteMessagesUseCase: DeleteMessagesUseCase,
+    private val getConversationUseCase: GetConversationUseCase,
+    private val saveDraftUseCase: SaveDraftUseCase,
     private val blockNumberUseCase: BlockNumberUseCase,
+    private val unblockNumberUseCase: UnblockNumberUseCase,
+    observeBlockedNumbersUseCase: ObserveBlockedNumbersUseCase,
     private val mapper: SmsChatMapper,
     checkCanReplyUseCase: CheckCanReplyUseCase
 ) : ViewModel() {
@@ -63,6 +74,28 @@ class SmsChatViewModel @Inject constructor(
     val recipientAddress: String = savedStateHandle.get<String>(ComposeActivity.EXTRA_RECIPIENT_ADDRESS).orEmpty()
     val isPrivateChat: Boolean = savedStateHandle.get<Boolean>(ComposeActivity.EXTRA_IS_PRIVATE) ?: false
     val canReply: Boolean = checkCanReplyUseCase(recipientAddress)
+    val dialTargetNumber: String = resolveDialTargetNumber(recipientAddress, title)
+    val isDialable: Boolean get() = dialTargetNumber.isNotEmpty()
+
+    private val blockTargetAddress: String = recipientAddress.ifBlank { title }
+    private val normalizedBlockTarget: String = SmsPhoneNormalizer.normalize(blockTargetAddress)
+
+    val isBlocked: StateFlow<Boolean> = observeBlockedNumbersUseCase()
+        .map { blockedList ->
+            if (normalizedBlockTarget.isEmpty()) {
+                false
+            } else {
+                blockedList.any {
+                    it.displayNumber == blockTargetAddress ||
+                        SmsPhoneNormalizer.normalize(it.normalizedNumber) == normalizedBlockTarget
+                }
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000L),
+            initialValue = false
+        )
 
     val isVaultPinSet: StateFlow<Boolean?> = observePrivateVaultStatusUseCase()
         .map { it.isPinSet }
@@ -81,6 +114,14 @@ class SmsChatViewModel @Inject constructor(
     private val _scheduledDraft = MutableStateFlow<ScheduledDraftUiModel?>(null)
     val scheduledDraft: StateFlow<ScheduledDraftUiModel?> = _scheduledDraft.asStateFlow()
 
+    private val _selectionState = MutableStateFlow(SmsChatSelectionState())
+    val selectionState: StateFlow<SmsChatSelectionState> = _selectionState.asStateFlow()
+
+    private val _initialDraftText = MutableStateFlow<String?>(null)
+    val initialDraftText: StateFlow<String?> = _initialDraftText.asStateFlow()
+
+    private var lastPersistedDraft: String? = null
+    private var draftLoaded = false
     private var currentLimit = SmsConstants.DEFAULT_PAGE_SIZE
     private var oldestTimestampMillis: Long? = null
     private var isLoadingOlder = false
@@ -91,8 +132,30 @@ class SmsChatViewModel @Inject constructor(
         if (conversationId.isNotBlank()) {
             markAsRead()
             observeMessages()
+            loadSavedDraft()
         } else {
             _uiState.value = SmsChatUiState.Empty
+        }
+    }
+
+    private fun loadSavedDraft() {
+        viewModelScope.launch {
+            val conversation = (getConversationUseCase(conversationId) as? SmsResult.Success)?.data
+            val draft = conversation?.draftText?.trim()?.takeIf { it.isNotEmpty() }
+            lastPersistedDraft = draft
+            draftLoaded = true
+            _initialDraftText.value = draft
+        }
+    }
+
+    fun saveDraft(rawText: String?) {
+        if (conversationId.isBlank() || !canReply || isBlocked.value) return
+        val clean = rawText?.trim()?.takeIf { it.isNotEmpty() }
+        if (draftLoaded && clean == lastPersistedDraft) return
+        if (!draftLoaded && clean == null) return
+        lastPersistedDraft = clean
+        viewModelScope.launch {
+            saveDraftUseCase(conversationId, clean)
         }
     }
 
@@ -114,7 +177,7 @@ class SmsChatViewModel @Inject constructor(
     }
 
     fun sendMessage(rawBody: String) {
-        if (!canReply) return
+        if (!canReply || isBlocked.value) return
         val body = rawBody.trim()
         if (body.isEmpty() || conversationId.isBlank() || recipientAddress.isBlank()) return
 
@@ -122,7 +185,9 @@ class SmsChatViewModel @Inject constructor(
         if (pendingSchedule != null) {
             emitEvent(SmsChatEvent.ClearInput)
             _scheduledDraft.value = null
+            lastPersistedDraft = null
             viewModelScope.launch {
+                saveDraftUseCase(conversationId, null)
                 when (
                     scheduleMessageUseCase(
                         conversationId = conversationId,
@@ -148,7 +213,9 @@ class SmsChatViewModel @Inject constructor(
         }
 
         emitEvent(SmsChatEvent.ClearInput)
+        lastPersistedDraft = null
         viewModelScope.launch {
+            saveDraftUseCase(conversationId, null)
             when (
                 sendMessageUseCase(
                     conversationId = conversationId,
@@ -190,6 +257,139 @@ class SmsChatViewModel @Inject constructor(
         }
     }
 
+    fun enterSelectionMode(messageId: String) {
+        if (messageId.isBlank()) return
+        _selectionState.value = SmsChatSelectionState(
+            isActive = true,
+            selectedIds = setOf(messageId)
+        )
+    }
+
+    fun toggleSelection(messageId: String) {
+        val current = _selectionState.value.selectedIds
+        val updated = if (messageId in current) current - messageId else current + messageId
+        _selectionState.value = if (updated.isEmpty()) {
+            SmsChatSelectionState()
+        } else {
+            SmsChatSelectionState(isActive = true, selectedIds = updated)
+        }
+    }
+
+    fun selectAll() {
+        val content = _uiState.value as? SmsChatUiState.Content ?: return
+        val allIds = content.items
+            .filterIsInstance<SmsChatItem.MessageItem>()
+            .map { it.id }
+            .toSet()
+        if (allIds.isEmpty()) return
+        _selectionState.value = SmsChatSelectionState(isActive = true, selectedIds = allIds)
+    }
+
+    fun areAllMessagesSelected(): Boolean {
+        val content = _uiState.value as? SmsChatUiState.Content ?: return false
+        val allIds = content.items
+            .filterIsInstance<SmsChatItem.MessageItem>()
+            .map { it.id }
+            .toSet()
+        return allIds.isNotEmpty() && _selectionState.value.selectedIds.containsAll(allIds)
+    }
+
+    fun toggleSelectAll() {
+        if (areAllMessagesSelected()) {
+            clearSelection()
+        } else {
+            selectAll()
+        }
+    }
+
+    fun clearSelection() {
+        _selectionState.value = SmsChatSelectionState()
+    }
+
+    fun getSelectedMessages(): List<SmsChatItem.MessageItem> {
+        val content = _uiState.value as? SmsChatUiState.Content ?: return emptyList()
+        val ids = _selectionState.value.selectedIds
+        if (ids.isEmpty()) return emptyList()
+        return content.items
+            .filterIsInstance<SmsChatItem.MessageItem>()
+            .filter { it.id in ids }
+            .sortedBy { it.createdAtMillis }
+    }
+
+    fun starSelectedMessages() {
+        val selected = getSelectedMessages().filter { !it.isScheduled }
+        if (selected.isEmpty()) return
+        val targetStarred = selected.any { !it.isStarred }
+        clearSelection()
+        viewModelScope.launch {
+            selected.forEach { message ->
+                if (message.isStarred != targetStarred) {
+                    starMessageUseCase(message.id, targetStarred)
+                }
+            }
+            emitEvent(
+                SmsChatEvent.ShowMessage(
+                    if (targetStarred) R.string.sms_chat_action_star else R.string.sms_chat_action_unstar
+                )
+            )
+        }
+    }
+
+    fun deleteSelectedMessages() {
+        val ids = _selectionState.value.selectedIds
+        if (ids.isEmpty()) return
+        val scheduledRawIds = ids.filter { it.startsWith("sched_") }.map { it.removePrefix("sched_") }
+        val messageIds = ids.filterNot { it.startsWith("sched_") }
+        clearSelection()
+        viewModelScope.launch {
+            var hadError = false
+            scheduledRawIds.forEach { rawId ->
+                if (cancelScheduledMessageUseCase(rawId) is SmsResult.Error) {
+                    hadError = true
+                }
+            }
+            if (messageIds.isNotEmpty() && deleteMessagesUseCase(messageIds) is SmsResult.Error) {
+                hadError = true
+            }
+            emitEvent(
+                SmsChatEvent.ShowMessage(
+                    if (hadError) R.string.sms_chat_delete_failed else R.string.sms_chat_deleted_success
+                )
+            )
+        }
+    }
+
+    fun deleteMessage(messageId: String) {
+        if (messageId.isBlank()) return
+        viewModelScope.launch {
+            val result = deleteMessagesUseCase(listOf(messageId))
+            emitEvent(
+                SmsChatEvent.ShowMessage(
+                    if (result is SmsResult.Error) R.string.sms_chat_delete_failed else R.string.sms_chat_deleted_success
+                )
+            )
+        }
+    }
+
+    fun forwardTextTo(targetAddress: String, body: String) {
+        val cleanAddress = targetAddress.trim()
+        val cleanBody = body.trim()
+        if (cleanAddress.isBlank() || cleanBody.isBlank()) return
+        val targetConversationId = cleanAddress.filter { it.isDigit() || it == '+' }.ifBlank { cleanAddress }
+        viewModelScope.launch {
+            when (
+                sendMessageUseCase(
+                    conversationId = targetConversationId,
+                    recipientAddress = cleanAddress,
+                    body = cleanBody
+                )
+            ) {
+                is SmsResult.Success -> emitEvent(SmsChatEvent.ShowMessage(R.string.sms_chat_forwarded_success))
+                is SmsResult.Error -> emitEvent(SmsChatEvent.ShowMessage(R.string.sms_chat_send_failed))
+            }
+        }
+    }
+
     fun toggleStar(item: SmsChatItem.MessageItem) {
         viewModelScope.launch {
             starMessageUseCase(item.id, !item.isStarred)
@@ -197,12 +397,23 @@ class SmsChatViewModel @Inject constructor(
     }
 
     fun blockContact() {
-        val targetAddress = recipientAddress.ifBlank { title }
+        val targetAddress = blockTargetAddress
         if (targetAddress.isBlank()) return
         viewModelScope.launch {
             when (blockNumberUseCase(targetAddress, title.takeIf { it.isNotBlank() })) {
                 is SmsResult.Success -> emitEvent(SmsChatEvent.ShowMessage(R.string.sms_chat_blocked_success))
-                is SmsResult.Error -> Unit
+                is SmsResult.Error -> emitEvent(SmsChatEvent.ShowMessage(R.string.sms_profile_action_failed))
+            }
+        }
+    }
+
+    fun unblockContact() {
+        val targetAddress = blockTargetAddress
+        if (targetAddress.isBlank()) return
+        viewModelScope.launch {
+            when (unblockNumberUseCase(targetAddress)) {
+                is SmsResult.Success -> emitEvent(SmsChatEvent.ShowMessage(R.string.sms_profile_unblocked_success))
+                is SmsResult.Error -> emitEvent(SmsChatEvent.ShowMessage(R.string.sms_profile_action_failed))
             }
         }
     }
@@ -302,6 +513,26 @@ class SmsChatViewModel @Inject constructor(
     private fun emitEvent(event: SmsChatEvent) {
         viewModelScope.launch {
             _events.emit(event)
+        }
+    }
+
+    private companion object {
+        val NON_DIAL_CHARS = Regex("[^0-9+*#]")
+        const val MIN_DIAL_DIGITS = 3
+
+        fun resolveDialTargetNumber(recipientAddress: String, title: String): String {
+            val parts = recipientAddress
+                .split(",")
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+            val candidate = when {
+                parts.size == 1 -> parts.first()
+                parts.isEmpty() -> title.trim()
+                else -> return ""
+            }
+            if (candidate.isBlank() || candidate.any { it.isLetter() }) return ""
+            val sanitized = candidate.replace(NON_DIAL_CHARS, "")
+            return if (sanitized.count { it.isDigit() } >= MIN_DIAL_DIGITS) sanitized else ""
         }
     }
 }

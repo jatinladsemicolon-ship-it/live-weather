@@ -55,7 +55,7 @@ class DialerActivity : BaseActivity<ActivityDialerBinding>() {
     override fun onCreated(savedInstanceState: Bundle?) {
         selectedTab = savedInstanceState?.getString(KEY_TAB)
             ?.let { runCatching { DialerTab.valueOf(it) }.getOrNull() }
-            ?: DialerTab.RECENT
+            ?: resolveStartTab(intent)
         setupToolbar()
         setupTabs()
         if (savedInstanceState == null) {
@@ -85,6 +85,17 @@ class DialerActivity : BaseActivity<ActivityDialerBinding>() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleTelIntent(intent)
+        if (intent.getStringExtra(EXTRA_START_TAB) == TAB_CONTACTS) {
+            showTab(DialerTab.CONTACTS)
+        }
+    }
+
+    private fun resolveStartTab(source: Intent?): DialerTab {
+        return if (source?.getStringExtra(EXTRA_START_TAB) == TAB_CONTACTS) {
+            DialerTab.CONTACTS
+        } else {
+            DialerTab.RECENT
+        }
     }
 
     private fun setupToolbar() {
@@ -232,9 +243,11 @@ class DialerActivity : BaseActivity<ActivityDialerBinding>() {
         CONTACTS
     }
 
-    private companion object {
-        const val KEY_TAB = "dialer_selected_tab"
-        const val TAG_RECENT = "dialer_recent"
-        const val TAG_CONTACTS = "dialer_contacts"
+    companion object {
+        const val EXTRA_START_TAB = "extra_dialer_start_tab"
+        const val TAB_CONTACTS = "CONTACTS"
+        private const val KEY_TAB = "dialer_selected_tab"
+        private const val TAG_RECENT = "dialer_recent"
+        private const val TAG_CONTACTS = "dialer_contacts"
     }
 }

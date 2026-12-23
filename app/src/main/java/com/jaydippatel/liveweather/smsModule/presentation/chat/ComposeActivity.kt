@@ -2,6 +2,8 @@ package com.jaydippatel.liveweather.smsModule.presentation.chat
 
 import android.Manifest
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -44,8 +46,12 @@ import com.jaydippatel.liveweather.smsModule.presentation.privatevault.PinMsgAct
 import com.jaydippatel.liveweather.smsModule.presentation.privatevault.PrivateVaultSession
 import com.jaydippatel.liveweather.smsModule.presentation.profile.ProfileActivity
 import com.jaydippatel.liveweather.smsModule.presentation.quickreply.QuickReplyBottomSheet
+import com.jaydippatel.liveweather.smsModule.presentation.selectcontact.SelectContactActivity
 import dagger.hilt.android.AndroidEntryPoint
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import java.util.TimeZone
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -66,6 +72,9 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
     private var searchMatchPositions: List<Int> = emptyList()
     private var currentSearchIndex: Int = -1
     private var isAwaitingUnlock: Boolean = false
+    private var lastRenderedSelectionActive: Boolean = false
+    private var pendingForwardText: String? = null
+    private var hasRestoredDraft: Boolean = false
 
     private val unlockLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -112,7 +121,24 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
         }
     }
 
+    private val forwardContactLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val textToForward = pendingForwardText
+        pendingForwardText = null
+        if (result.resultCode != RESULT_OK || textToForward.isNullOrBlank()) return@registerForActivityResult
+        val targetNumber = result.data?.getStringExtra(SelectContactActivity.EXTRA_RESULT_NUMBER).orEmpty()
+        if (targetNumber.isNotBlank()) {
+            viewModel.forwardTextTo(targetNumber, textToForward)
+            viewModel.clearSelection()
+        }
+    }
+
     override fun onBackPress(): Boolean {
+        if (viewModel.selectionState.value.isActive) {
+            viewModel.clearSelection()
+            return true
+        }
         if (isSearchMode) {
             exitSearchMode()
             return true
@@ -134,7 +160,11 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
         setupRecyclerView()
         setupComposeBar()
         setupQuickReplyResultListener()
-        applyReplyability()
+        setupSelectionBar()
+        binding.btnUnblock.setOnClickListener {
+            viewModel.unblockContact()
+        }
+        applyConversationInputState(viewModel.isBlocked.value)
         observeViewModel()
         val initialScheduleMillis = intent.getLongExtra(EXTRA_SCHEDULED_AT_MILLIS, 0L)
         if (initialScheduleMillis > System.currentTimeMillis()) {
@@ -182,6 +212,7 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
     }
 
     override fun onPause() {
+        viewModel.saveDraft(binding.etMessage.text?.toString())
         viewModel.onScreenPaused()
         super.onPause()
     }
@@ -202,25 +233,85 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
 
     private fun setupToolbar() {
         with(binding.toolbar) {
+            setDefaultButtonBackground(R.drawable.bg_sms_circle_button)
             setTitle(viewModel.title.ifBlank { viewModel.recipientAddress })
             setOnTitleClickListener {
-                openProfileDetails()
+                if (!viewModel.selectionState.value.isActive) {
+                    openProfileDetails()
+                }
             }
             setLeftAction(
                 iconRes = R.drawable.ic_arrow_back,
                 contentDescription = getString(R.string.toolbar_back)
             )
-            setRightAction1(
-                iconRes = R.drawable.ic_sms_call,
-                contentDescription = getString(R.string.sms_chat_call_cd)
-            ) {
-                dialRecipient()
-            }
             setRightAction2(
                 iconRes = R.drawable.ic_sms_more,
                 contentDescription = getString(R.string.sms_inbox_more_cd)
             ) {
                 showOverflowMenu(rightAction2View)
+            }
+            hideRightAction3()
+        }
+        refreshCallAction(viewModel.isBlocked.value)
+    }
+
+    private fun applySelectionToolbar(selection: SmsChatSelectionState) {
+        val selectedRegular = viewModel.getSelectedMessages().filter { !it.isScheduled }
+        val allStarred = selectedRegular.isNotEmpty() && selectedRegular.all { it.isStarred }
+        val allSelected = viewModel.areAllMessagesSelected()
+        with(binding.toolbar) {
+            setDefaultButtonBackground(android.R.color.transparent)
+            setLeftAction(
+                iconRes = R.drawable.ic_sms_close,
+                contentDescription = getString(R.string.sms_inbox_clear_selection_cd)
+            ) {
+                viewModel.clearSelection()
+            }
+            setTitle(getString(R.string.sms_inbox_selected_count, selection.selectedCount))
+            setRightAction1(
+                iconRes = if (allStarred) R.drawable.ic_city_star_selected else R.drawable.ic_city_star_unselected,
+                contentDescription = getString(
+                    if (allStarred) R.string.sms_chat_action_unstar else R.string.sms_chat_action_star
+                )
+            ) {
+                viewModel.starSelectedMessages()
+            }
+            setRightAction2(
+                iconRes = if (allSelected) {
+                    R.drawable.ic_sms_deselect_all
+                } else {
+                    R.drawable.ic_sms_select_conversations
+                },
+                contentDescription = getString(
+                    if (allSelected) {
+                        R.string.sms_inbox_action_deselect_all
+                    } else {
+                        R.string.sms_inbox_action_select_all
+                    }
+                )
+            ) {
+                viewModel.toggleSelectAll()
+            }
+            hideRightAction3()
+        }
+    }
+
+    private fun refreshCallAction(isBlocked: Boolean) {
+        val showCall = !viewModel.selectionState.value.isActive &&
+            !isBlocked &&
+            viewModel.canReply &&
+            !isSearchMode &&
+            viewModel.isDialable
+        with(binding.toolbar) {
+            if (showCall) {
+                setRightAction1(
+                    iconRes = R.drawable.ic_sms_call,
+                    contentDescription = getString(R.string.sms_chat_call_cd)
+                ) {
+                    dialRecipient()
+                }
+            } else {
+                hideRightAction1()
             }
         }
     }
@@ -233,8 +324,33 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
             onScheduledStatusClick = { item ->
                 showSendScheduledNowConfirmation(item)
             },
-            onMessageLongClick = { anchor, item ->
-                showMessageMenu(anchor, item)
+            onMessageClick = { item ->
+                if (viewModel.selectionState.value.isActive) {
+                    viewModel.toggleSelection(item.id)
+                }
+            },
+            onMessageLongClick = { _, item ->
+                if (isSearchMode) exitSearchMode()
+                if (viewModel.selectionState.value.isActive) {
+                    viewModel.toggleSelection(item.id)
+                } else {
+                    viewModel.enterSelectionMode(item.id)
+                }
+            },
+            onCopyOtpClick = { otpCode ->
+                copyOtpCode(otpCode)
+            },
+            onDeleteOtpClick = { item ->
+                showDeleteOtpConfirmation(item)
+            },
+            onContactCall = { contact ->
+                dialNumber(contact.number)
+            },
+            onContactMessage = { contact ->
+                openSharedContactChat(contact)
+            },
+            onContactSave = { contact ->
+                saveSharedContact(contact)
             }
         )
         with(binding) {
@@ -310,15 +426,169 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
         }
     }
 
-    private fun applyReplyability() {
-        if (viewModel.canReply) return
+    private fun applyConversationInputState(isBlocked: Boolean) {
+        if (viewModel.selectionState.value.isActive) return
         with(binding) {
-            layoutComposeBar.isVisible = false
-            layoutAttachmentTray.isVisible = false
-            layoutNoReply.isVisible = true
-            toolbar.hideRightAction1()
+            layoutSelectionBar.isVisible = false
+            when {
+                isBlocked -> {
+                    layoutComposeBar.isVisible = false
+                    layoutAttachmentTray.isVisible = false
+                    layoutNoReply.isVisible = false
+                    layoutBlockedBanner.isVisible = true
+                    hideKeyboard()
+                }
+                !viewModel.canReply -> {
+                    layoutComposeBar.isVisible = false
+                    layoutAttachmentTray.isVisible = false
+                    layoutBlockedBanner.isVisible = false
+                    layoutNoReply.isVisible = true
+                    hideKeyboard()
+                }
+                else -> {
+                    layoutBlockedBanner.isVisible = false
+                    layoutNoReply.isVisible = false
+                    layoutComposeBar.isVisible = true
+                }
+            }
         }
-        hideKeyboard()
+        refreshCallAction(isBlocked)
+    }
+
+    private fun setupSelectionBar() {
+        with(binding) {
+            btnSelectionCopy.setOnClickListener {
+                copySelectedMessages()
+            }
+            btnSelectionDelete.setOnClickListener {
+                showDeleteSelectedConfirmation()
+            }
+            btnSelectionShare.setOnClickListener {
+                shareSelectedMessages()
+            }
+            btnSelectionForward.setOnClickListener {
+                forwardSelectedMessages()
+            }
+            btnSelectionDetails.setOnClickListener {
+                showSelectedMessageDetails()
+            }
+        }
+    }
+
+    private fun renderSelectionState(selection: SmsChatSelectionState) {
+        listAdapter.updateSelection(selection.isActive, selection.selectedIds)
+        with(binding) {
+            if (selection.isActive) {
+                lastRenderedSelectionActive = true
+                layoutComposeBar.isVisible = false
+                layoutAttachmentTray.isVisible = false
+                layoutNoReply.isVisible = false
+                layoutBlockedBanner.isVisible = false
+                layoutSelectionBar.isVisible = true
+                btnSelectionDetails.isVisible = selection.selectedCount == 1
+                hideKeyboard()
+                applySelectionToolbar(selection)
+            } else if (lastRenderedSelectionActive) {
+                lastRenderedSelectionActive = false
+                layoutSelectionBar.isVisible = false
+                setupToolbar()
+                applyConversationInputState(viewModel.isBlocked.value)
+            }
+        }
+    }
+
+    private fun copySelectedMessages() {
+        val selected = viewModel.getSelectedMessages()
+        if (selected.isEmpty()) return
+        val text = selected.joinToString("\n") { it.body.trim() }
+        val clipboard = getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager
+        clipboard?.setPrimaryClip(ClipData.newPlainText("SMS", text))
+        showToast(getString(R.string.sms_chat_copied_success))
+        viewModel.clearSelection()
+    }
+
+    private fun shareSelectedMessages() {
+        val selected = viewModel.getSelectedMessages()
+        if (selected.isEmpty()) return
+        val text = selected.joinToString("\n\n") { it.body.trim() }
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        try {
+            startActivity(Intent.createChooser(shareIntent, getString(R.string.sms_chat_action_share)))
+        } catch (_: ActivityNotFoundException) {
+            showToast(getString(R.string.sms_chat_send_failed))
+        }
+        viewModel.clearSelection()
+    }
+
+    private fun forwardSelectedMessages() {
+        val selected = viewModel.getSelectedMessages()
+        if (selected.isEmpty()) return
+        pendingForwardText = selected.joinToString("\n\n") { it.body.trim() }
+        val intent = Intent(this, SelectContactActivity::class.java).apply {
+            putExtra(SelectContactActivity.EXTRA_RETURN_RESULT, true)
+            putExtra(SelectContactActivity.EXTRA_TITLE, getString(R.string.sms_chat_action_forward))
+        }
+        forwardContactLauncher.launch(intent)
+    }
+
+    private fun showDeleteSelectedConfirmation() {
+        val count = viewModel.selectionState.value.selectedCount
+        if (count == 0) return
+        GenericDialog.newInstance(
+            title = getString(R.string.sms_chat_delete_selected_title),
+            message = getString(R.string.sms_chat_delete_selected_message, count),
+            positiveLabel = getString(R.string.sms_inbox_action_delete),
+            negativeLabel = getString(R.string.sms_quick_dialog_cancel),
+            positiveTextColor = ContextCompat.getColor(this, R.color.sms_red)
+        ).apply {
+            setListeners(onConfirm = { viewModel.deleteSelectedMessages() })
+        }.show(supportFragmentManager, TAG_DELETE_SELECTED_DIALOG)
+    }
+
+    private fun copyOtpCode(otpCode: String) {
+        val clipboard = getSystemService(CLIPBOARD_SERVICE) as? ClipboardManager
+        clipboard?.setPrimaryClip(ClipData.newPlainText("OTP Code", otpCode))
+        showToast(getString(R.string.sms_otp_copied_fmt, otpCode))
+    }
+
+    private fun showDeleteOtpConfirmation(item: SmsChatItem.MessageItem) {
+        GenericDialog.newInstance(
+            title = getString(R.string.sms_chat_delete_selected_title),
+            message = getString(R.string.sms_chat_delete_selected_message, 1),
+            positiveLabel = getString(R.string.sms_inbox_action_delete),
+            negativeLabel = getString(R.string.sms_quick_dialog_cancel),
+            positiveTextColor = ContextCompat.getColor(this, R.color.sms_red)
+        ).apply {
+            setListeners(onConfirm = { viewModel.deleteMessage(item.id) })
+        }.show(supportFragmentManager, TAG_DELETE_SELECTED_DIALOG)
+    }
+
+    private fun showSelectedMessageDetails() {
+        val item = viewModel.getSelectedMessages().singleOrNull() ?: return
+        val direction = getString(
+            when {
+                item.isScheduled -> R.string.sms_chat_details_direction_scheduled
+                item.isIncoming -> R.string.sms_chat_details_direction_incoming
+                else -> R.string.sms_chat_details_direction_outgoing
+            }
+        )
+        val address = viewModel.recipientAddress.ifBlank { viewModel.title }
+        val timeText = if (item.createdAtMillis > 0L) {
+            SimpleDateFormat("MMM d, yyyy · h:mm a", Locale.getDefault())
+                .format(Date(item.createdAtMillis))
+        } else {
+            item.formattedTime
+        }
+        GenericDialog.newInstance(
+            title = getString(R.string.sms_chat_action_details),
+            message = getString(R.string.sms_chat_details_message_fmt, direction, address, timeText),
+            positiveLabel = getString(android.R.string.ok),
+            negativeLabel = getString(R.string.sms_quick_dialog_cancel),
+            positiveTextColor = ContextCompat.getColor(this, R.color.sms_primary)
+        ).show(supportFragmentManager, TAG_MESSAGE_DETAILS_DIALOG)
     }
 
     private fun updateSendButtonState(text: String) {
@@ -453,6 +723,27 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
                     }
                 }
                 launch {
+                    viewModel.initialDraftText.collect { draft ->
+                        if (!hasRestoredDraft && !draft.isNullOrBlank()) {
+                            hasRestoredDraft = true
+                            if (binding.etMessage.text.isNullOrBlank()) {
+                                binding.etMessage.setText(draft)
+                                binding.etMessage.setSelection(draft.length)
+                            }
+                        }
+                    }
+                }
+                launch {
+                    viewModel.isBlocked.collect { isBlocked ->
+                        applyConversationInputState(isBlocked)
+                    }
+                }
+                launch {
+                    viewModel.selectionState.collect { selection ->
+                        renderSelectionState(selection)
+                    }
+                }
+                launch {
                     viewModel.events.collect { event ->
                         handleEvent(event)
                     }
@@ -486,6 +777,9 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
                     } else if (state.items.size == previousCount + 1) {
                         rvMessages.smoothScrollToPosition(state.items.lastIndex)
                     }
+                }
+                if (viewModel.selectionState.value.isActive) {
+                    applySelectionToolbar(viewModel.selectionState.value)
                 }
             }
         }
@@ -600,15 +894,70 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
     }
 
     private fun dialRecipient() {
-        val number = viewModel.recipientAddress.ifBlank { viewModel.title }
+        if (viewModel.isBlocked.value || !viewModel.canReply || isSearchMode) return
+        dialNumber(viewModel.dialTargetNumber)
+    }
+
+    private fun dialNumber(rawNumber: String) {
+        val number = rawNumber.trim()
         if (number.isBlank()) {
             showToast(getString(R.string.sms_chat_dial_unavailable))
             return
         }
+        val uri = Uri.fromParts("tel", number, null)
+        val hasCallPermission = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.CALL_PHONE
+        ) == PackageManager.PERMISSION_GRANTED
+        if (hasCallPermission) {
+            try {
+                startActivity(Intent(Intent.ACTION_CALL, uri))
+                return
+            } catch (_: SecurityException) {
+                // Fall back to dialer if system denies direct call.
+            } catch (_: ActivityNotFoundException) {
+                // Fall back to dialer.
+            } catch (_: Exception) {
+                // Fall back to dialer.
+            }
+        }
         try {
-            startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")))
+            startActivity(Intent(Intent.ACTION_DIAL, uri))
         } catch (_: ActivityNotFoundException) {
             showToast(getString(R.string.sms_chat_dial_unavailable))
+        } catch (_: Exception) {
+            showToast(getString(R.string.sms_chat_dial_unavailable))
+        }
+    }
+
+    private fun openSharedContactChat(contact: SmsSharedContact) {
+        val number = contact.number.trim()
+        if (number.isBlank()) return
+        val conversationId = number.filter { it.isDigit() || it == '+' }.ifBlank { number }
+        startActivity(
+            createIntent(
+                context = this,
+                conversationId = conversationId,
+                title = contact.name.ifBlank { number },
+                recipientAddress = number
+            )
+        )
+    }
+
+    private fun saveSharedContact(contact: SmsSharedContact) {
+        val intent = Intent(Intent.ACTION_INSERT).apply {
+            type = ContactsContract.Contacts.CONTENT_TYPE
+            putExtra(ContactsContract.Intents.Insert.NAME, contact.name)
+            if (contact.number.isNotBlank()) {
+                putExtra(ContactsContract.Intents.Insert.PHONE, contact.number)
+            }
+        }
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            showToast(getString(R.string.sms_contact_card_save_unavailable))
+        } catch (_: Exception) {
+            showToast(getString(R.string.sms_contact_card_save_unavailable))
         }
     }
 
@@ -665,8 +1014,16 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
             ),
             PopupMenuItem(
                 iconRes = R.drawable.ic_sms_block,
-                title = getString(R.string.sms_chat_action_block),
-                onClick = { showBlockConfirmation() }
+                title = getString(
+                    if (viewModel.isBlocked.value) R.string.sms_profile_unblock else R.string.sms_chat_action_block
+                ),
+                onClick = {
+                    if (viewModel.isBlocked.value) {
+                        viewModel.unblockContact()
+                    } else {
+                        showBlockConfirmation()
+                    }
+                }
             ),
             PopupMenuItem(
                 iconRes = R.drawable.ic_popup_delete,
@@ -762,6 +1119,7 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
         searchMatchPositions = emptyList()
         currentSearchIndex = -1
         listAdapter.setSearchQuery("")
+        refreshCallAction(viewModel.isBlocked.value)
     }
 
     private fun exitSearchMode() {
@@ -777,6 +1135,7 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
         searchMatchPositions = emptyList()
         currentSearchIndex = -1
         listAdapter.setSearchQuery("")
+        refreshCallAction(viewModel.isBlocked.value)
     }
 
     private fun performSearch(query: String) {
@@ -831,31 +1190,6 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
         }
     }
 
-    private fun showMessageMenu(anchor: View, item: SmsChatItem.MessageItem) {
-        val items = if (item.isScheduled) {
-            listOf(
-                PopupMenuItem(
-                    iconRes = R.drawable.ic_popup_delete,
-                    title = getString(R.string.sms_scheduled_cancel_confirm_positive),
-                    iconTintRes = R.color.city_remove,
-                    titleColorRes = R.color.city_remove,
-                    onClick = { viewModel.cancelScheduledMessage(item.id) }
-                )
-            )
-        } else {
-            listOf(
-                PopupMenuItem(
-                    iconRes = R.drawable.ic_sms_star,
-                    title = getString(
-                        if (item.isStarred) R.string.sms_chat_action_unstar else R.string.sms_chat_action_star
-                    ),
-                    onClick = { viewModel.toggleStar(item) }
-                )
-            )
-        }
-        GenericPopupMenu.show(anchor = anchor, items = items, animateAnchor = false)
-    }
-
     private data class AttachedContact(
         val name: String,
         val number: String
@@ -869,6 +1203,8 @@ class ComposeActivity : BaseActivity<ActivityComposeBinding>() {
         const val EXTRA_IS_PRIVATE = "extra_is_private"
         private const val TAG_BLOCK_DIALOG = "tag_chat_block"
         private const val TAG_DELETE_DIALOG = "tag_chat_delete"
+        private const val TAG_DELETE_SELECTED_DIALOG = "tag_chat_delete_selected"
+        private const val TAG_MESSAGE_DETAILS_DIALOG = "tag_chat_message_details"
         private const val TAG_SEND_SCHEDULED_NOW_DIALOG = "tag_chat_send_scheduled_now"
         private const val TAG_DATE_PICKER = "tag_schedule_date_picker"
         private const val TAG_TIME_PICKER = "tag_schedule_time_picker"

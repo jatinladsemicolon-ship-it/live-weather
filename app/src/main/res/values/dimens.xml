@@ -56,6 +56,12 @@
     <!-- Contact dialer -->
     <dimen name="contact_call_action_icon_size">26dp</dimen>
     <dimen name="contact_call_action_label_margin_top">6dp</dimen>
+    <dimen name="contact_incall_control_size">66dp</dimen>
+    <dimen name="contact_incall_control_padding">20dp</dimen>
+    <dimen name="contact_incall_control_label_margin_top">8dp</dimen>
+    <dimen name="contact_incall_end_width">120dp</dimen>
+    <dimen name="contact_incall_incoming_button_size">64dp</dimen>
+    <dimen name="contact_incall_action_icon_size">26dp</dimen>
 
     <!-- Shimmer loading -->
     <dimen name="shimmer_corner_radius">8dp</dimen>
