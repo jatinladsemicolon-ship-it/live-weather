@@ -14,7 +14,6 @@ import androidx.transition.ChangeBounds
 import androidx.transition.TransitionManager
 import coil.load
 import coil.transform.CircleCropTransformation
-import com.jaydippatel.common.extension.popVisible
 import com.jaydippatel.liveweather.databinding.ItemSmsConversationBinding
 
 class SmsConversationAdapter(

@@ -20,7 +20,7 @@
             android:layout_width="@dimen/popup_menu_icon_size"
             android:layout_height="@dimen/popup_menu_icon_size"
             android:contentDescription="@null"
-            android:src="@drawable/ic_palette_vector"
+            android:src="@drawable/ic_wallpaper"
             app:tint="@color/text_dark" />
 
         <TextView
@@ -41,7 +41,7 @@
             android:layout_width="@dimen/popup_menu_icon_size"
             android:layout_height="@dimen/popup_menu_icon_size"
             android:contentDescription="@null"
-            android:src="@drawable/ic_settings_gear"
+            android:src="@drawable/ic_settings_gear1"
             app:tint="@color/text_dark" />
 
         <TextView

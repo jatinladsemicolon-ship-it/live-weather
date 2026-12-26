@@ -23,6 +23,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.SimpleItemAnimator
 import com.jaydippatel.common.extension.hideSystemNavigationBar
 import com.jaydippatel.common.extension.launchActivity
@@ -64,7 +66,8 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
     private var isSmsPermissionPermanentlyDenied = false
     private var lastRenderedSelectionMode: Boolean? = null
     private var renderedPinState: Map<String, Boolean> = emptyMap()
-    private var pendingPinnedScrollId: String? = null
+    private var renderedDraftState: Map<String, String> = emptyMap()
+    private var pendingScrollToId: String? = null
 
     private val requiredPermissions = arrayOf(
         Manifest.permission.READ_SMS,
@@ -188,7 +191,10 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
         )
         with(binding) {
             rvConversations.adapter = listAdapter
-            (rvConversations.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
+            (rvConversations.itemAnimator as? SimpleItemAnimator)?.apply {
+                supportsChangeAnimations = false
+                moveDuration = 160L
+            }
             val swipeCallback = SmsInboxSwipeCallback(
                 context = this@SmsInboxActivity,
                 isSelectionMode = {
@@ -310,21 +316,40 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
                             )
                         )
                     }
-                    val newlyPinnedId = state.conversations.withIndex()
-                        .filter { (_, item) ->
-                            item.isPinned && renderedPinState[item.id] == false
-                        }
-                        .minByOrNull { it.index }
-                        ?.value
-                        ?.id
-                    renderedPinState = state.conversations.associate { it.id to it.isPinned }
-                    if (newlyPinnedId != null) {
-                        pendingPinnedScrollId = newlyPinnedId
+                    val hasPreviousSnapshot = renderedPinState.isNotEmpty()
+                    val newlyPinnedId = if (hasPreviousSnapshot) {
+                        state.conversations.withIndex()
+                            .filter { (_, item) ->
+                                item.isPinned && renderedPinState[item.id] == false
+                            }
+                            .minByOrNull { it.index }
+                            ?.value
+                            ?.id
+                    } else {
+                        null
                     }
-                    listAdapter.submitList(state.conversations) {
-                        scrollToPendingPinnedConversation()
+                    val newlyDraftedId = if (hasPreviousSnapshot) {
+                        state.conversations.withIndex()
+                            .filter { (_, item) ->
+                                item.hasDraft && renderedDraftState[item.id] != item.snippet
+                            }
+                            .minByOrNull { it.index }
+                            ?.value
+                            ?.id
+                    } else {
+                        null
+                    }
+                    renderedPinState = state.conversations.associate { it.id to it.isPinned }
+                    renderedDraftState = state.conversations
+                        .filter { it.hasDraft }
+                        .associate { it.id to it.snippet }
+                    (newlyPinnedId ?: newlyDraftedId)?.let { targetId ->
+                        pendingScrollToId = targetId
                     }
                     listAdapter.updateSelection(state.isSelectionMode, state.selectedIds)
+                    listAdapter.submitList(state.conversations) {
+                        scrollToPendingConversation()
+                    }
                 }
 
                 SmsInboxUiState.PermissionRequired -> {
@@ -368,15 +393,32 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
         }
     }
 
-    private fun scrollToPendingPinnedConversation() {
-        val conversationId = pendingPinnedScrollId ?: return
-        binding.rvConversations.post {
-            if (isDestroyed) return@post
-            val index = listAdapter.currentList.indexOfFirst { it.id == conversationId }
-            if (index < 0) return@post
-            pendingPinnedScrollId = null
-            binding.rvConversations.smoothScrollToPosition(index)
+    private fun scrollToPendingConversation() {
+        val conversationId = pendingScrollToId ?: return
+        pendingScrollToId = null
+        if (isDestroyed || isFinishing) return
+        val index = listAdapter.currentList.indexOfFirst { it.id == conversationId }
+        if (index < 0) return
+
+        val recyclerView = binding.rvConversations
+        val lm = recyclerView.layoutManager as? LinearLayoutManager ?: return
+        val firstVisible = lm.findFirstVisibleItemPosition()
+        val firstComplete = lm.findFirstCompletelyVisibleItemPosition()
+        if (firstComplete >= 0 && index in firstComplete..firstComplete) {
+            return
         }
+
+        recyclerView.stopScroll()
+        if (firstVisible >= 0 && kotlin.math.abs(index - firstVisible) > MAX_SMOOTH_SCROLL_DISTANCE) {
+            val anchor = (index + SMOOTH_SCROLL_PRE_JUMP).coerceAtMost(listAdapter.itemCount - 1)
+            lm.scrollToPositionWithOffset(anchor, 0)
+        }
+        val smoothScroller = object : LinearSmoothScroller(this) {
+            override fun getVerticalSnapPreference(): Int = SNAP_TO_START
+        }.apply {
+            targetPosition = index
+        }
+        lm.startSmoothScroll(smoothScroller)
     }
 
     private fun handleEvent(event: SmsInboxEvent) {
@@ -746,6 +788,8 @@ class SmsInboxActivity : BaseActivity<ActivitySmsInboxBinding>() {
     }
 
     private companion object {
+        const val MAX_SMOOTH_SCROLL_DISTANCE = 12
+        const val SMOOTH_SCROLL_PRE_JUMP = 6
         const val TAG_BLOCK_SELECTED = "tag_inbox_block_selected"
         const val TAG_DELETE_SELECTED = "tag_inbox_delete_selected"
         const val TAG_SWIPE_DELETE = "tag_inbox_swipe_delete"

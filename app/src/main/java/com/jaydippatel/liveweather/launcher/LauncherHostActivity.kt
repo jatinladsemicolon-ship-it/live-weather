@@ -7,6 +7,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -47,6 +48,7 @@ import com.jaydippatel.liveweather.launcher.util.HOME_ADD_FULL
 import com.jaydippatel.liveweather.launcher.util.ITEM_TYPE_ICON
 import com.jaydippatel.liveweather.launcher.util.LauncherWallpaperHelper
 import com.jaydippatel.liveweather.launcher.views.HomeScreenGrid
+import com.jaydippatel.liveweather.recentAppsModule.presentation.RecentAppsNavController
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 import kotlin.math.abs
@@ -78,6 +80,7 @@ open class LauncherHostActivity :
     private val isRtl: Boolean
         get() = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
     private var deferMainSetup = false
+    private lateinit var recentAppsNavController: RecentAppsNavController
     private var swipeDownX = 0f
     private var swipeDownY = 0f
     private var trackingSwipeRight = false
@@ -119,13 +122,18 @@ open class LauncherHostActivity :
         setupPager()
         setupBackNavigation()
         applyWallpaperBarsIfCurrentPage()
+        recentAppsNavController = RecentAppsNavController(this, this)
         openLanguageAfterDefaultPicker()
+        handleRecentAppsLaunchIntent(intent)
     }
 
     override fun onStart() {
         super.onStart()
         wallpaperHelper.start()
         PackageChangeReceiver.register(this)
+        if (::recentAppsNavController.isInitialized) {
+            recentAppsNavController.onStart()
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -133,9 +141,13 @@ open class LauncherHostActivity :
         setIntent(intent)
         if (openLanguageAfterDefaultPicker()) return
         if (intent.hasCategory(Intent.CATEGORY_HOME)) {
+            if (::recentAppsNavController.isInitialized) {
+                recentAppsNavController.onHomeIntent()
+            }
             showHomeSlide(animate = false)
             gestureHintsController.onHomeIntentWhileActive()
         }
+        handleRecentAppsLaunchIntent(intent)
         unlockAndStartHintsIfNeeded()
     }
 
@@ -198,10 +210,45 @@ open class LauncherHostActivity :
         }
     }
 
+    override fun onPause() {
+        if (::recentAppsNavController.isInitialized) {
+            recentAppsNavController.onPause()
+        }
+        super.onPause()
+    }
+
     override fun onStop() {
+        if (::recentAppsNavController.isInitialized) {
+            recentAppsNavController.onStop()
+        }
         PackageChangeReceiver.unregister(this)
         wallpaperHelper.stop()
         super.onStop()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (::recentAppsNavController.isInitialized &&
+            recentAppsNavController.dispatchKeyEvent(event)
+        ) {
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (event != null &&
+            ::recentAppsNavController.isInitialized &&
+            recentAppsNavController.dispatchKeyEvent(event)
+        ) {
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    private fun handleRecentAppsLaunchIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_OPEN_ALL_APPS, false) != true) return
+        intent.removeExtra(EXTRA_OPEN_ALL_APPS)
+        binding.root.post { showAllApps() }
     }
 
     override fun onDestroy() {
@@ -209,6 +256,9 @@ open class LauncherHostActivity :
         drawerBlurAnimator = null
         binding.viewPager.unregisterOnPageChangeCallback(pageChangeCallback)
         gestureHintsController.destroy()
+        if (::recentAppsNavController.isInitialized) {
+            recentAppsNavController.onDestroy()
+        }
         super.onDestroy()
     }
 
@@ -625,6 +675,7 @@ open class LauncherHostActivity :
 
     companion object {
         const val EXTRA_NO_TRANSITION = "extra_no_transition"
+        const val EXTRA_OPEN_ALL_APPS = "extra_open_all_apps"
         private const val TAG_ALL_APPS = "launcher_all_apps"
         private const val TAG_MAIN_FRAGMENT = "launcher_main_fragment"
         private const val DEFAULT_GRID_COLS = 5

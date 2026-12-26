@@ -49,6 +49,14 @@ class CallService : InCallService() {
             updateForegroundNotification(call, state)
         }
 
+        override fun onDetailsChanged(call: Call, details: Call.Details) {
+            callStateController.onCallDetailsChanged(call)
+        }
+
+        override fun onConferenceableCallsChanged(call: Call, conferenceableCalls: MutableList<Call>) {
+            callStateController.onConferenceableCallsChanged(call)
+        }
+
         override fun onChildrenChanged(call: Call, children: MutableList<Call>) {
             callStateController.onCallHierarchyChanged()
         }
@@ -88,7 +96,7 @@ class CallService : InCallService() {
 
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
-        call.unregisterCallback(callCallback)
+        runCatching { call.unregisterCallback(callCallback) }
         val number = call.details?.handle?.schemeSpecificPart.orEmpty()
         val remainingCalls = callStateController.activeCalls.value.size
         AppLogger.d(

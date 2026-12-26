@@ -74,7 +74,12 @@ class PrivateSettingsMsgActivity : BaseActivity<ActivityPrivateSettingsMsgBindin
                 )
             }
             rowRecoveryEmail.setOnClickListener {
-                startActivity(Intent(this@PrivateSettingsMsgActivity, RecoveryEmailMsgActivity::class.java))
+                startActivity(
+                    RecoveryEmailMsgActivity.createIntent(
+                        context = this@PrivateSettingsMsgActivity,
+                        mode = RecoveryEmailMode.EDIT
+                    )
+                )
             }
             rowDisableVault.setOnClickListener {
                 showDisableConfirmation()

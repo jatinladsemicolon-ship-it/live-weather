@@ -15,8 +15,15 @@ enum class SecurityQuestionMode {
     VERIFY
 }
 
+enum class RecoveryEmailMode {
+    SETUP,
+    VERIFY,
+    EDIT
+}
+
 sealed interface PrivateVaultEvent {
     data object OpenPrivateConversations : PrivateVaultEvent
+    data object OpenRecoveryEmailSetup : PrivateVaultEvent
     data object OpenSecurityQuestionSetup : PrivateVaultEvent
     data object OpenResetPin : PrivateVaultEvent
     data object FinishWithSuccess : PrivateVaultEvent

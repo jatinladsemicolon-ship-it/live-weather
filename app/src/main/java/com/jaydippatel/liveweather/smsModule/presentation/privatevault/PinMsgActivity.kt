@@ -14,9 +14,11 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.jaydippatel.common.presentation.base.BaseActivity
 import com.jaydippatel.liveweather.R
 import com.jaydippatel.liveweather.databinding.ActivityPinMsgBinding
+import com.jaydippatel.liveweather.databinding.DialogSmsResetPinOptionsBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -84,13 +86,7 @@ class PinMsgActivity : BaseActivity<ActivityPinMsgBinding>() {
                 launchBiometricPrompt()
             }
             tvForgotPin.setOnClickListener {
-                startActivity(
-                    SecurityQuestionMsgActivity.createIntent(
-                        context = this@PinMsgActivity,
-                        mode = SecurityQuestionMode.VERIFY,
-                        openVaultAfter = false
-                    )
-                )
+                showResetOptions()
             }
         }
     }
@@ -149,8 +145,10 @@ class PinMsgActivity : BaseActivity<ActivityPinMsgBinding>() {
                 tvPinError.visibility = View.INVISIBLE
             }
 
-            val hasQuestion = !state.vaultStatus?.securityQuestion.isNullOrBlank()
-            tvForgotPin.isVisible = state.mode == PinMode.UNLOCK && hasQuestion
+            val hasQuestion = !state.vaultStatus?.securityQuestion.isNullOrBlank() &&
+                state.vaultStatus?.hasSecurityAnswer == true
+            val hasEmail = !state.vaultStatus?.recoveryEmail.isNullOrBlank()
+            tvForgotPin.isVisible = state.mode == PinMode.UNLOCK && (hasQuestion || hasEmail)
 
             val showBiometric = state.mode == PinMode.UNLOCK &&
                 state.vaultStatus?.isBiometricEnabled == true &&
@@ -174,6 +172,16 @@ class PinMsgActivity : BaseActivity<ActivityPinMsgBinding>() {
                 }
                 finish()
             }
+            PrivateVaultEvent.OpenRecoveryEmailSetup -> {
+                startActivity(
+                    RecoveryEmailMsgActivity.createIntent(
+                        context = this,
+                        mode = RecoveryEmailMode.SETUP,
+                        openVaultAfter = true
+                    )
+                )
+                finish()
+            }
             PrivateVaultEvent.OpenSecurityQuestionSetup -> {
                 startActivity(
                     SecurityQuestionMsgActivity.createIntent(
@@ -190,6 +198,55 @@ class PinMsgActivity : BaseActivity<ActivityPinMsgBinding>() {
             }
             else -> Unit
         }
+    }
+
+    private fun showResetOptions() {
+        val status = viewModel.pinState.value.vaultStatus
+        val hasEmail = !status?.recoveryEmail.isNullOrBlank()
+        val hasQuestion = !status?.securityQuestion.isNullOrBlank() && status?.hasSecurityAnswer == true
+        if (!hasEmail && !hasQuestion) {
+            showSnackbar(getString(R.string.sms_reset_unavailable))
+            return
+        }
+        if (hasEmail && !hasQuestion) {
+            startActivity(
+                RecoveryEmailMsgActivity.createIntent(this, RecoveryEmailMode.VERIFY)
+            )
+            return
+        }
+        if (hasQuestion && !hasEmail) {
+            startActivity(
+                SecurityQuestionMsgActivity.createIntent(
+                    context = this,
+                    mode = SecurityQuestionMode.VERIFY
+                )
+            )
+            return
+        }
+
+        val dialog = BottomSheetDialog(this)
+        val sheetBinding = DialogSmsResetPinOptionsBinding.inflate(layoutInflater)
+        dialog.setContentView(sheetBinding.root)
+        dialog.setOnShowListener {
+            val sheet = dialog.findViewById<android.view.View>(
+                com.google.android.material.R.id.design_bottom_sheet
+            )
+            sheet?.setBackgroundResource(android.R.color.transparent)
+        }
+        sheetBinding.cardVerifyEmail.setOnClickListener {
+            dialog.dismiss()
+            startActivity(RecoveryEmailMsgActivity.createIntent(this, RecoveryEmailMode.VERIFY))
+        }
+        sheetBinding.cardVerifyQuestion.setOnClickListener {
+            dialog.dismiss()
+            startActivity(
+                SecurityQuestionMsgActivity.createIntent(
+                    context = this,
+                    mode = SecurityQuestionMode.VERIFY
+                )
+            )
+        }
+        dialog.show()
     }
 
     private fun canAuthenticateWithBiometric(): Boolean {

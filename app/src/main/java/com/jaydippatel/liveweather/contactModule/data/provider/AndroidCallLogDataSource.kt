@@ -11,6 +11,7 @@ import android.provider.ContactsContract
 import androidx.core.content.ContextCompat
 import com.jaydippatel.liveweather.contactModule.core.ContactDispatcherProvider
 import com.jaydippatel.liveweather.contactModule.core.PhoneNumberNormalizer
+import com.jaydippatel.liveweather.contactModule.data.datasource.ContactLocalDataSource
 import com.jaydippatel.liveweather.contactModule.domain.model.CallLogEntry
 import com.jaydippatel.liveweather.contactModule.domain.model.CallType
 import com.jaydippatel.liveweather.contactModule.domain.validation.CallLogMatcher
@@ -41,6 +42,7 @@ interface CallLogProviderDataSource {
 @Singleton
 class AndroidCallLogDataSource @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val contactLocalDataSource: ContactLocalDataSource,
     private val dispatchers: ContactDispatcherProvider
 ) : CallLogProviderDataSource {
 
@@ -128,7 +130,7 @@ class AndroidCallLogDataSource @Inject constructor(
         }
     }
 
-    private fun queryCallLogs(
+    private suspend fun queryCallLogs(
         selection: String?,
         selectionArgs: Array<String>?,
         limit: Int
@@ -144,6 +146,7 @@ class AndroidCallLogDataSource @Inject constructor(
         )
         val canLookupContacts = hasPermission(Manifest.permission.READ_CONTACTS)
         val lookupCache = HashMap<String, Pair<String?, String?>>()
+        val cachedFromRows = HashMap<String, Pair<String?, String?>>()
         val entries = mutableListOf<CallLogEntry>()
         context.contentResolver.query(
             CallLog.Calls.CONTENT_URI,
@@ -163,13 +166,19 @@ class AndroidCallLogDataSource @Inject constructor(
 
             while (cursor.moveToNext() && entries.size < limit) {
                 val number = cursor.getString(numIdx).orEmpty()
-                val cachedName = if (nameIdx >= 0) cursor.getString(nameIdx) else null
-                val cachedPhoto = if (photoIdx >= 0) cursor.getString(photoIdx) else null
+                val cachedName = (if (nameIdx >= 0) cursor.getString(nameIdx) else null)
+                    ?.takeIf { it.isNotBlank() }
+                val cachedPhoto = (if (photoIdx >= 0) cursor.getString(photoIdx) else null)
+                    ?.takeIf { it.isNotBlank() }
+                val cacheKey = PhoneNumberNormalizer.normalize(number).ifBlank { number.trim() }
+                if (cacheKey.isNotEmpty() && (cachedName != null || cachedPhoto != null)) {
+                    val prev = cachedFromRows[cacheKey]
+                    cachedFromRows[cacheKey] = (cachedName ?: prev?.first) to (cachedPhoto ?: prev?.second)
+                }
                 val needsLookup = canLookupContacts &&
                     number.isNotBlank() &&
-                    (cachedName.isNullOrBlank() || cachedPhoto.isNullOrBlank())
+                    (cachedName == null || cachedPhoto == null)
                 val resolved = if (needsLookup) {
-                    val cacheKey = PhoneNumberNormalizer.normalize(number).ifBlank { number.trim() }
                     lookupCache.getOrPut(cacheKey) { lookupContact(number) }
                 } else {
                     null
@@ -186,23 +195,90 @@ class AndroidCallLogDataSource @Inject constructor(
                 entries.add(
                     CallLogEntry(
                         id = cursor.getLong(idIdx),
-                        name = cachedName?.takeIf { it.isNotBlank() } ?: resolved?.first,
+                        name = cachedName ?: resolved?.first,
                         number = number,
                         type = mappedType,
                         timestampMillis = cursor.getLong(dateIdx),
                         durationSeconds = if (durIdx >= 0) cursor.getLong(durIdx) else 0L,
-                        photoUri = cachedPhoto?.takeIf { it.isNotBlank() } ?: resolved?.second
+                        photoUri = cachedPhoto ?: resolved?.second
                     )
                 )
             }
         }
-        return entries
+
+        // Backfill fresh call log entries whose system CACHED_NAME hasn't been populated yet
+        // using sibling rows and our cached Room contacts so saved names appear immediately.
+        val missingAny = entries.any { it.number.isNotBlank() && (it.name.isNullOrBlank() || it.photoUri.isNullOrBlank()) }
+        if (!missingAny) return entries
+
+        val needLocalFallback = entries.any { entry ->
+            if (entry.number.isBlank()) return@any false
+            val key = PhoneNumberNormalizer.normalize(entry.number).ifBlank { entry.number.trim() }
+            val sibling = cachedFromRows[key]
+            (entry.name.isNullOrBlank() && sibling?.first.isNullOrBlank()) ||
+                (entry.photoUri.isNullOrBlank() && sibling?.second.isNullOrBlank())
+        }
+        val roomContactsByKey: Map<String, Pair<String?, String?>> = if (needLocalFallback) {
+            buildLocalContactsIndex()
+        } else {
+            emptyMap()
+        }
+
+        return entries.map { entry ->
+            if (entry.number.isBlank() || (!entry.name.isNullOrBlank() && !entry.photoUri.isNullOrBlank())) {
+                return@map entry
+            }
+            val key = PhoneNumberNormalizer.normalize(entry.number).ifBlank { entry.number.trim() }
+            val sibling = cachedFromRows[key]
+            val local = roomContactsByKey[key]
+            val resolvedName = entry.name?.takeIf { it.isNotBlank() }
+                ?: sibling?.first?.takeIf { it.isNotBlank() }
+                ?: local?.first?.takeIf { it.isNotBlank() }
+            val resolvedPhoto = entry.photoUri?.takeIf { it.isNotBlank() }
+                ?: sibling?.second?.takeIf { it.isNotBlank() }
+                ?: local?.second?.takeIf { it.isNotBlank() }
+            if (resolvedName == entry.name && resolvedPhoto == entry.photoUri) {
+                entry
+            } else {
+                entry.copy(name = resolvedName, photoUri = resolvedPhoto)
+            }
+        }
+    }
+
+    private suspend fun buildLocalContactsIndex(): Map<String, Pair<String?, String?>> {
+        val map = HashMap<String, Pair<String?, String?>>()
+        val contacts = runCatching { contactLocalDataSource.getAllContacts() }.getOrDefault(emptyList())
+        for (contact in contacts) {
+            val name = contact.name.takeIf { it.isNotBlank() }
+            val photo = contact.photoUri?.takeIf { it.isNotBlank() }
+            if (name == null && photo == null) continue
+            val k1 = PhoneNumberNormalizer.normalize(contact.phoneNumber)
+            if (k1.isNotEmpty()) map.putIfAbsent(k1, name to photo)
+            val secondary = contact.phoneNumber2
+            if (!secondary.isNullOrBlank()) {
+                val k2 = PhoneNumberNormalizer.normalize(secondary)
+                if (k2.isNotEmpty()) map.putIfAbsent(k2, name to photo)
+            }
+        }
+        return map
     }
 
     private fun lookupContact(number: String): Pair<String?, String?> {
+        val trimmed = number.trim()
+        val direct = queryPhoneLookup(trimmed)
+        if (!direct.first.isNullOrBlank() && !direct.second.isNullOrBlank()) return direct
+        val normalized = PhoneNumberNormalizer.normalize(trimmed)
+        if (normalized.length >= 7 && normalized != trimmed) {
+            val fallback = queryPhoneLookup(normalized)
+            return (direct.first ?: fallback.first) to (direct.second ?: fallback.second)
+        }
+        return direct
+    }
+
+    private fun queryPhoneLookup(value: String): Pair<String?, String?> {
         val lookupUri = Uri.withAppendedPath(
             ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
-            Uri.encode(number.trim())
+            Uri.encode(value)
         )
         val projection = arrayOf(
             ContactsContract.PhoneLookup.DISPLAY_NAME,

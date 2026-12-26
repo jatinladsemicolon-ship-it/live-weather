@@ -1,6 +1,7 @@
 package com.jaydippatel.liveweather.smsModule.data.repository
 
 import com.jaydippatel.liveweather.smsModule.core.DispatcherProvider
+import com.jaydippatel.liveweather.smsModule.core.SmsError
 import com.jaydippatel.liveweather.smsModule.core.SmsResult
 import com.jaydippatel.liveweather.smsModule.data.datasource.SmsLocalDataSource
 import com.jaydippatel.liveweather.smsModule.data.local.entity.PrivateVaultConfigEntity
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.security.MessageDigest
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -29,7 +31,8 @@ class PrivateVaultRepositoryImpl @Inject constructor(
                     isPinSet = !config?.pinHash.isNullOrBlank(),
                     isBiometricEnabled = config?.isBiometricEnabled == true,
                     securityQuestion = config?.securityQuestion,
-                    recoveryEmail = config?.recoveryEmail
+                    recoveryEmail = config?.recoveryEmail,
+                    hasSecurityAnswer = !config?.securityAnswerHash.isNullOrBlank()
                 )
             }
             .flowOn(dispatchers.io)
@@ -62,14 +65,21 @@ class PrivateVaultRepositoryImpl @Inject constructor(
     override suspend fun setSecurityQuestion(question: String, answer: String): SmsResult<Unit> =
         withContext(dispatchers.io) {
             runCatching {
+                val normalizedQuestion = question.trim()
+                val answerHash = hashAnswer(answer)
                 val current = localDataSource.getVaultConfig() ?: PrivateVaultConfigEntity()
                 localDataSource.upsertVaultConfig(
                     current.copy(
-                        securityQuestion = question,
-                        securityAnswerHash = sha256(answer.trim().lowercase())
+                        securityQuestion = normalizedQuestion,
+                        securityAnswerHash = answerHash
                     )
                 )
-                SmsResult.Success(Unit)
+                val saved = localDataSource.getVaultConfig()
+                if (saved?.securityQuestion != normalizedQuestion || saved.securityAnswerHash != answerHash) {
+                    SmsResult.Error(SmsError.DatabaseError())
+                } else {
+                    SmsResult.Success(Unit)
+                }
             }.getOrElse { SmsResult.Error(errorMapper.map(it)) }
         }
 
@@ -77,16 +87,32 @@ class PrivateVaultRepositoryImpl @Inject constructor(
         withContext(dispatchers.io) {
             runCatching {
                 val stored = localDataSource.getVaultConfig()?.securityAnswerHash
-                SmsResult.Success(stored != null && stored == sha256(answer.trim().lowercase()))
+                SmsResult.Success(!stored.isNullOrBlank() && stored == hashAnswer(answer))
             }.getOrElse { SmsResult.Error(errorMapper.map(it)) }
         }
 
     override suspend fun setRecoveryEmail(email: String): SmsResult<Unit> =
         withContext(dispatchers.io) {
             runCatching {
+                val normalized = email.trim()
                 val current = localDataSource.getVaultConfig() ?: PrivateVaultConfigEntity()
-                localDataSource.upsertVaultConfig(current.copy(recoveryEmail = email))
-                SmsResult.Success(Unit)
+                localDataSource.upsertVaultConfig(current.copy(recoveryEmail = normalized))
+                val saved = localDataSource.getVaultConfig()
+                if (saved?.recoveryEmail != normalized) {
+                    SmsResult.Error(SmsError.DatabaseError())
+                } else {
+                    SmsResult.Success(Unit)
+                }
+            }.getOrElse { SmsResult.Error(errorMapper.map(it)) }
+        }
+
+    override suspend fun verifyRecoveryEmail(email: String): SmsResult<Boolean> =
+        withContext(dispatchers.io) {
+            runCatching {
+                val stored = localDataSource.getVaultConfig()?.recoveryEmail
+                SmsResult.Success(
+                    !stored.isNullOrBlank() && stored.equals(email.trim(), ignoreCase = true)
+                )
             }.getOrElse { SmsResult.Error(errorMapper.map(it)) }
         }
 
@@ -99,6 +125,9 @@ class PrivateVaultRepositoryImpl @Inject constructor(
             SmsResult.Success(Unit)
         }.getOrElse { SmsResult.Error(errorMapper.map(it)) }
     }
+
+    private fun hashAnswer(answer: String): String =
+        sha256(answer.trim().lowercase(Locale.ROOT))
 
     private fun sha256(input: String): String {
         val bytes = MessageDigest.getInstance("SHA-256").digest(input.toByteArray(Charsets.UTF_8))

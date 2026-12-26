@@ -94,81 +94,60 @@
         app:layout_constraintTop_toBottomOf="@+id/tvNumber"
         tools:text="00:10" />
 
-    <!-- Secondary / On-Hold Call Bar -->
-    <LinearLayout
-        android:id="@+id/cardHeldCall"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="20dp"
-        android:background="@drawable/card_bg_incall"
+    <TextView
+        android:id="@+id/btnManageConference"
+        style="@style/SemiBoldPrimarySmall"
+        android:layout_width="wrap_content"
+        android:layout_height="32dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_sms_compose_pill"
+        android:backgroundTint="#1A10A96E"
         android:clickable="true"
+        android:contentDescription="@string/contact_incall_manage_conference_cd"
         android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
+        android:gravity="center"
         android:paddingHorizontal="14dp"
-        android:paddingVertical="12dp"
+        android:text="@string/contact_incall_manage"
+        android:textColor="@color/sms_primary"
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tvState"
+        tools:visibility="visible" />
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrierBottomActions"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="top"
+        app:constraint_referenced_ids="layoutActiveControls,layoutIncomingActions" />
+
+    <!-- Secondary / On-Hold Calls & Conference Participants -->
+    <ScrollView
+        android:id="@+id/scrollSecondaryCalls"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="14dp"
+        android:layout_marginBottom="12dp"
+        android:fillViewport="false"
+        android:overScrollMode="ifContentScrolls"
+        android:scrollbars="none"
+        android:visibility="gone"
+        app:layout_constrainedHeight="true"
+        app:layout_constraintBottom_toTopOf="@+id/barrierBottomActions"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btnManageConference"
+        app:layout_constraintVertical_bias="0"
         tools:visibility="visible">
 
-        <FrameLayout
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:background="@drawable/bg_sms_avatar_circle"
-            android:backgroundTint="@color/sms_card_bg">
-
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:layout_gravity="center"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_radar_pause"
-                app:tint="@color/dark" />
-        </FrameLayout>
-
         <LinearLayout
-            android:layout_width="0dp"
+            android:id="@+id/layoutSecondaryCalls"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginEnd="10dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvHeldName"
-                style="@style/MediumDarkMedium"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="@color/dark"
-                tools:text="Rahul Patel" />
-
-            <TextView
-                android:id="@+id/tvHeldStatus"
-                style="@style/RegularSubtextSmall"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:text="@string/contact_incall_on_hold"
-                android:textColor="@color/sub_text" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvHeldSwapChip"
-            style="@style/SemiBoldPrimarySmall"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_sms_compose_pill"
-            android:backgroundTint="#1A10A96E"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="6dp"
-            android:text="@string/contact_incall_swap"
-            android:textColor="@color/sms_primary" />
-    </LinearLayout>
+            android:orientation="vertical" />
+    </ScrollView>
 
     <!-- Active / Outgoing Call Controls -->
     <androidx.constraintlayout.widget.ConstraintLayout

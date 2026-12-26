@@ -62,7 +62,26 @@ class RoomContactLocalDataSource @Inject constructor(
     override fun observeFavoriteContacts(): Flow<List<CachedContactEntity>> = contactDao.observeFavoriteContacts()
     override suspend fun getAllContacts(): List<CachedContactEntity> = contactDao.getAllContacts()
     override suspend fun getContactById(contactId: Long): CachedContactEntity? = contactDao.getContactById(contactId)
-    override suspend fun searchContacts(query: String): List<CachedContactEntity> = contactDao.searchContacts(query)
+    override suspend fun searchContacts(query: String): List<CachedContactEntity> {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return emptyList()
+        val escaped = trimmed
+            .replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
+        val isPhoneQuery = trimmed.none { it.isLetter() }
+        val normalizedDigits = if (isPhoneQuery) {
+            val digits = trimmed.filter { it.isDigit() }
+            if (digits.length > 10) digits.takeLast(10) else digits
+        } else {
+            ""
+        }
+        return contactDao.searchContactsForUnified(
+            escapedQuery = escaped,
+            digits = normalizedDigits,
+            candidateLimit = 200
+        )
+    }
     override suspend fun replaceAllContacts(contacts: List<CachedContactEntity>) = contactDao.replaceAll(contacts)
     override suspend fun upsertContacts(contacts: List<CachedContactEntity>) = contactDao.upsertContacts(contacts)
     override suspend fun setFavorite(contactId: Long, isFavorite: Boolean) = contactDao.setFavorite(contactId, isFavorite)

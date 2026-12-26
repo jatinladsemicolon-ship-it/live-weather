@@ -69,6 +69,11 @@ data class QuickCallResponse(
     val canDelete: Boolean get() = isCustom
 }
 
+data class ConferenceParticipant(
+    val callId: String,
+    val number: String
+)
+
 data class InCallSnapshot(
     val callId: String,
     val number: String,
@@ -78,7 +83,12 @@ data class InCallSnapshot(
     val startedAtMillis: Long?,
     val isConference: Boolean = false,
     val participantCount: Int = 1,
-    val canMerge: Boolean = false
+    val canHold: Boolean = true,
+    val canSwap: Boolean = false,
+    val canMerge: Boolean = false,
+    val isSwapping: Boolean = false,
+    val isMerging: Boolean = false,
+    val participants: List<ConferenceParticipant> = emptyList()
 )
 
 /** The call a post-call screen should show. Null from the use case means there is no recent call. */

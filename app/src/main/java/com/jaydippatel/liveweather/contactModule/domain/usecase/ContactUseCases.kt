@@ -481,6 +481,12 @@ class DisconnectCallUseCase @Inject constructor(
     operator fun invoke() = inCallStateRepository.disconnect()
 }
 
+class DisconnectSpecificCallUseCase @Inject constructor(
+    private val inCallStateRepository: InCallStateRepository
+) {
+    operator fun invoke(callId: String) = inCallStateRepository.disconnectCall(callId)
+}
+
 class SetCallMutedUseCase @Inject constructor(
     private val inCallStateRepository: InCallStateRepository
 ) {

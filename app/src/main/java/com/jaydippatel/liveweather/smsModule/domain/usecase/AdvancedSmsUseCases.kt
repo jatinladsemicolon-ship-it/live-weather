@@ -150,6 +150,17 @@ class SetRecoveryEmailUseCase @Inject constructor(
     }
 }
 
+class VerifyRecoveryEmailUseCase @Inject constructor(
+    private val privateVaultRepository: PrivateVaultRepository
+) {
+    suspend operator fun invoke(email: String): SmsResult<Boolean> {
+        if (email.isBlank()) {
+            return SmsResult.Error(SmsError.ValidationError(ValidationFailureReason.EMPTY_CONTENT))
+        }
+        return privateVaultRepository.verifyRecoveryEmail(email.trim())
+    }
+}
+
 class ClearVaultPinUseCase @Inject constructor(
     private val privateVaultRepository: PrivateVaultRepository
 ) {

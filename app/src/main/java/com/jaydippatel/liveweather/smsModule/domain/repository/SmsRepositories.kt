@@ -155,6 +155,7 @@ interface PrivateVaultRepository {
     suspend fun setSecurityQuestion(question: String, answer: String): SmsResult<Unit>
     suspend fun verifySecurityAnswer(answer: String): SmsResult<Boolean>
     suspend fun setRecoveryEmail(email: String): SmsResult<Unit>
+    suspend fun verifyRecoveryEmail(email: String): SmsResult<Boolean>
     suspend fun clearVaultPin(): SmsResult<Unit>
 }
 

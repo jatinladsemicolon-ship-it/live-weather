@@ -18,10 +18,12 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <ScrollView
+        android:id="@+id/scrollSecurityQuestion"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:fillViewport="true"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:overScrollMode="never"
+        app:layout_constraintBottom_toTopOf="@+id/btnAction"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/toolbar">
@@ -31,51 +33,87 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="20dp"
-            android:paddingTop="20dp"
-            android:paddingBottom="24dp">
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilQuestion"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="@string/sms_security_question_hint"
-                app:boxCornerRadiusBottomEnd="14dp"
-                app:boxCornerRadiusBottomStart="14dp"
-                app:boxCornerRadiusTopEnd="14dp"
-                app:boxCornerRadiusTopStart="14dp"
-                app:boxStrokeColor="@color/sms_primary"
-                app:cursorColor="@color/sms_primary"
-                app:hintTextColor="@color/sms_primary">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etQuestion"
-                    style="@style/RegularDarkMediumX"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textCapSentences"
-                    android:maxLines="2" />
-
-            </com.google.android.material.textfield.TextInputLayout>
+            android:paddingTop="8dp"
+            android:paddingBottom="20dp">
 
             <TextView
-                android:id="@+id/tvSavedQuestion"
-                style="@style/MediumDarkMediumX"
+                android:id="@+id/tvHeading"
+                style="@style/SemiBoldDarkLarge"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:text="@string/sms_security_setup_heading" />
+
+            <TextView
+                android:id="@+id/tvSubtitle"
+                style="@style/RegularSubtextMedium"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/sms_security_setup_subtitle" />
+
+            <ImageView
+                android:id="@+id/ivIllustration"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:layout_marginTop="16dp"
+                android:contentDescription="@null"
+                android:scaleType="fitCenter"
+                android:src="@drawable/img_sms_security_question" />
+
+            <TextView
+                android:id="@+id/tvQuestionLabel"
+                style="@style/RegularSubtextMedium"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/sms_security_question_label_setup" />
+
+            <LinearLayout
+                android:id="@+id/cardSelectQuestion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
                 android:background="@drawable/bg_sms_compose_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
                 android:paddingHorizontal="16dp"
-                android:paddingVertical="14dp"
-                android:visibility="gone"
-                tools:text="What is your favorite city?"
-                tools:visibility="visible" />
+                android:paddingVertical="14dp">
+
+                <TextView
+                    android:id="@+id/tvSelectedQuestion"
+                    style="@style/MediumDarkMediumX"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="2"
+                    tools:text="What is the name of your favorite friend?" />
+
+                <ImageView
+                    android:id="@+id/ivQuestionDropdown"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="8dp"
+                    android:contentDescription="@string/sms_security_select_question_cd"
+                    android:src="@drawable/ic_chevron_down" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvAnswerLabel"
+                style="@style/RegularSubtextMedium"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/sms_security_answer_hint" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilAnswer"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="8dp"
                 android:hint="@string/sms_security_answer_hint"
                 app:boxCornerRadiusBottomEnd="14dp"
                 app:boxCornerRadiusBottomStart="14dp"
@@ -93,19 +131,19 @@
                     android:imeOptions="actionDone"
                     android:inputType="textCapSentences"
                     android:maxLines="1" />
-
             </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAction"
-                style="@style/SmsPrimaryButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="@string/sms_security_save" />
-
         </LinearLayout>
-
     </ScrollView>
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnAction"
+        style="@style/SmsPrimaryButton"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="20dp"
+        android:text="@string/sms_security_save"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

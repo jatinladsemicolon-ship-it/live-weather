@@ -4,9 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jaydippatel.liveweather.R
 import com.jaydippatel.liveweather.contactModule.core.ContactResult
+import com.jaydippatel.liveweather.contactModule.core.PhoneNumberNormalizer
 import com.jaydippatel.liveweather.contactModule.domain.model.InCallSnapshot
 import com.jaydippatel.liveweather.contactModule.domain.usecase.AnswerCallUseCase
 import com.jaydippatel.liveweather.contactModule.domain.usecase.DisconnectCallUseCase
+import com.jaydippatel.liveweather.contactModule.domain.usecase.DisconnectSpecificCallUseCase
 import com.jaydippatel.liveweather.contactModule.domain.usecase.MergeCallsUseCase
 import com.jaydippatel.liveweather.contactModule.domain.usecase.ObserveInCallUseCase
 import com.jaydippatel.liveweather.contactModule.domain.usecase.RejectCallUseCase
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class InCallCallerInfo(
@@ -37,6 +40,7 @@ class InCallViewModel @Inject constructor(
     private val answerCallUseCase: AnswerCallUseCase,
     private val rejectCallUseCase: RejectCallUseCase,
     private val disconnectCallUseCase: DisconnectCallUseCase,
+    private val disconnectSpecificCallUseCase: DisconnectSpecificCallUseCase,
     private val setCallMutedUseCase: SetCallMutedUseCase,
     private val setCallHeldUseCase: SetCallHeldUseCase,
     private val swapCallsUseCase: SwapCallsUseCase,
@@ -47,53 +51,38 @@ class InCallViewModel @Inject constructor(
 
     val snapshots: StateFlow<List<InCallSnapshot>> = observeInCallUseCase()
 
-    private val _callerInfo = MutableStateFlow(InCallCallerInfo())
-    val callerInfo: StateFlow<InCallCallerInfo> = _callerInfo.asStateFlow()
-
-    private val _heldCallerInfo = MutableStateFlow(InCallCallerInfo())
-    val heldCallerInfo: StateFlow<InCallCallerInfo> = _heldCallerInfo.asStateFlow()
+    private val _resolvedCallers = MutableStateFlow<Map<String, InCallCallerInfo>>(emptyMap())
+    val resolvedCallers: StateFlow<Map<String, InCallCallerInfo>> = _resolvedCallers.asStateFlow()
 
     private val _messages = MutableSharedFlow<Int>()
     val messages: SharedFlow<Int> = _messages.asSharedFlow()
 
-    private var lastLookedUpNumber: String? = null
-    private var lastLookedUpHeldNumber: String? = null
+    private val requestedNumbers = mutableSetOf<String>()
 
-    fun resolveCaller(number: String) {
-        if (number.isBlank() || number == lastLookedUpNumber) return
-        lastLookedUpNumber = number
-        lookupCaller(number) { info -> _callerInfo.value = info }
-    }
-
-    fun resolveHeldCaller(number: String) {
-        if (number.isBlank()) {
-            lastLookedUpHeldNumber = null
-            _heldCallerInfo.value = InCallCallerInfo()
-            return
+    fun resolveCallers(numbers: Collection<String>) {
+        numbers.forEach { number ->
+            if (number.isBlank() || !requestedNumbers.add(number)) return@forEach
+            lookupCaller(number)
         }
-        if (number == lastLookedUpHeldNumber) return
-        lastLookedUpHeldNumber = number
-        lookupCaller(number) { info -> _heldCallerInfo.value = info }
     }
 
-    private fun lookupCaller(number: String, onResolved: (InCallCallerInfo) -> Unit) {
+    private fun lookupCaller(number: String) {
         val digits = number.filter { it.isDigit() }
         if (digits.isEmpty()) return
+        val searchQuery = PhoneNumberNormalizer.normalize(number).ifBlank { digits }
         viewModelScope.launch {
-            val contacts = (searchContactsUseCase(digits) as? ContactResult.Success)?.data.orEmpty()
+            val contacts = (searchContactsUseCase(searchQuery) as? ContactResult.Success)?.data.orEmpty()
             val match = contacts.firstOrNull { contact ->
-                val contactDigits = contact.phoneNumber.filter { it.isDigit() }
-                contactDigits == digits ||
-                    (digits.length >= 7 && contactDigits.endsWith(digits.takeLast(7)))
-            } ?: contacts.firstOrNull()
+                PhoneNumberNormalizer.areEqual(contact.phoneNumber, number) ||
+                    contact.phoneNumber2?.let { PhoneNumberNormalizer.areEqual(it, number) } == true
+            }
             if (match != null) {
-                onResolved(
-                    InCallCallerInfo(
-                        number = number,
-                        name = match.name.takeIf { it.isNotBlank() },
-                        photoUri = match.photoUri
-                    )
+                val info = InCallCallerInfo(
+                    number = number,
+                    name = match.name.takeIf { it.isNotBlank() },
+                    photoUri = match.photoUri
                 )
+                _resolvedCallers.update { current -> current + (number to info) }
             }
         }
     }
@@ -108,6 +97,10 @@ class InCallViewModel @Inject constructor(
 
     fun disconnect() {
         disconnectCallUseCase()
+    }
+
+    fun disconnectCall(callId: String) {
+        disconnectSpecificCallUseCase(callId)
     }
 
     fun toggleMute(muted: Boolean) {
@@ -128,7 +121,9 @@ class InCallViewModel @Inject constructor(
 
     fun mergeCalls() {
         val ok = mergeCallsUseCase()
-        emitMessage(if (ok) R.string.contact_incall_merged else R.string.contact_incall_merge_failed)
+        if (!ok) {
+            emitMessage(R.string.contact_incall_merge_failed)
+        }
     }
 
     fun setSpeaker(audioRoute: String) {

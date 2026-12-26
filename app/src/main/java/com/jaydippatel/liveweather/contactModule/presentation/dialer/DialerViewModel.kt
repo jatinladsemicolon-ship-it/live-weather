@@ -6,9 +6,11 @@ import androidx.lifecycle.viewModelScope
 import com.jaydippatel.liveweather.contactModule.core.ContactError
 import com.jaydippatel.liveweather.contactModule.core.ContactResult
 import com.jaydippatel.liveweather.contactModule.domain.model.CallLogEntry
+import com.jaydippatel.liveweather.contactModule.domain.model.InCallSnapshot
 import com.jaydippatel.liveweather.contactModule.domain.usecase.BlockCallNumberUseCase
 import com.jaydippatel.liveweather.contactModule.domain.usecase.DeleteCallLogUseCase
 import com.jaydippatel.liveweather.contactModule.domain.usecase.GetCallLogsUseCase
+import com.jaydippatel.liveweather.contactModule.domain.usecase.ObserveInCallUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -25,8 +27,11 @@ class DialerViewModel @Inject constructor(
     private val getCallLogsUseCase: GetCallLogsUseCase,
     private val deleteCallLogUseCase: DeleteCallLogUseCase,
     private val blockCallNumberUseCase: BlockCallNumberUseCase,
+    observeInCallUseCase: ObserveInCallUseCase,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
+
+    val activeCalls: StateFlow<List<InCallSnapshot>> = observeInCallUseCase()
 
     private val _uiState = MutableStateFlow<DialerUiState>(DialerUiState.Loading)
     val uiState: StateFlow<DialerUiState> = _uiState.asStateFlow()

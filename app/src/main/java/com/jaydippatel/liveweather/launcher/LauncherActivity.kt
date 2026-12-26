@@ -27,6 +27,7 @@ class LauncherActivity : LauncherHostActivity() {
             showHomeSlide(animate = false)
             gestureHintsController.onHomeIntentWhileActive()
         }
+        // Recents Home/All Apps extras are handled by LauncherHostActivity.onNewIntent.
         scheduleFirstLaunchGestureHintsIfNeeded()
     }
 

@@ -2,6 +2,7 @@ package com.jaydippatel.liveweather.contactModule.service
 
 import android.telecom.Call
 import com.jaydippatel.liveweather.contactModule.core.ContactDispatcherProvider
+import com.jaydippatel.liveweather.contactModule.domain.model.ConferenceParticipant
 import com.jaydippatel.liveweather.contactModule.domain.model.InCallSnapshot
 import com.jaydippatel.liveweather.contactModule.domain.repository.InCallStateRepository
 import kotlinx.coroutines.CoroutineScope
@@ -42,6 +43,10 @@ class InCallStateRepositoryAdapter @Inject constructor(
         callStateController.disconnectPrimaryCall()
     }
 
+    override fun disconnectCall(callId: String) {
+        callStateController.disconnectCall(callId)
+    }
+
     override fun setMuted(muted: Boolean) {
         callStateController.setMuted(muted)
     }
@@ -73,7 +78,12 @@ class InCallStateRepositoryAdapter @Inject constructor(
         startedAtMillis = startedAtMillis,
         isConference = isConference,
         participantCount = participantCount,
-        canMerge = canMerge
+        canHold = canHold,
+        canSwap = canSwap,
+        canMerge = canMerge,
+        isSwapping = isSwapping,
+        isMerging = isMerging,
+        participants = children.map { ConferenceParticipant(callId = it.callId, number = it.number) }
     )
 
     private fun stateName(state: Int): String = when (state) {

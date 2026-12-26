@@ -8,6 +8,7 @@ import android.os.Build
 import com.jaydippatel.liveweather.launcher.config.launcherConfig
 import com.jaydippatel.liveweather.launcher.model.AppCategoryGroup
 import com.jaydippatel.liveweather.launcher.model.AppItem
+import com.jaydippatel.liveweather.recentAppsModule.data.RecentAppsLaunchRecorder
 
 /**
  * Thread-safe singleton for querying and caching the list of installed launchable apps,
@@ -131,6 +132,7 @@ object AppManager {
             val launchIntent = context.packageManager.getLaunchIntentForPackage(packageName)
             if (launchIntent != null) {
                 context.launcherConfig.recordRecentApp(packageName)
+                RecentAppsLaunchRecorder.recordOpened(context, packageName)
                 startInOwnTask(context, launchIntent)
             }
         } catch (_: Exception) { }
@@ -138,6 +140,7 @@ object AppManager {
 
     fun launchIntent(context: Context, intent: Intent) {
         try {
+            RecentAppsLaunchRecorder.recordFromIntent(context, intent)
             startInOwnTask(context, intent)
         } catch (_: Exception) { }
     }

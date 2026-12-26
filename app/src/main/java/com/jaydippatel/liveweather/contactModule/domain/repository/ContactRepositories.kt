@@ -88,6 +88,7 @@ interface InCallStateRepository {
     fun answer()
     fun reject()
     fun disconnect()
+    fun disconnectCall(callId: String)
     fun setMuted(muted: Boolean)
     fun setHeld(callId: String, held: Boolean)
     fun swapCalls(): Boolean

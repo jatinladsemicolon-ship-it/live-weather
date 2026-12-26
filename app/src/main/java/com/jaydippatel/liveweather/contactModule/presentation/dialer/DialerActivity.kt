@@ -21,6 +21,7 @@ import com.jaydippatel.common.presentation.base.BaseActivity
 import com.jaydippatel.liveweather.R
 import com.jaydippatel.liveweather.contactModule.presentation.call.OutgoingCallLauncher
 import com.jaydippatel.liveweather.contactModule.presentation.call.OutgoingCallViewModel
+import com.jaydippatel.liveweather.contactModule.presentation.incall.InCallActivity
 import com.jaydippatel.liveweather.contactModule.presentation.search.DialerSearchActivity
 import com.jaydippatel.liveweather.contactModule.presentation.settings.DialerSettingsActivity
 import com.jaydippatel.liveweather.databinding.ActivityDialerBinding
@@ -37,6 +38,7 @@ class DialerActivity : BaseActivity<ActivityDialerBinding>() {
     private val outgoingCallViewModel: OutgoingCallViewModel by viewModels()
     private var selectedTab = DialerTab.RECENT
     private var pendingCallNumber: String? = null
+    private var isLaunchingCall: Boolean = false
 
     private val callPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -58,14 +60,22 @@ class DialerActivity : BaseActivity<ActivityDialerBinding>() {
             ?: resolveStartTab(intent)
         setupToolbar()
         setupTabs()
+        binding.bannerReturnToCall.setOnClickListener { openActiveCallScreen() }
         if (savedInstanceState == null) {
             showTab(selectedTab)
         } else {
             renderTabs(selectedTab)
         }
         observeCalls()
+        observeActiveCallBanner()
         observeSelection()
         handleTelIntent(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        isLaunchingCall = false
+        renderReturnToCallBanner(viewModel.activeCalls.value)
     }
 
     override fun onBackPress(): Boolean {
@@ -203,6 +213,33 @@ class DialerActivity : BaseActivity<ActivityDialerBinding>() {
         }
     }
 
+    private fun observeActiveCallBanner() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.activeCalls.collect { calls ->
+                    renderReturnToCallBanner(calls)
+                }
+            }
+        }
+    }
+
+    private fun renderReturnToCallBanner(calls: List<com.jaydippatel.liveweather.contactModule.domain.model.InCallSnapshot>) {
+        // Only show when a real connected/held call exists and we aren't actively launching a call
+        // (avoids the brief 0.1s flash right before InCallActivity opens).
+        val hasEstablishedCall = calls.any {
+            it.state.equals(STATE_ACTIVE, ignoreCase = true) ||
+                it.state.equals(STATE_HOLDING, ignoreCase = true)
+        }
+        binding.bannerReturnToCall.isVisible = hasEstablishedCall && !isLaunchingCall
+    }
+
+    private fun openActiveCallScreen() {
+        val intent = Intent(this, InCallActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        startActivity(intent)
+    }
+
     private fun handleTelIntent(source: Intent?) {
         if (source?.action != Intent.ACTION_CALL) return
         val number = source.data?.schemeSpecificPart?.takeIf { it.isNotBlank() } ?: return
@@ -226,11 +263,15 @@ class DialerActivity : BaseActivity<ActivityDialerBinding>() {
     }
 
     private fun placeCallAfterPermission(number: String) {
+        isLaunchingCall = true
+        binding.bannerReturnToCall.isVisible = false
         OutgoingCallLauncher.place(
             activity = this,
             viewModel = outgoingCallViewModel,
             number = number
         ) {
+            isLaunchingCall = false
+            renderReturnToCallBanner(viewModel.activeCalls.value)
             showSnackbar(getString(R.string.contact_call_unavailable))
         }
     }
@@ -249,5 +290,7 @@ class DialerActivity : BaseActivity<ActivityDialerBinding>() {
         private const val KEY_TAB = "dialer_selected_tab"
         private const val TAG_RECENT = "dialer_recent"
         private const val TAG_CONTACTS = "dialer_contacts"
+        private const val STATE_ACTIVE = "ACTIVE"
+        private const val STATE_HOLDING = "HOLDING"
     }
 }

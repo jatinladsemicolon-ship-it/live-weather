@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/card_bg_incall"
+    android:baselineAligned="false"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="12dp">
+
+    <FrameLayout
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:background="@drawable/bg_sms_avatar_circle"
+        android:backgroundTint="@color/sms_card_bg">
+
+        <ImageView
+            android:id="@+id/ivSecondaryIcon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_radar_pause"
+            app:tint="@color/dark" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvSecondaryName"
+            style="@style/MediumDarkMedium"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/dark"
+            tools:text="Rahul Patel" />
+
+        <TextView
+            android:id="@+id/tvSecondaryState"
+            style="@style/RegularSubtextSmall"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/sub_text"
+            tools:text="On hold · Tap to swap" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/btnSecondaryEnd"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:background="@drawable/bg_sms_avatar_circle"
+        android:backgroundTint="#1AEB2E2E"
+        android:clickable="true"
+        android:focusable="true">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:rotation="135"
+            android:src="@drawable/ic_sms_call"
+            app:tint="@color/sms_red" />
+    </FrameLayout>
+</LinearLayout>

@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import com.jaydippatel.liveweather.recentAppsModule.data.RecentAppsLaunchRecorder
 
 /**
  * Listens for package installation, removal, and updates.
@@ -27,6 +28,7 @@ public object PackageChangeReceiver : BroadcastReceiver() {
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED)
             addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addAction(Intent.ACTION_PACKAGE_FULLY_REMOVED)
             addAction(Intent.ACTION_PACKAGE_REPLACED)
             addDataScheme("package")
         }
@@ -46,6 +48,12 @@ public object PackageChangeReceiver : BroadcastReceiver() {
         if (context == null || intent == null) return
         val action = intent.action ?: return
         val packageName = intent.data?.schemeSpecificPart ?: return
+        val replacing = intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
+        if (!replacing &&
+            (action == Intent.ACTION_PACKAGE_REMOVED || action == Intent.ACTION_PACKAGE_FULLY_REMOVED)
+        ) {
+            RecentAppsLaunchRecorder.removePackage(context, packageName)
+        }
         listeners.forEach { it(context, action, packageName) }
     }
 }

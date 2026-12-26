@@ -41,7 +41,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Official Google Mobile Ads sample app ID for debug builds only.
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+        }
         release {
+            // Production must supply ADMOB_APP_ID in local gradle.properties; never ship sample ID.
+            manifestPlaceholders["admobAppId"] = providers.gradleProperty("ADMOB_APP_ID").orNull.orEmpty()
             optimization {
                 enable = false
             }
@@ -56,6 +62,12 @@ android {
         viewBinding = true
         buildConfig = true
     }
+}
+
+configurations.all {
+    // Prevent transitive classic play-services-ads from colliding with Next-Gen ads-mobile-sdk.
+    exclude(group = "com.google.android.gms", module = "play-services-ads-api")
+    exclude(group = "com.google.android.gms", module = "play-services-ads")
 }
 
 dependencies {
@@ -123,5 +135,14 @@ dependencies {
 
     // DataStore Preferences
     implementation(libs.androidx.datastore.preferences)
+
+    // Ads support dependencies (approved; google-services plugin deferred until google-services.json is provided)
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.config)
+    implementation(libs.next.gen.ads)
+    implementation(libs.mediation.facebook)
+    implementation(libs.google.ump)
+    implementation(libs.androidx.browser)
+    implementation(libs.androidx.lifecycle.process)
 
 }

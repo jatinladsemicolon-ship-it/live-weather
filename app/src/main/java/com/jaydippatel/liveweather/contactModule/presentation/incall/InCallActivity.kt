@@ -26,13 +26,17 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import coil.load
 import coil.transform.CircleCropTransformation
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.jaydippatel.common.extension.launchActivity
 import com.jaydippatel.common.presentation.base.BaseActivity
 import com.jaydippatel.liveweather.R
+import com.jaydippatel.liveweather.contactModule.domain.model.ConferenceParticipant
 import com.jaydippatel.liveweather.contactModule.domain.model.InCallSnapshot
 import com.jaydippatel.liveweather.contactModule.presentation.dialer.DialerActivity
 import com.jaydippatel.liveweather.contactModule.presentation.dialer.KeypadActivity
 import com.jaydippatel.liveweather.databinding.ActivityInCallBinding
+import com.jaydippatel.liveweather.databinding.DialogIncallManageConferenceBinding
+import com.jaydippatel.liveweather.databinding.ItemIncallSecondaryCallBinding
 import com.jaydippatel.liveweather.smsModule.presentation.chat.ComposeActivity
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
@@ -51,7 +55,9 @@ class InCallActivity : BaseActivity<ActivityInCallBinding>() {
     private val viewModel: InCallViewModel by viewModels()
 
     private var currentSnapshot: InCallSnapshot? = null
-    private var secondarySnapshot: InCallSnapshot? = null
+    private var secondarySnapshots: List<InCallSnapshot> = emptyList()
+    private var manageConferenceDialog: BottomSheetDialog? = null
+    private var manageConferenceBinding: DialogIncallManageConferenceBinding? = null
     private var timerJob: Job? = null
     private var stateDotsJob: Job? = null
     private var animatedBaseText: String? = null
@@ -73,8 +79,9 @@ class InCallActivity : BaseActivity<ActivityInCallBinding>() {
             setupIncomingButtonGesture(btnAnswer) { viewModel.answer() }
             setupIncomingButtonGesture(btnDecline) { viewModel.reject() }
             btnEnd.setOnClickListener {
+                // Let CallStateController emit updated snapshots so dropping the active call
+                // smoothly transitions to a remaining held call instead of closing early.
                 viewModel.disconnect()
-                finish()
             }
             btnIncomingMessage.setOnClickListener { openMessageForCaller() }
             btnMute.setOnClickListener {
@@ -89,11 +96,7 @@ class InCallActivity : BaseActivity<ActivityInCallBinding>() {
             btnAddCall.setOnClickListener { handleAddOrMerge() }
             btnKeypad.setOnClickListener { launchActivity<KeypadActivity>() }
             btnHold.setOnClickListener { handleHoldOrSwap() }
-            cardHeldCall.setOnClickListener {
-                if (!isPrimaryRinging()) {
-                    viewModel.swapCalls()
-                }
-            }
+            btnManageConference.setOnClickListener { openManageConferenceSheet() }
         }
         observeCalls()
     }
@@ -107,21 +110,30 @@ class InCallActivity : BaseActivity<ActivityInCallBinding>() {
         super.onStop()
     }
 
+    override fun onDestroy() {
+        dismissManageConferenceSheet()
+        super.onDestroy()
+    }
+
     private fun handleAddOrMerge() {
-        val snapshot = currentSnapshot
-        if (snapshot?.canMerge == true) {
+        val snapshot = currentSnapshot ?: return
+        if (snapshot.canMerge) {
             viewModel.mergeCalls()
         } else {
-            val intent = Intent(this, DialerActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            }
-            startActivity(intent)
+            openAddCallDialer()
         }
+    }
+
+    private fun openAddCallDialer() {
+        val intent = Intent(this, DialerActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        startActivity(intent)
     }
 
     private fun handleHoldOrSwap() {
         val primary = currentSnapshot ?: return
-        if (secondarySnapshot != null && !isPrimaryRinging()) {
+        if (secondarySnapshots.isNotEmpty() && !isPrimaryRinging()) {
             viewModel.swapCalls()
         } else {
             viewModel.toggleHold(primary)
@@ -155,35 +167,26 @@ class InCallActivity : BaseActivity<ActivityInCallBinding>() {
                     viewModel.snapshots.collect { snapshots ->
                         val primary = snapshots.firstOrNull()
                         if (primary == null) {
+                            dismissManageConferenceSheet()
                             finish()
                         } else {
-                            val secondary = snapshots.getOrNull(1)
+                            val secondaries = snapshots.drop(1)
                             currentSnapshot = primary
-                            secondarySnapshot = secondary
-                            if (!primary.isConference) {
-                                viewModel.resolveCaller(primary.number)
+                            secondarySnapshots = secondaries
+                            val numbersToResolve = buildList {
+                                if (!primary.isConference) add(primary.number)
+                                secondaries.forEach { if (!it.isConference) add(it.number) }
+                                primary.participants.forEach { add(it.number) }
                             }
-                            viewModel.resolveHeldCaller(secondary?.takeUnless { it.isConference }?.number.orEmpty())
-                            render(
-                                snapshot = primary,
-                                secondary = secondary,
-                                caller = viewModel.callerInfo.value,
-                                heldCaller = viewModel.heldCallerInfo.value
-                            )
+                            viewModel.resolveCallers(numbersToResolve)
+                            render(primary, secondaries, viewModel.resolvedCallers.value)
                         }
                     }
                 }
                 launch {
-                    viewModel.callerInfo.collect { info ->
+                    viewModel.resolvedCallers.collect { callers ->
                         currentSnapshot?.let { primary ->
-                            render(primary, secondarySnapshot, info, viewModel.heldCallerInfo.value)
-                        }
-                    }
-                }
-                launch {
-                    viewModel.heldCallerInfo.collect { heldInfo ->
-                        currentSnapshot?.let { primary ->
-                            render(primary, secondarySnapshot, viewModel.callerInfo.value, heldInfo)
+                            render(primary, secondarySnapshots, callers)
                         }
                     }
                 }
@@ -198,17 +201,17 @@ class InCallActivity : BaseActivity<ActivityInCallBinding>() {
 
     private fun render(
         snapshot: InCallSnapshot,
-        secondary: InCallSnapshot?,
-        caller: InCallCallerInfo,
-        heldCaller: InCallCallerInfo
+        secondaries: List<InCallSnapshot>,
+        callers: Map<String, InCallCallerInfo>
     ) {
         val ringing = snapshot.state.equals(STATE_RINGING, ignoreCase = true)
         val isConference = snapshot.isConference
+        val primaryCaller = callers[snapshot.number]
         val rawNumber = snapshot.number.ifBlank { getString(R.string.contact_incall_unknown) }
         val displayName = if (isConference) {
             getString(R.string.contact_incall_conference)
         } else {
-            caller.name?.takeIf { caller.number == snapshot.number }
+            primaryCaller?.name
         }
 
         with(binding) {
@@ -223,7 +226,7 @@ class InCallActivity : BaseActivity<ActivityInCallBinding>() {
                 tvName.text = displayName ?: rawNumber
                 tvNumber.text = rawNumber
                 tvNumber.isVisible = displayName != null
-                val photo = caller.photoUri?.takeIf { caller.number == snapshot.number }
+                val photo = primaryCaller?.photoUri
                 if (photo.isNullOrBlank()) {
                     ivAvatar.isVisible = false
                     tvAvatarLetter.isVisible = true
@@ -255,24 +258,45 @@ class InCallActivity : BaseActivity<ActivityInCallBinding>() {
                 stopIncomingRipples()
             }
 
-            renderSecondaryCallBar(secondary, heldCaller, ringing)
+            val isActive = snapshot.state.equals(STATE_ACTIVE, ignoreCase = true)
+            val isHeld = snapshot.state.equals(STATE_HOLDING, ignoreCase = true)
+            val isEnded = snapshot.state.equals(STATE_DISCONNECTING, ignoreCase = true) ||
+                snapshot.state.equals(STATE_DISCONNECTED, ignoreCase = true)
+            val isPrimaryConnected = isActive || isHeld
+            val isPrimaryDialing = !ringing && !isPrimaryConnected && !isEnded
+            val isMultiCall = secondaries.isNotEmpty() && !ringing
+
+            renderConferenceManageChip(snapshot, ringing)
+            renderSecondaryCallRows(
+                secondaries = secondaries,
+                callers = callers,
+                primaryRinging = ringing,
+                primaryDialing = isPrimaryDialing
+            )
+            updateManageConferenceSheetIfOpen(snapshot, callers)
 
             val speakerActive = snapshot.audioRoute.equals(InCallViewModel.ROUTE_SPEAKER, ignoreCase = true)
             val bluetoothActive = snapshot.audioRoute.equals(InCallViewModel.ROUTE_BLUETOOTH, ignoreCase = true)
-            val isHeld = snapshot.state.equals(STATE_HOLDING, ignoreCase = true)
-            val isDualCall = secondary != null && !ringing
 
             renderControlToggle(ivMute, snapshot.muted)
             renderControlToggle(ivSpeaker, speakerActive)
             renderControlToggle(ivBluetooth, bluetoothActive)
 
-            val isActive = snapshot.state.equals(STATE_ACTIVE, ignoreCase = true)
-            val isCallConnected = isActive || isHeld || secondary != null
-            setControlEnabled(btnMute, isCallConnected)
-            setControlEnabled(btnHold, isCallConnected)
-            setControlEnabled(btnAddCall, isCallConnected)
+            val isBusyTransition = snapshot.isSwapping || snapshot.isMerging
 
-            if (isDualCall) {
+            // Disable hold/swap/add/merge while dialing or during an in-flight radio transition.
+            setControlEnabled(btnMute, isPrimaryConnected || secondaries.isNotEmpty())
+            setControlEnabled(
+                btnHold,
+                if (isMultiCall) {
+                    !isPrimaryDialing && snapshot.canSwap && !isBusyTransition
+                } else {
+                    isPrimaryConnected && !isPrimaryDialing && snapshot.canHold && !isBusyTransition
+                }
+            )
+            setControlEnabled(btnAddCall, isPrimaryConnected && !isPrimaryDialing && !isBusyTransition)
+
+            if (isMultiCall) {
                 renderControlToggle(ivHold, active = false)
                 ivHold.setImageResource(R.drawable.ic_incall_swap)
                 ivHold.contentDescription = getString(R.string.contact_incall_swap)
@@ -287,10 +311,13 @@ class InCallActivity : BaseActivity<ActivityInCallBinding>() {
             }
 
             if (snapshot.canMerge) {
+                // Highlight Merge in green so the action is unmistakable when two calls are ready.
+                renderControlToggle(ivAddCall, active = true)
                 ivAddCall.setImageResource(R.drawable.ic_incall_merge)
                 ivAddCall.contentDescription = getString(R.string.contact_incall_merge)
                 tvAddCall.setText(R.string.contact_incall_merge)
             } else {
+                renderControlToggle(ivAddCall, active = false)
                 ivAddCall.setImageResource(R.drawable.ic_incall_add_call)
                 ivAddCall.contentDescription = getString(R.string.contact_incall_add_call)
                 tvAddCall.setText(R.string.contact_incall_add_call)
@@ -300,36 +327,196 @@ class InCallActivity : BaseActivity<ActivityInCallBinding>() {
         }
     }
 
+    private fun renderConferenceManageChip(primary: InCallSnapshot, ringing: Boolean) {
+        val showChip = primary.isConference && primary.participants.isNotEmpty() && !ringing
+        binding.btnManageConference.isVisible = showChip
+        if (showChip) {
+            binding.btnManageConference.setText(R.string.contact_incall_manage)
+            binding.btnManageConference.contentDescription = getString(
+                R.string.contact_incall_manage_conference_cd
+            )
+        }
+    }
+
+    private fun renderSecondaryCallRows(
+        secondaries: List<InCallSnapshot>,
+        callers: Map<String, InCallCallerInfo>,
+        primaryRinging: Boolean,
+        primaryDialing: Boolean
+    ) {
+        val container = binding.layoutSecondaryCalls
+        container.removeAllViews()
+        val inflater = LayoutInflater.from(this)
+
+        secondaries.forEach { secondary ->
+            val row = ItemIncallSecondaryCallBinding.inflate(inflater, container, false)
+            bindSecondarySnapshotRow(
+                row = row,
+                secondary = secondary,
+                callers = callers,
+                primaryRinging = primaryRinging,
+                primaryDialing = primaryDialing
+            )
+            container.addView(row.root)
+        }
+
+        binding.scrollSecondaryCalls.isVisible = container.childCount > 0
+    }
+
+    private fun bindSecondarySnapshotRow(
+        row: ItemIncallSecondaryCallBinding,
+        secondary: InCallSnapshot,
+        callers: Map<String, InCallCallerInfo>,
+        primaryRinging: Boolean,
+        primaryDialing: Boolean
+    ) {
+        val label = if (secondary.isConference) {
+            getString(R.string.contact_incall_conference)
+        } else {
+            val resolvedName = callers[secondary.number]?.name
+            resolvedName ?: secondary.number.ifBlank { getString(R.string.contact_incall_unknown) }
+        }
+        val secondaryHeld = secondary.state.equals(STATE_HOLDING, ignoreCase = true)
+        val secondaryActive = secondary.state.equals(STATE_ACTIVE, ignoreCase = true)
+        val secondaryEnded = secondary.state.equals(STATE_DISCONNECTING, ignoreCase = true) ||
+            secondary.state.equals(STATE_DISCONNECTED, ignoreCase = true)
+        val secondaryConnected = secondaryHeld || secondaryActive
+        val primary = currentSnapshot
+        val isBusy = primary?.isSwapping == true || primary?.isMerging == true
+        val canSwap = !primaryRinging && !primaryDialing && secondaryConnected &&
+            primary?.canSwap != false && !isBusy
+
+        row.ivSecondaryIcon.setImageResource(
+            if (secondaryHeld) R.drawable.ic_radar_pause else R.drawable.ic_sms_call
+        )
+        row.tvSecondaryName.text = label
+        val statusText = when {
+            secondaryHeld -> getString(R.string.contact_incall_on_hold)
+            secondaryActive -> getString(R.string.contact_incall_connected)
+            secondaryEnded -> getString(R.string.contact_incall_ended)
+            else -> getString(R.string.contact_incall_dialing)
+        }
+        row.tvSecondaryState.text = if (canSwap) {
+            "$statusText · ${getString(R.string.contact_incall_tap_to_swap)}"
+        } else {
+            statusText
+        }
+
+        row.root.isClickable = canSwap
+        row.root.isFocusable = canSwap
+        if (canSwap) {
+            row.root.contentDescription = getString(
+                if (secondaryHeld) R.string.contact_incall_resume_with_cd else R.string.contact_incall_swap_with_cd,
+                label
+            )
+            row.root.setOnClickListener { viewModel.swapCalls() }
+        } else {
+            row.root.contentDescription = "$label, $statusText"
+            row.root.setOnClickListener(null)
+        }
+
+        row.btnSecondaryEnd.isVisible = !secondaryEnded
+        row.btnSecondaryEnd.contentDescription = getString(
+            R.string.contact_incall_end_call_with_cd,
+            label
+        )
+        row.btnSecondaryEnd.setOnClickListener {
+            viewModel.disconnectCall(secondary.callId)
+        }
+    }
+
+    private fun openManageConferenceSheet() {
+        val snapshot = currentSnapshot ?: return
+        if (!snapshot.isConference || snapshot.participants.isEmpty()) return
+
+        if (manageConferenceDialog?.isShowing == true) {
+            updateManageConferenceSheetIfOpen(snapshot, viewModel.resolvedCallers.value)
+            return
+        }
+
+        val sheetBinding = DialogIncallManageConferenceBinding.inflate(layoutInflater)
+        val dialog = BottomSheetDialog(this).apply {
+            setContentView(sheetBinding.root)
+            (sheetBinding.root.parent as? View)?.setBackgroundResource(android.R.color.transparent)
+            setOnDismissListener {
+                manageConferenceDialog = null
+                manageConferenceBinding = null
+            }
+        }
+
+        sheetBinding.btnCloseSheet.setOnClickListener { dialog.dismiss() }
+        sheetBinding.btnSheetAddCall.setOnClickListener {
+            dialog.dismiss()
+            openAddCallDialer()
+        }
+
+        manageConferenceDialog = dialog
+        manageConferenceBinding = sheetBinding
+        updateManageConferenceSheetIfOpen(snapshot, viewModel.resolvedCallers.value)
+        dialog.show()
+    }
+
+    private fun updateManageConferenceSheetIfOpen(
+        snapshot: InCallSnapshot,
+        callers: Map<String, InCallCallerInfo>
+    ) {
+        val sheetBinding = manageConferenceBinding ?: return
+        if (!snapshot.isConference || snapshot.participants.isEmpty()) {
+            dismissManageConferenceSheet()
+            return
+        }
+        sheetBinding.tvConferenceSubtitle.text = getString(
+            R.string.contact_incall_participants_fmt,
+            snapshot.participantCount
+        )
+        val container = sheetBinding.layoutConferenceParticipants
+        container.removeAllViews()
+        val inflater = LayoutInflater.from(this)
+        snapshot.participants.forEach { participant ->
+            val row = ItemIncallSecondaryCallBinding.inflate(inflater, container, false)
+            bindParticipantRow(row, participant, callers)
+            container.addView(row.root)
+        }
+    }
+
+    private fun dismissManageConferenceSheet() {
+        manageConferenceDialog?.dismiss()
+        manageConferenceDialog = null
+        manageConferenceBinding = null
+    }
+
+    private fun bindParticipantRow(
+        row: ItemIncallSecondaryCallBinding,
+        participant: ConferenceParticipant,
+        callers: Map<String, InCallCallerInfo>
+    ) {
+        val resolvedName = callers[participant.number]?.name
+        val rawNumber = participant.number.ifBlank { getString(R.string.contact_incall_unknown) }
+        val label = resolvedName ?: rawNumber
+        row.ivSecondaryIcon.setImageResource(R.drawable.ic_sms_call)
+        row.tvSecondaryName.text = label
+        row.tvSecondaryState.text = if (resolvedName != null) {
+            rawNumber
+        } else {
+            getString(R.string.contact_incall_connected)
+        }
+        row.root.isClickable = false
+        row.root.isFocusable = false
+        row.root.setOnClickListener(null)
+        row.btnSecondaryEnd.isVisible = true
+        row.btnSecondaryEnd.contentDescription = getString(
+            R.string.contact_incall_end_call_with_cd,
+            label
+        )
+        row.btnSecondaryEnd.setOnClickListener {
+            viewModel.disconnectCall(participant.callId)
+        }
+    }
+
     private fun setControlEnabled(control: View, enabled: Boolean) {
         control.isEnabled = enabled
         control.isClickable = enabled
         control.alpha = if (enabled) 1f else DISABLED_CONTROL_ALPHA
-    }
-
-    private fun renderSecondaryCallBar(
-        secondary: InCallSnapshot?,
-        heldCaller: InCallCallerInfo,
-        primaryRinging: Boolean
-    ) {
-        with(binding) {
-            cardHeldCall.isVisible = secondary != null
-            if (secondary == null) return
-
-            val label = if (secondary.isConference) {
-                getString(R.string.contact_incall_conference)
-            } else {
-                val resolvedName = heldCaller.name?.takeIf { heldCaller.number == secondary.number }
-                resolvedName ?: secondary.number.ifBlank { getString(R.string.contact_incall_unknown) }
-            }
-            tvHeldName.text = label
-            val secondaryHeld = secondary.state.equals(STATE_HOLDING, ignoreCase = true)
-            tvHeldStatus.setText(
-                if (secondaryHeld) R.string.contact_incall_on_hold else R.string.contact_incall_connected
-            )
-            tvHeldSwapChip.isVisible = !primaryRinging
-            cardHeldCall.isClickable = !primaryRinging
-            cardHeldCall.isFocusable = !primaryRinging
-        }
     }
 
     private fun renderControlToggle(iconView: ImageView, active: Boolean) {
@@ -345,6 +532,22 @@ class InCallActivity : BaseActivity<ActivityInCallBinding>() {
     }
 
     private fun updateCallStateText(snapshot: InCallSnapshot, ringing: Boolean, isHeld: Boolean) {
+        if (snapshot.isSwapping) {
+            timerJob?.cancel()
+            timerJob = null
+            stopStateDots()
+            binding.ambientGradientView.stopAndFadeOut()
+            binding.tvState.setText(R.string.contact_incall_swapping)
+            return
+        }
+        if (snapshot.isMerging) {
+            timerJob?.cancel()
+            timerJob = null
+            stopStateDots()
+            binding.ambientGradientView.stopAndFadeOut()
+            binding.tvState.setText(R.string.contact_incall_merging)
+            return
+        }
         val startedAt = snapshot.startedAtMillis
         if (!ringing && !isHeld && startedAt != null && startedAt > 0L) {
             stopStateDots()
@@ -399,7 +602,7 @@ class InCallActivity : BaseActivity<ActivityInCallBinding>() {
         stopStateDots()
         animatedBaseText = base
         val fullText = "$base..."
-        val baseColor = binding.tvState.currentTextColor
+        val baseColor = ContextCompat.getColor(this, R.color.sub_text)
         stateDotsJob = lifecycleScope.launch {
             var visibleDots = 1
             while (isActive) {
@@ -508,7 +711,7 @@ class InCallActivity : BaseActivity<ActivityInCallBinding>() {
 
     private fun openMessageForCaller() {
         val number = currentSnapshot?.number?.takeIf { it.isNotBlank() } ?: return
-        val title = viewModel.callerInfo.value.name ?: number
+        val title = viewModel.resolvedCallers.value[number]?.name ?: number
         viewModel.reject()
         startActivity(
             ComposeActivity.createIntent(

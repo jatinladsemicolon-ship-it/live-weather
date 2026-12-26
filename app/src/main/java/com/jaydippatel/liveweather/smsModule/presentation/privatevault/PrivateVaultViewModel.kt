@@ -12,6 +12,7 @@ import com.jaydippatel.liveweather.smsModule.domain.usecase.SetPrivatePinUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.SetRecoveryEmailUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.SetSecurityQuestionUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.VerifyPrivatePinUseCase
+import com.jaydippatel.liveweather.smsModule.domain.usecase.VerifyRecoveryEmailUseCase
 import com.jaydippatel.liveweather.smsModule.domain.usecase.VerifySecurityAnswerUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -35,6 +36,7 @@ class PrivateVaultViewModel @Inject constructor(
     private val setSecurityQuestionUseCase: SetSecurityQuestionUseCase,
     private val verifySecurityAnswerUseCase: VerifySecurityAnswerUseCase,
     private val setRecoveryEmailUseCase: SetRecoveryEmailUseCase,
+    private val verifyRecoveryEmailUseCase: VerifyRecoveryEmailUseCase,
     private val clearVaultPinUseCase: ClearVaultPinUseCase
 ) : ViewModel() {
 
@@ -48,7 +50,7 @@ class PrivateVaultViewModel @Inject constructor(
     private val _pinState = MutableStateFlow(PinUiState())
     val pinState: StateFlow<PinUiState> = _pinState.asStateFlow()
 
-    private val _events = MutableSharedFlow<PrivateVaultEvent>()
+    private val _events = MutableSharedFlow<PrivateVaultEvent>(extraBufferCapacity = 1)
     val events: SharedFlow<PrivateVaultEvent> = _events.asSharedFlow()
 
     private val currentDigits = StringBuilder()
@@ -108,7 +110,7 @@ class PrivateVaultViewModel @Inject constructor(
                         emitEvent(PrivateVaultEvent.FinishWithSuccess)
                     }
                 }
-                is SmsResult.Error -> emitEvent(PrivateVaultEvent.ShowMessage(R.string.sms_security_empty_error))
+                is SmsResult.Error -> emitEvent(PrivateVaultEvent.ShowMessage(R.string.sms_security_save_failed))
             }
         }
     }
@@ -128,11 +130,32 @@ class PrivateVaultViewModel @Inject constructor(
         }
     }
 
-    fun saveRecoveryEmail(email: String) {
+    fun saveRecoveryEmail(email: String, continueToQuestion: Boolean) {
         viewModelScope.launch {
             when (setRecoveryEmailUseCase(email)) {
-                is SmsResult.Success -> emitEvent(PrivateVaultEvent.FinishWithSuccess)
+                is SmsResult.Success -> {
+                    if (continueToQuestion) {
+                        emitEvent(PrivateVaultEvent.OpenSecurityQuestionSetup)
+                    } else {
+                        emitEvent(PrivateVaultEvent.FinishWithSuccess)
+                    }
+                }
                 is SmsResult.Error -> emitEvent(PrivateVaultEvent.ShowMessage(R.string.sms_recovery_email_invalid))
+            }
+        }
+    }
+
+    fun verifyRecoveryEmail(email: String) {
+        viewModelScope.launch {
+            when (val result = verifyRecoveryEmailUseCase(email)) {
+                is SmsResult.Success -> {
+                    if (result.data) {
+                        emitEvent(PrivateVaultEvent.OpenResetPin)
+                    } else {
+                        emitEvent(PrivateVaultEvent.ShowMessage(R.string.sms_recovery_email_mismatch))
+                    }
+                }
+                is SmsResult.Error -> emitEvent(PrivateVaultEvent.ShowMessage(R.string.sms_recovery_email_mismatch))
             }
         }
     }
@@ -218,8 +241,15 @@ class PrivateVaultViewModel @Inject constructor(
         viewModelScope.launch {
             when (setPrivatePinUseCase(pin)) {
                 is SmsResult.Success -> {
-                    if (mode == PinMode.SETUP && vaultStatus.value?.securityQuestion.isNullOrBlank()) {
-                        emitEvent(PrivateVaultEvent.OpenSecurityQuestionSetup)
+                    if (mode == PinMode.SETUP) {
+                        val status = vaultStatus.value
+                        when {
+                            status?.recoveryEmail.isNullOrBlank() ->
+                                emitEvent(PrivateVaultEvent.OpenRecoveryEmailSetup)
+                            status?.securityQuestion.isNullOrBlank() || status?.hasSecurityAnswer != true ->
+                                emitEvent(PrivateVaultEvent.OpenSecurityQuestionSetup)
+                            else -> emitEvent(PrivateVaultEvent.FinishWithSuccess)
+                        }
                     } else {
                         emitEvent(PrivateVaultEvent.FinishWithSuccess)
                     }
@@ -238,9 +268,7 @@ class PrivateVaultViewModel @Inject constructor(
     }
 
     private fun emitEvent(event: PrivateVaultEvent) {
-        viewModelScope.launch {
-            _events.emit(event)
-        }
+        _events.tryEmit(event)
     }
 
     private companion object {

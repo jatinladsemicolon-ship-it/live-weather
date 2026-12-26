@@ -148,7 +148,8 @@ data class PrivateVaultStatus(
     val isPinSet: Boolean,
     val isBiometricEnabled: Boolean,
     val securityQuestion: String?,
-    val recoveryEmail: String?
+    val recoveryEmail: String?,
+    val hasSecurityAnswer: Boolean = false
 )
 
 enum class SmsSwipeAction {
